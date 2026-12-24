@@ -116,7 +116,7 @@ input[readonly]{background:none;border-style:dashed}
 </form>
 <div id="sg" role="listbox" hidden></div>
 <dialog id="wd" aria-labelledby="wh"><div class="rh"><h2 id="wh">Kirim ke WhatsApp</h2><button type="button" id="wx">Tutup</button></div>
-<div id="wm"><label for="wk">Isi pesan</label><select id="wk"><option value="1">Rencana dan realisasi</option><option value="0">Rencana saja</option></select></div>
+<div id="wm"><label for="wk">Isi pesan</label><select id="wk"><option value="0">RKH</option><option value="1">Realisasi</option></select></div>
 <label for="wt" id="wtl">Pesan, bisa diubah dulu</label><textarea id="wt"></textarea>
 <div class="btns"><a class="b pri" id="wa" href="https://web.whatsapp.com/" target="_blank" rel="noopener">Buka WhatsApp</a><button type="button" id="wc">Salin pesan</button></div>
 <p id="wn" role="status"></p></dialog>
@@ -237,10 +237,11 @@ const blank=()=>Object.fromEntries(A.map(k=>[k,'']));
 /* paddock dari spreadsheet: nama, luas, dan blok LC yang masuk di dalamnya */
 let PD=new Map,PL=[];
 const kn=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]/g,''),pdk=v=>PD.get(kn(v)),BLC=/^\d{1,3}-\d{1,3}$/,rapiLC=v=>v.split('-').map(x=>x.padStart(3,'0')).join('-');
-function muatPaddock(L){PL=(L||[]).map(p=>Array.isArray(p)?{n:p[0],ha:num(p[1]),lc:String(p[2]||'').split(';').map(x=>{const[a,b]=x.split('=');return[a.trim(),num(b)]}).filter(x=>x[0])}:{n:p,ha:0,lc:[]});PD=new Map(PL.map(p=>[kn(p.n),p]))}
+function muatPaddock(L){PL=(L||[]).map(p=>Array.isArray(p)?{n:p[0],ha:num(p[1]),lc:String(p[2]||'').split(';').map(x=>{const[a,b]=x.split('=');return[a.trim(),num(b)]}).filter(x=>x[0])}:{n:p,ha:0,lc:[]});PD=new Map(PL.map(p=>[kn(p.n),p]));const c=new Map;for(const p of PL){const k=kn(pdkS(p.n));c.set(k,c.has(k)?null:p)}for(const[k,p]of c)if(p&&!PD.has(k))PD.set(k,p)}
+const pdkS=n=>String(n||'').trim().replace(/^JAGF-?\d-?(?=[A-Z])/i,'');
 const lcT=(p,n=99)=>p.lc.slice(0,n).map(([a,b])=>a+(b?` (${nf(b)} ha)`:'')).join(', ')+(p.lc.length>n?`, +${p.lc.length-n} lagi`:'');
 /* satu pengerjaan = paddock + pekerjaan + putaran ke-n. Luas yang dihitung: realisasi bila sudah diisi, kalau belum luas plan */
-const kunci=r=>kn(r.lok)+'|'+kn(r.keg),efek=r=>done(r)&&has(r,'rluas')?num(r.rluas):num(r.luas),putar=r=>Math.max(1,Math.round(num(r.ul))||1);
+const kunci=r=>kn(pdk(r.lok)?.n||r.lok)+'|'+kn(r.keg),efek=r=>done(r)&&has(r,'rluas')?num(r.rluas):num(r.luas),putar=r=>Math.max(1,Math.round(num(r.ul))||1);
 const hitungP=(L,ha)=>{const m=new Map;for(const r of L){if(!has(r,'luas')&&!has(r,'rluas'))continue;const p=putar(r),q=m.get(p)||{p,plan:0,real:0,ef:0,n:0,nd:0,wo:new Set};q.plan+=num(r.luas);q.ef+=efek(r);q.n++;if(done(r)){q.nd++;q.real+=num(r.rluas)}if(r.wo)q.wo.add(String(r.wo).trim());m.set(p,q)}
  const a=[...m.values()].sort((x,y)=>x.p-y.p);for(const q of a){q.ha=ha;q.sisa=ha?Math.max(0,Math.round((ha-q.ef)*100)/100):null;q.penuh=!!ha&&q.ef>=ha-Math.max(.05,ha*.005);if(q.penuh)q.sisa=0}return a};
 const stP=q=>q.penuh?(q.nd===q.n?'Selesai':'Selesai sesuai plan'):q.sisa===null?'':`Sisa ${nf(q.sisa)} ha`;
@@ -456,18 +457,21 @@ document.addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')hideS
 document.addEventListener('pointerdown',e=>{if(cur&&e.target!==cur&&!$('sg').contains(e.target))hideS()});document.addEventListener('click',e=>{if(e.target.dataset?.l&&e.target!==cur&&e.target===document.activeElement)showS(e.target)});
 $('sg').onmousedown=e=>e.preventDefault();$('sg').onclick=e=>{const o=e.target.closest('[data-o]')?.dataset.o;if(o!==undefined)pilih(+o)};addEventListener('resize',hideS);
 const wo=r=>r.wo?(/^wo/i.test(r.wo)?'':'WO ')+r.wo:'';
-const wl=(l,u,r,a,b,real)=>{const p=has(r,a)?nf(num(r[a]))+u:'-';if(!real||!has(r,b))return has(r,a)?`${l}: ${real?'rencana ':''}${p}`:'';const v=num(r[b])-num(r[a]);return`${l}: rencana ${p}, realisasi ${nf(num(r[b]))}${u}, `+(Math.abs(v)<.001?'sesuai':`selisih ${sg(v)}${pct(num(r[a])?num(r[b])/num(r[a])*100:null)}`)};
-const wtx=(l,a,b,real)=>!real?(a?`${l}: ${a}`:''):(a||b)?`${l}: rencana ${a||'-'}; realisasi ${b||'-'}`:'';
-function waOne(x,real){const c=cmp(x.rows),h=cmpH(x.rows);
- return[`*${real?'RKH dan Realisasi LD':'RKH LD'}*`,`*${hari(x.tgl)}, ${tglP(x.tgl)}*`,shT(x),...(real&&shA(x)?['Jam aktual: '+shA(x)]:[]),`Asisten lapangan: ${x.asl}`,`Asisten kepala: ${x.ask}`,...(wkt(x.jisi)?['RKH diisi: '+wkt(x.jisi)]:[]),...(real&&wkt(x.jreal)?['Realisasi mulai diisi: '+wkt(x.jreal)]:[]),
- ...x.rows.map((r,i)=>{const d=real&&done(r),M=mats(r).filter(m=>real||!m.x);return['',`*${i+1}. ${r.keg}*`,`Lokasi: ${r.lok}${pdk(r.lok)?.ha?` (${nf(pdk(r.lok).ha)} ha)`:''}`,num(r.ul)>1?`Pengerjaan ke-${putar(r)}`:'',r.wo?`No WO: ${r.wo}`:'',wl('HK','',r,'hk','rhk',d),wl('Luas',' ha',r,'luas','rluas',d),wtx('Unit',impang(r),impang(r,'r'),d),wtx('Unit breakdown',r.bd,r.rbd,d),
-  ...(M.length?['Material:',...M.map(m=>'- '+(m.x?`${m.n}: di luar RKH, realisasi ${mq(m,'rq')}`:wl(m.n,m.u?' '+m.u:'',m,'q','rq',d)||m.n))]:[]),real&&r.ket?`Keterangan: ${r.ket}`:'',real&&!d?'Realisasi: belum diisi':''].filter((l,k)=>l||!k).join('\n')}),
- '',`*Total rencana: ${nf(sumk(x.rows,'hk'))} HK, ${nf(sumk(x.rows,'luas'))} ha*`,...(real&&c.n?[`*Total realisasi: ${nf(c.q)} HK${h.n?`, ${nf(h.q)} ha`:''}*${c.n<x.rows.length?` (${c.n} dari ${x.rows.length} kegiatan)`:''}`]:[])].join('\n')}
-function waAll(P,real){const o=urut(P),R=o.flatMap(x=>x.rows),c=cmp(R),h=cmpH(R),a=o[0].tgl,b=o.at(-1).tgl,su=(L,k)=>nf(sumk(L,k));let last='';const M=[...matSum(R).values()].filter(g=>real||g.q);
- return[`*Rekap RKH${real?' dan Realisasi':''} LD*`,a===b?`${hari(a)}, ${tglP(a)}`:`${tglP(a)} sampai ${tglP(b)}`,`${nf(o.length)} RKH, ${nf(R.length)} kegiatan`,'',`*Rencana: ${su(R,'hk')} HK, ${su(R,'luas')} ha*`,
- ...(real?[c.n?`*Realisasi: ${nf(c.q)} HK${h.n?`, ${nf(h.q)} ha`:''}* (${nf(c.n)} dari ${nf(R.length)} kegiatan sudah diisi)`:'Realisasi: belum diisi',...(c.n?[`Selisih HK: ${sg(c.s)}${pct(c.pc)}`]:[]),...(h.n?[`Selisih ha: ${sg(h.s)}${pct(h.pc)}`]:[])]:[]),
- ...(M.length?['','*Material*',...M.map(g=>`- ${g.n}: rencana ${nf(g.q)}${g.u?' '+g.u:''}${real&&g.d?`, realisasi ${nf(g.z)}${g.u?' '+g.u:''}`:''}`)]:[]),
- ...o.flatMap(x=>{const y=cmp(x.rows),z=cmpH(x.rows),H=x.tgl===last?[]:['',`*${hari(x.tgl)}, ${tglP(x.tgl)}*`];last=x.tgl;return[...H,`- ${x.asl}${x.shf?` (shift ${x.shf})`:''}: rencana ${su(x.rows,'hk')} HK, ${su(x.rows,'luas')} ha`+(real?y.n?`; realisasi ${nf(y.q)} HK${z.n?`, ${nf(z.q)} ha`:''}`:'; realisasi belum diisi':''),`  ${uniq(x.rows.map(r=>r.keg)).join(', ')}`]})].join('\n')}
+/* pesan WA mengikuti format laporan di grup: judul tebal, lalu satu baris per data */
+const BLW=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],tglW=t=>{const[y,m,d]=t.split('-');return`${hari(t)} ${+d} ${BLW[m-1]} ${y}`},judulW=k=>k.trim().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+const orang=x=>[`Asisten : ${x.asl}`,`Atasan : ${x.ask}`],daftarW=(j,L)=>L.length?[j+' :',...L.map((v,i)=>`${i+1}. ${v}`)]:[];
+const jamW=(x,real)=>real&&x.rmsk?[`Jam kerja : ${x.rmsk} - ${x.rsls}`]:x.shf?[`Shift : ${x.shf} (${x.msk} - ${x.sls})`]:[];
+function isiW(r,real,satu){const d=real&&done(r),p=pdk(r.lok),ha=v=>nf(num(v))+' Ha',a=isiU(r,d?'r':''),U=(a.length?a:isiU(r)).map(x=>[x.u,x.m].filter(Boolean).join(' + ')),bd=d?r.rbd:r.bd,
+ M=mats(r).filter(m=>d?has(m,'rq'):!m.x&&m.n).map(m=>m.n+(has(m,d?'rq':'q')?' '+mq(m,d?'rq':'q'):'')),hk=d&&has(r,'rhk')?r.rhk:r.hk;
+ return[has(r,'hk')||has(r,'rhk')?`${real&&!d?'Plan HK':'HK'} : ${nf(num(hk))}${d&&num(r.rhk)!==num(r.hk)?` (plan ${nf(num(r.hk))})`:''}`:'',`Lokasi kerja : ${p?pdkS(p.n):r.lok}`,p?.ha?`Luas blok : ${ha(p.ha)}`:'',r.wo?`No WO : ${r.wo}`:'',satu?`Kegiatan : ${r.keg.trim()}`:'',num(r.ul)>1?`Pengerjaan ke : ${putar(r)}`:'',has(r,'luas')?`Target : ${ha(r.luas)}`:'',
+ ...daftarW('Alat/mesin yang digunakan',U),bd?`Unit breakdown : ${bd}`:'',...daftarW('Material',M),
+ ...(real?[`Hasil : ${!d?'belum diisi':has(r,'rluas')?ha(r.rluas):'selesai'}`,...(d?['*WHY :*',r.ket||'-']:[])]:[])].filter(Boolean)}
+const jmlW=(R,real)=>{const c=cmp(R),h=cmpH(R);return[`Total HK : ${nf(real?c.q:sumk(R,'hk'))}`,...(real?h.n?[`Total hasil : ${nf(h.q)} Ha`]:[]:sumk(R,'luas')?[`Total target : ${nf(sumk(R,'luas'))} Ha`]:[]),...(real&&c.n<R.length?[`Belum diisi : ${R.length-c.n} dari ${R.length} kegiatan`]:[])]};
+function waOne(x,real){const J=real?'Realisasi':'RKH',satu=x.rows.length===1;
+ return[`*${J} ${satu?judulW(x.rows[0].keg):'Land Development'}*`,tglW(x.tgl),...orang(x),...jamW(x,real),...(satu?isiW(x.rows[0],real,true):[...x.rows.flatMap((r,i)=>['',`*${i+1}. ${judulW(r.keg)}*`,...isiW(r,real)]),'','*Jumlah*',...jmlW(x.rows,real)])].join('\n')}
+function waAll(P,real){const o=urut(P),R=o.flatMap(x=>x.rows),a=o[0].tgl,b=o.at(-1).tgl;let n=0,last=a;
+ return[`*Rekap ${real?'Realisasi':'RKH'} Land Development*`,a===b?tglW(a):`${tglW(a)} s/d ${tglW(b)}`,`Jumlah : ${nf(o.length)} RKH, ${nf(R.length)} kegiatan`,...jmlW(R,real),
+ ...o.flatMap(x=>{const H=a!==b&&(x.tgl!==last||!n)?['',`*${tglW(x.tgl)}*`]:[];last=x.tgl;return[...H,...x.rows.flatMap(r=>['',`*${++n}. ${judulW(r.keg)}*`,...orang(x),...jamW(x,real),...isiW(r,real)])]})].join('\n')}
 let wx=null;
 const waLink=()=>{const u='https://wa.me/?text='+encodeURIComponent($('wt').value),ok=u.length<6000;$('wa').href=ok?u:'https://web.whatsapp.com/';say('wn',ok?'Setelah WhatsApp terbuka, pilih kontak atau grup, lalu kirim.':'Pesan terlalu panjang untuk diisi otomatis. Tekan Salin pesan, buka WhatsApp, lalu tempel di chat.')};
 const waFill=()=>{const real=$('wk').value==='1';$('wt').value=wx?waOne(wx,real):waAll(pick(),real);waLink()};
