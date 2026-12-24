@@ -73,6 +73,7 @@ input[readonly]{background:none;border-style:dashed}
 .end{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 #tot{font-size:18px;font-weight:700}
 .pi{grid-column:span 12;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--act);border-radius:8px;padding:10px 12px;font-size:15px}.pi:empty{display:none!important}.pi p{margin:0 0 4px}.pi p:last-child{margin:0}.pi .lcs{color:var(--mut);font-size:14px}.pi.cek{border-left-color:var(--red)}.pi .st{font-weight:700}.pi.cek .st{color:var(--red)}.pi select{margin-top:2px}.pi label{margin-top:8px}
+#dob,#lma{background:var(--soft);border-left:4px solid var(--act);border-radius:8px;padding:12px 14px;margin-top:16px}#dob p,#lma p{margin:0 0 10px}#dob.cek{border-left-color:var(--red)}
 #msg{margin:12px 0 0;font-weight:600}#msg:empty{display:none}#msg.bad{color:var(--red)}
 </style>
 <style>
@@ -101,6 +102,8 @@ input[readonly]{background:none;border-style:dashed}
 <div><label for="asl">Nama asisten lapangan</label><input id="asl" data-l="asl" autocomplete="off"></div>
 <div><label for="ask">Nama asisten kepala</label><input id="ask" data-l="ask" autocomplete="off"></div>
 </div>
+<div id="dob" hidden><p id="dot"></p><button type="button" class="pri" id="dok"></button></div>
+<div id="lma" hidden><p id="lmt"></p><button type="button" id="lmk">Kembalikan isian itu</button></div>
 <fieldset id="jk" hidden><legend>Jam kerja sebenarnya</legend>
 <div id="w-rmsk"><label for="rmsk">Jam masuk</label><div class="jn"><input id="rmsk" type="time"><button type="button" data-jn="rmsk">Sekarang</button></div></div>
 <div id="w-rsls"><label for="rsls">Jam selesai</label><div class="jn"><input id="rsls" type="time"><button type="button" data-jn="rsls">Sekarang</button></div></div>
@@ -324,7 +327,21 @@ $('t1').onclick=()=>{lihat=false;say('msg','');$('lj').hidden=true;if(S.real){co
 $('lj').onclick=()=>{const x=all.find(v=>v.id===akhir);if(x)bukaForm(x,'real')};
 function drawForm(){gambarTab();$('lj').hidden=true;for(const k of HF)$(k).value=S[k]||'';$('shf').disabled=S.real;$('jk').hidden=$('w-jreal').hidden=!S.real;drawLama();$('hari').textContent=hari(S.tgl);for(const k of['tgl','asl','ask'])$(k).readOnly=S.real;$('add').hidden=$('dp').hidden=S.real;$('ctoh').hidden=S.real;$('same').hidden=!S.real;$('ft').textContent=S.real?'Isi realisasi':S.id?'Ubah RKH':'RKH baru';$('save').textContent=S.real?'Simpan realisasi':S.id?'Simpan perubahan':'Simpan RKH';$('reset').textContent=S.id?'Batal ubah':'Kosongkan';
  document.querySelectorAll('#f [aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));drawRows()}
-const keep=()=>{ls(DR,S)};
+const keep=()=>{S.hr=iso(new Date);ls(DR,S);gambarDob()};
+/* satu asisten satu RKH per hari: RKH yang sudah ada dilanjutkan, bukan dibuat baru */
+const berisi=()=>S.rows.some(r=>C.some(k=>has(r,k))||isiU(r).length||mats(r).length);
+const kembar=()=>S.real||!S.tgl||!kn(S.asl)?null:all.find(x=>x.id!==S.id&&x.tgl===S.tgl&&kn(x.asl)===kn(S.asl));
+function gambarDob(cek){const x=kembar(),e=$('dob');e.hidden=!x;e.classList.toggle('cek',!!(x&&cek));if(!x)return;
+ $('dot').innerHTML=`<b>RKH ${E(x.asl)} untuk ${E(hari(x.tgl))}, ${E(tglP(x.tgl))} sudah ada</b> (${x.rows.length} kegiatan). Satu asisten cukup satu RKH per hari.`;
+ $('dok').hidden=!!S.id;$('dok').textContent=berisi()?'Tambahkan kegiatan ini ke RKH itu':'Buka dan tambah kegiatan'}
+$('dok').onclick=()=>{const x=kembar();if(!x)return;const T=S.rows.filter(r=>C.some(k=>has(r,k))||isiU(r).length||mats(r).length);S.rows=[blank()];bukaForm(x,'ubah');S.rows.push(...(T.length?T:[blank()]));drawForm();keep();
+ const e=$('lok-'+x.rows.length);e.scrollIntoView({block:'center'});e.focus({preventScroll:true});say('msg',T.length?'Kegiatan sudah digabung. Periksa, lalu tekan Simpan perubahan.':'Isi kegiatan tambahannya, lalu tekan Simpan perubahan.')};
+/* ganti hari: formulir kembali kosong dengan tanggal hari ini */
+function gantiHari(){const h=iso(new Date);if(!S.hr||S.hr===h||(!S.id&&S.tgl>=h))return;
+ if(berisi()){ls('rkh-lama',S);}const q=document.activeElement;if(q?.closest?.('#f'))q.blur();fresh();lihat=false;drawForm();keep();say('msg','');gambarLama();if($('q').querySelector('[data-q=hari]').getAttribute('aria-pressed')==='true')$('q').querySelector('[data-q=hari]').click()}
+function gambarLama(){const l=ls('rkh-lama');$('lma').hidden=!l;if(l)$('lmt').textContent=`Hari sudah berganti, jadi formulir dimulai baru. Isian ${tglP(l.tgl)} yang belum disimpan masih ada.`}
+$('lmk').onclick=()=>{const l=ls('rkh-lama');ls('rkh-lama',null);if(l)S={...S,...l,rows:l.rows.map(r=>({...blank(),...r}))};drawForm();keep();gambarLama()};
+const namaKu=()=>{const n=kn(aku);return n&&!kelola?(L.asl||[]).find(o=>kn(o)===n)||'':''};
 $('f').addEventListener('input',e=>{const t=e.target;t.removeAttribute('aria-invalid');
  const k=t.dataset.k,i=t.dataset.i;
  if(t.dataset.mk){const q=S.rows[i];q.ms[t.dataset.mm][t.dataset.mk]=t.value;q.rmat='';selarM(q)}else if(t.dataset.h)isianUnit(t);else if(t.dataset.ul){const q=S.rows[t.dataset.ul];q.ul=t.value;isiLuas(+t.dataset.ul);gambarP(+t.dataset.ul)}else if(k){const q=S.rows[i];q[k]=t.value;if(k==='luas')q.la=false;if(k==='lok'||k==='keg'){q.ul='';isiLuas(+i)}if(['lok','keg','luas','wo'].includes(k))S.rows.forEach((_,j)=>gambarP(j));S.lb=false;tot()}else if(t.id in S)S[t.id]=t.value;
@@ -344,7 +361,7 @@ $('rows').onclick=e=>{const{au,xu,i:ui,p,am,dm}=e.target.dataset;
  if(au){const a=S.rows[ui][p+'us'];let n=+au;if(n>1)n=Math.max(1,n-a.filter(x=>!x.u&&!x.m).length);const f=au>1?Math.max(0,a.findIndex(x=>!x.u&&!x.m)):a.length;while(n--)a.push({u:'',m:''});const g=au>1&&a[f].u?a.findIndex(x=>!x.u&&!x.m):f;drawRows();keep();return $(`${p}u-${ui}-${g}`).focus()}
  if(xu!==undefined){const a=S.rows[ui][p+'us'];a.splice(+xu,1);if(!a.length)a.push({u:'',m:''});hitung(+ui,p);drawRows();keep();return}
 const i=e.target.dataset.rm;if(i===undefined)return;S.rows.splice(+i,1);drawRows();keep()};
-const fresh=()=>{const h=SH[S.shf]||['',''];S={id:null,real:false,tgl:S.tgl||iso(new Date),shf:S.shf||'',msk:h[0],sls:h[1],rmsk:'',rsls:'',jisi:'',jreal:'',asl:S.asl,ask:S.ask,rows:[blank()]}};
+const fresh=()=>{const h=SH[S.shf]||['',''];S={id:null,real:false,tgl:iso(new Date),shf:S.shf||'',msk:h[0],sls:h[1],rmsk:'',rsls:'',jisi:'',jreal:'',asl:S.asl,ask:S.ask,rows:[blank()]}};
 $('reset').onclick=()=>{ls('rkh-draf-baru',null);fresh();S.asl=S.ask=S.shf=S.msk=S.sls='';S.tgl=iso(new Date);drawForm();keep();say('msg','')};
 $('f').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;
  const bad=[];for(const k of['tgl','asl','ask'])if(!S[k].trim()||(k==='tgl'&&!D(S.tgl)))bad.push(k);
@@ -362,12 +379,13 @@ $('f').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;
   if(u){const[r,i]=u,e=$('ul-'+i);e.setAttribute('aria-invalid','true');e.focus();return say('msg',`${r.keg.trim()} di ${r.lok.trim()} sudah selesai. Pilih dulu: ini pengerjaan ke berapa?`,true)}
   const l=T.find(([r,i])=>{const s=sisaP(i,kiniP(i));return s!==null&&num(r.luas)>s+Math.max(.05,s*.005)});
   if(l&&!S.lb){S.lb=true;const[r,i]=l;$('luas-'+i).focus();return say('msg',`Luas plan ${r.keg.trim()} di ${r.lok.trim()} lebih dari ${nf(sisaP(i,kiniP(i)))} ha yang tersisa. Perbaiki, atau tekan simpan sekali lagi kalau memang benar.`,true)}}
+ if(kembar()){gambarDob(true);$('dob').scrollIntoView({block:'center'});return say('msg',S.id?`${S.asl.trim()} sudah punya RKH lain di tanggal itu. Pilih tanggal atau nama yang benar.`:`RKH ${S.asl.trim()} untuk tanggal itu sudah ada. Tekan Tambahkan kegiatan ini ke RKH itu.`,true)}
  const old=all.find(x=>x.id===S.id);
  if(S.id&&(old?.v||'')!==S.basis){S.basis=old?.v||'';keep();return say('msg',(old?'RKH ini baru diubah orang lain saat Anda mengisi. Lihat versi terbarunya di Rekap RKH.':'RKH ini baru dihapus orang lain.')+' Tekan simpan sekali lagi untuk memakai isian Anda.',true)}
  const doc={tgl:S.tgl,shf:S.shf||'',msk:S.msk||'',sls:S.sls||'',rmsk:S.rmsk||'',rsls:S.rsls||'',jisi:S.jisi||(S.id?'':kini()),jreal:S.jreal||(S.real?kini():''),oleh:old?.oleh||aku||'',ubahOleh:aku||'',asl:S.asl.trim(),ask:S.ask.trim(),rows:use.map(([r,i])=>{const o={};if(has(r,'luas')&&!TANPA.test(r.keg))o.ul=S.real?putar(r):kiniP(i)||1;for(const k of A)o[k]=NK.includes(k)?nb(r,k):String(r[k]??'').trim();for(const p of['','r'])o[p+'us']=isiU(r,p);o.lok=pdk(o.lok)?.n||o.lok;o.ms=mats(r).map(m=>({n:String(m.n).trim(),q:nb(m,'q'),u:String(m.u).trim(),rq:nb(m,'rq'),...(m.x?{x:true}:{})}));selarM(o);return o}),dibuat:old?.dibuat||Date.now(),diubah:Date.now()};
  const id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  busy=true;$('save').disabled=true;say('msg','Menyimpan...');
- try{await put(id,doc);const was=S.id,rl=S.real;fresh();drawForm();keep();akhir=id;$('lj').hidden=rl;
+ try{await put(id,doc);const was=S.id,rl=S.real;fresh();drawForm();keep();ls('rkh-lama',null);gambarLama();akhir=id;$('lj').hidden=rl;
   say('msg',rl?`Realisasi ${hari(doc.tgl)}, ${tglP(doc.tgl)} tersimpan: ${cmp(doc.rows).n} dari ${doc.rows.length} kegiatan.`:`RKH ${hari(doc.tgl)}, ${tglP(doc.tgl)} ${was?'sudah diperbarui':'tersimpan'}: ${doc.rows.length} kegiatan.`);
   if(antre.some(a=>a.id===id))$('msg').textContent+=' Belum masuk spreadsheet karena tidak ada sinyal. Akan terkirim sendiri, jangan tutup halaman ini.';
  }catch(x){if(x?.code==='bentrok'&&S.id)S.basis=all.find(v=>v.id===S.id)?.v||'';say('msg',why(x),true)}
@@ -395,7 +413,7 @@ function terap(){const d=data,k=d.induk;aku=d.saya.nama;kelola=!!d.saya.kelola;
  $('ss').hidden=!d.url;if(d.url)$('ss').href=d.url;
  S.rows.forEach((r,i)=>['','r'].forEach(p=>(r[p+'us']||[]).forEach((x,j)=>{const e=$(`${p}n-${i}-${j}`);if(e)e.innerHTML=infoU(x)})));
  S.rows.forEach((_,i)=>{if(document.activeElement?.id!=='ul-'+i){isiLuas(i);gambarP(i)}});
- draw();gambarRK();gambarAntre();status()}
+ draw();if(!S.id&&!S.real&&!S.asl&&namaKu()&&document.activeElement?.id!=='asl')$('asl').value=S.asl=namaKu();gambarDob();gambarRK();gambarAntre();status()}
 function status(e){if(!masukOK&&!data)return;const n=antre.filter(a=>!a.salah).length;
  if(e)return st(e.code?e.message:`Tidak ada sinyal${n?`, ${n} perubahan menunggu dikirim`:''}${jamS?`. Data terakhir ${jamS}`:''}`,true);
  st(n?`${n} perubahan menunggu dikirim`:`Tersinkron ${jamS}: ${all.length} RKH`,n>0)}
@@ -420,13 +438,13 @@ async function sinkron(){if(jalan||!masukOK||!API)return;jalan=true;$('sy').disa
   terima(await api('baca',{hash}))})}
  catch(x){if(['kode','belum'].includes(x?.code)){masukOK=false;gerbang(x.message)}else{status(x?.code?x:{});if(!data)say('gm',x?.code?x.message:'Tidak ada koneksi. Halaman mencoba lagi sendiri.',true)}}
  jalan=false;$('sy').disabled=false}
-setInterval(()=>{if(!document.hidden)sinkron()},JEDA);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sinkron()});addEventListener('online',sinkron);$('sy').onclick=sinkron;
+setInterval(()=>{if(!document.hidden){gantiHari();sinkron()}},JEDA);document.addEventListener('visibilitychange',()=>{if(!document.hidden){gantiHari();sinkron()}});addEventListener('online',sinkron);$('sy').onclick=sinkron;
 function gerbang(t){document.body.classList.add('locked');$('gate').hidden=false;$('gp').hidden=!!API;$('gl').hidden=!API;$('gk').value=kode;say('gm',t||'',!!t)}
 $('gu').onsubmit=e=>{e.preventDefault();const u=$('gurl').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u))return say('gm','Alamatnya harus diawali https://script.google.com/ dan berakhiran /exec.',true);ls('rkh-gpa-url',u);location.reload()};
 $('gf').onsubmit=async e=>{e.preventDefault();kode=$('gk').value.trim();if(!kode)return say('gm','Isi kode masuk dulu.',true);$('gb').disabled=true;say('gm','Memeriksa kode...');
  try{const j=await api('baca');ls(KK,kode);masukOK=true;say('gm','');terima(j);sinkron()}catch(x){say('gm',x?.code?x.message:'Tidak ada koneksi. Periksa sinyal, lalu coba lagi.',true)}$('gb').disabled=false};
 $('gr').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;say('gm','Mendaftarkan...');try{const j=await api('daftar',{nama:$('gn').value});$('gk').value=j.kodeBaru;$('gd').open=false;say('gm',`Kode Anda ${j.kodeBaru}. Catat dan jangan dibagikan. Minta pengelola menyetujui, lalu tekan Masuk.`)}catch(x){say('gm',x?.code?x.message:'Tidak ada koneksi. Coba lagi.',true)}if(b)b.disabled=false};
-$('out').onclick=()=>{if(antre.length)return st(`Belum bisa keluar: ${antre.length} perubahan belum masuk spreadsheet.`,true);for(const k of[KK,KC,DR,'rkh-draf-baru'])try{localStorage.removeItem(k)}catch{}location.reload()};
+$('out').onclick=()=>{if(antre.length)return st(`Belum bisa keluar: ${antre.length} perubahan belum masuk spreadsheet.`,true);for(const k of[KK,KC,DR,'rkh-draf-baru','rkh-lama'])try{localStorage.removeItem(k)}catch{}location.reload()};
 $('jb').onclick=async()=>{const o={};for(const n of[1,2]){o[n]=['m','s'].map(k=>$('j'+n+k).value);if(!o[n].every(v=>JAM.test(v)))return say('jp','Isi keempat jam dulu.',true)}
  $('jb').disabled=true;try{await langsung('shift',{shift:o});say('jp','Jam shift tersimpan untuk semua asisten.')}catch(x){say('jp',why(x),true)}$('jb').disabled=false};
 function mulai(){const c=ls(KC);if(!API||!kode)return gerbang();masukOK=true;if(c?.data){hash=c.hash;data=c.data;terap();st('Memuat data terbaru...')}else{gerbang();say('gm','Memuat data dari spreadsheet...')}sinkron()}
@@ -474,7 +492,7 @@ function waAll(P,real){const o=urut(P),R=o.flatMap(x=>x.rows),a=o[0].tgl,b=o.at(
  ...o.flatMap(x=>{const H=a!==b&&(x.tgl!==last||!n)?['',`*${tglW(x.tgl)}*`]:[];last=x.tgl;return[...H,...x.rows.flatMap(r=>['',`*${++n}. ${judulW(r.keg)}*`,...orang(x),...jamW(x,real),...isiW(r,real)])]})].join('\n')}
 let wx=null;
 const waLink=()=>{const u='https://wa.me/?text='+encodeURIComponent($('wt').value),ok=u.length<6000;$('wa').href=ok?u:'https://web.whatsapp.com/';say('wn',ok?'Setelah WhatsApp terbuka, pilih kontak atau grup, lalu kirim.':'Pesan terlalu panjang untuk diisi otomatis. Tekan Salin pesan, buka WhatsApp, lalu tempel di chat.')};
-const waFill=()=>{const real=$('wk').value==='1';$('wt').value=wx?waOne(wx,real):waAll(pick(),real);waLink()};
+const waFill=()=>{const real=$('wk').value==='1';$('wt').value=wx||pick().length===1?waOne(wx||pick()[0],real):waAll(pick(),real);waLink()};
 function waOpen(x){wx=x;const L=x?x.rows:pick().flatMap(v=>v.rows);if(!L.length)return;$('wh').textContent=x?'Kirim RKH ke WhatsApp':'Kirim rekap ke WhatsApp';$('wk').value=L.some(done)?'1':'0';waFill();$('wd').showModal();$('wt').scrollTop=0}
 const salinT=async(t,el)=>{let ok=false;const on=e=>{e.clipboardData.setData('text/plain',t);e.preventDefault();e.stopImmediatePropagation();ok=true};if(el){el.focus({preventScroll:true});el.setSelectionRange(0,el.value.length)}document.addEventListener('copy',on,true);let c=false;try{c=document.execCommand('copy')}catch{}document.removeEventListener('copy',on,true);if(!(ok&&c))await navigator.clipboard.writeText(t)};
 const waCopy=()=>salinT($('wt').value,$('wt'));
@@ -500,7 +518,7 @@ function draw(){lists();gambarPg();gambarTab();const P=pick(),n=P.reduce((a,x)=>
  $('list').innerHTML=P.slice(0,shown).map(x=>`<article class="card"><div class="ch"><div><b>${E(hari(x.tgl))}, ${E(tglP(x.tgl))}</b><p>Asisten lapangan: ${E(x.asl)}. Asisten kepala: ${E(x.ask)}</p><p>${E(shT(x))}${shA(x)?`. Aktual: ${E(shA(x))}`:''}</p>${wkt(x.jisi)?`<p>RKH diisi ${wkt(x.jisi)}${wkt(x.jreal)?`. Realisasi mulai diisi ${wkt(x.jreal)}`:''}</p>`:''}${NAMA[x.oleh]?`<p>Diisi oleh ${E(NAMA[x.oleh])}${x.ubahOleh!==x.oleh&&NAMA[x.ubahOleh]?`, terakhir diubah ${E(NAMA[x.ubahOleh])}`:''}</p>`:''}${x.tunda?'<p class="tn">Belum masuk spreadsheet, menunggu sinyal</p>':''}</div><div class="btns"><button type="button" class="pri" data-a="real" data-id="${E(x.id)}">${all.find(v=>v.id===x.id).rows.some(done)?'Ubah realisasi':'Isi realisasi'}</button><button type="button" data-a="ubah" data-id="${E(x.id)}">Ubah RKH</button><button type="button" data-a="wa" data-id="${E(x.id)}">Kirim WA</button><button type="button" data-a="salin" data-id="${E(x.id)}">Salin ke RKH baru</button><button type="button" class="del" data-a="hapus" data-id="${E(x.id)}">Hapus</button></div></div>
  ${x.rows.map(r=>{const d=done(r),L=t=>E(t)||'-';return`<div class="k"><div class="kt"><span><b>${E(r.keg)}</b> di ${E(r.lok)}${r.wo?`, ${E(wo(r))}`:''}${num(r.ul)>1?`, <b>pengerjaan ke-${putar(r)}</b>`:''}</span><span class="tag">${d?tandai('HK',r.hk,r.rhk)+(has(r,'rluas')?tandai('ha',r.luas,r.rluas):''):'Realisasi belum diisi'}</span></div><table><thead><tr><th></th><th>Luas (Ha)</th><th>HK</th><th>Unit / alat</th><th>Breakdown</th></tr></thead><tbody><tr><th>RKH</th><td>${ha(r,'luas')}</td><td>${nf(num(r.hk))}</td><td>${L(impang(r))}</td><td>${L(r.bd)}</td></tr>${d?`<tr class="re"><th>Realisasi</th><td>${ha(r,'rluas')}</td><td>${nf(num(r.rhk))}</td><td>${L(impang(r,'r'))}</td><td>${L(r.rbd)}</td></tr>`:''}</tbody></table>${daftarM(r)}${r.ket?`<p>Keterangan: ${E(r.ket)}</p>`:''}</div>`}).join('')}</article>`).join('');
  $('more').hidden=P.length<=shown;$('nil').hidden=!!n;
- if(!n){$('n1').textContent=!ready?'Memuat data...':all.length?'Tidak ada RKH yang cocok':'Belum ada RKH tersimpan';$('n2').textContent=!ready?'':all.length?'Ubah tanggal atau pencarian di atas.':'Isi formulir di atas, lalu tekan Simpan RKH.'}}
+ if(!n){$('n1').textContent=!ready?'Memuat data...':all.length?'Tidak ada RKH yang cocok':'Belum ada RKH tersimpan';$('n2').textContent=!ready?'':all.length?'Yang tampil sesuai tanggal di atas. Tekan Semua untuk melihat RKH hari lain.':'Isi formulir di atas, lalu tekan Simpan RKH.'}}
 for(const i of['dari','smp','fas','fsh','cari','fre'])$(i).addEventListener('input',()=>{shown=40;if(i==='dari'||i==='smp')press('');draw()});
 const press=q=>document.querySelectorAll('#q button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===q));
 $('q').onclick=e=>{const q=e.target.dataset.q;if(!q)return;const t=iso(new Date),d=new Date;let a='',b='';
@@ -511,7 +529,7 @@ $('list').onclick=async e=>{const{a,id}=e.target.dataset;if(!a)return;const x=al
  if(a==='wa')return waOpen(x);
  if(a==='hapus'){if(!e.target.dataset.y){e.target.dataset.y=1;e.target.textContent='Yakin hapus dari spreadsheet?';return}e.target.disabled=true;try{await rm(id);gone=x;if(S.id===id){S.id=null;S.real=false;drawForm();keep()}$('ut').textContent=`RKH ${tglP(x.tgl)} (${x.asl}) dihapus.`;$('ub').hidden=false;$('undo').hidden=false}catch(er){e.target.disabled=false;$('ut').textContent='RKH belum terhapus. '+(er?.code?er.message:'Periksa koneksi internet.');$('ub').hidden=true;$('undo').hidden=false}return}
  bukaForm(x,a)};
-function bukaForm(x,a){const id=x.id;if(!S.id&&S.rows.some(q=>C.some(k=>has(q,k))))ls('rkh-draf-baru',S);lihat=false;const own=a!=='salin';S={id:own?id:null,real:a==='real',basis:x.v||'',tgl:own?x.tgl:plus(x.tgl,1),shf:x.shf,msk:x.msk,sls:x.sls,rmsk:own?x.rmsk||(a==='real'?x.msk:''):'',rsls:own?x.rsls||(a==='real'?x.sls:''):'',jisi:own?x.jisi:'',jreal:own?x.jreal||(a==='real'?kini():''):'',asl:x.asl,ask:x.ask,rows:x.rows.map(r=>Object.fromEntries(A.map(k=>[k,!own&&(R.includes(k)||k==='bd')?'':NK.includes(k)?txt(r[k]):String(r[k]??'')]).concat([['ul',own?txt(r.ul):''],['us',pas(r)],['ms',mats(r).filter(m=>own||!m.x).map(m=>({...m,q:txt(m.q),rq:own?txt(m.rq):''}))]],own?[['rus',pas(r,'r')]]:[])))};
+function bukaForm(x,a){const id=x.id;if(!S.id&&S.rows.some(q=>C.some(k=>has(q,k))))ls('rkh-draf-baru',S);lihat=false;const own=a!=='salin';S={id:own?id:null,real:a==='real',basis:x.v||'',tgl:own?x.tgl:[plus(x.tgl,1),iso(new Date)].sort()[1],shf:x.shf,msk:x.msk,sls:x.sls,rmsk:own?x.rmsk||(a==='real'?x.msk:''):'',rsls:own?x.rsls||(a==='real'?x.sls:''):'',jisi:own?x.jisi:'',jreal:own?x.jreal||(a==='real'?kini():''):'',asl:x.asl,ask:x.ask,rows:x.rows.map(r=>Object.fromEntries(A.map(k=>[k,!own&&(R.includes(k)||k==='bd')?'':NK.includes(k)?txt(r[k]):String(r[k]??'')]).concat([['ul',own?txt(r.ul):''],['us',pas(r)],['ms',mats(r).filter(m=>own||!m.x).map(m=>({...m,q:txt(m.q),rq:own?txt(m.rq):''}))]],own?[['rus',pas(r,'r')]]:[])))};
  drawForm();keep();say('msg',a==='salin'?'Isi disalin untuk hari berikutnya. Unit breakdown dikosongkan, periksa dulu sebelum menyimpan.':'');$('f').scrollIntoView({block:'start'});$(S.real?'rhk-0':'tgl').focus({preventScroll:true})};
 $('ub').onclick=async()=>{if(!gone)return;const{id,v,tunda,...d}=gone;d.diubah=Date.now();try{await put(id,d);gone=null;$('undo').hidden=true}catch(x){$('ut').textContent=why(x)}};
 
@@ -587,7 +605,7 @@ $('xl').onclick=async()=>{if(!pick().length)return;$('xl').disabled=true;say('ex
   say('exm',`${f.filename} dikirim ke folder unduhan.`)}
  catch(x){const c=x?.code||'tidak dikenal';say('exm',(MSG[c]||'Unduhan gagal.')+(` Pakai tombol Salin tabel untuk Excel sebagai gantinya. (Kode: ${c}${x?.message?', '+String(x.message).slice(0,120):''})`),true)}
  $('xl').disabled=!pick().length};
-const start=d=>{const s=d?.S||ls(DR);if(s?.rows?.length&&'lok'in s.rows[0]&&(s.id||s.rows.some(r=>C.some(k=>r[k]))))S={...S,...s,rows:s.rows.map(r=>({...blank(),...r}))};else if(s?.asl)S={...S,asl:s.asl,ask:s.ask||''};drawForm();keep()};
+const start=d=>{const s=d?.S||ls(DR);if(s?.rows?.length&&'lok'in s.rows[0]&&(s.id||s.rows.some(r=>C.some(k=>r[k]))))S={...S,...s,rows:s.rows.map(r=>({...blank(),...r}))};else if(s?.asl)S={...S,asl:s.asl,ask:s.ask||''};if(s?.hr&&s.rows)S.hr=s.hr;$('dari').value=$('smp').value=iso(new Date);press('hari');gantiHari();drawForm();keep();gambarLama()};
 drawForm();press('semua');
 start();
 
