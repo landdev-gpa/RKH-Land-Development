@@ -293,7 +293,7 @@ const say=(id,t,bad)=>{$(id).textContent=t;$(id).className=bad?'bad':''};
 const st=(t,bad)=>say('st',t,bad);
 
 /* ---------- formulir ---------- */
-const F=(i,k,l,cls,ph='',x='')=>{const ro=S.real&&C.includes(k),v=S.rows[i][k]??'',a=`id="${k}-${i}" data-i="${i}" data-k="${k}"`;
+const F=(i,k,l,cls,ph='',x='')=>{const ro=S.real&&C.includes(k)&&k!=='sup',v=S.rows[i][k]??'',a=`id="${k}-${i}" data-i="${i}" data-k="${k}"`;
  return`<div class="${cls}" id="w-${k}-${i}"><label for="${k}-${i}">${l}</label>`+(`<input ${a} data-l="${k==='ket'?'':k==='bd'||k==='rbd'?'bd':C.includes(k)?k:k.slice(1)}" value="${E(v)}" placeholder="${ro?'-':ph}" autocomplete="off" ${NK.includes(k)?'inputmode="decimal"':''} ${ro?'readonly':''}>`)+'</div>'};
 const selM=(i,p,j,x,ro)=>{const a=`id="${p}m-${i}-${j}" data-i="${i}" data-p="${p}" data-j="${j}" data-h="m"`;return ANGKUT.test(x.u.trim())&&!BD(p)?`<select ${a} aria-label="Jenis angkutan ${j+1}" ${ro?'disabled':''}><option value="">Pilih angkutan</option>${ANG.map(o=>`<option ${o===x.m?'selected':''}>${o}</option>`).join('')}</select>`:`<input ${a} data-l="imp" aria-label="Kode implement ${j+1}" value="${E(x.m)}" placeholder="${ro?'-':'Implement'}" autocomplete="off" ${ro?'readonly':''}>`};
 const infoU=x=>[x.u,ANGKUT.test(x.u.trim())&&!aset(x.m)?'':x.m].map((v,n)=>`<span>${infoA(v)}</span>`).join('');
