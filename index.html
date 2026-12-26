@@ -209,7 +209,7 @@ document.getElementById('tebu').innerHTML=Array.from({length:N},(_,i)=>`<svg vie
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),C=['wo','lok','keg','mat','luas','hk','alat','jml','imp','ang','bd','sb'],R=['rluas','rhk','ralat','rjml','rimp','rang','rbd','rsb','rmat','ket'],A=[...C,...R];
+const $=i=>document.getElementById(i),C=['wo','lok','keg','mat','luas','hk','alat','jml','imp','ang','bd','sb','sup'],R=['rluas','rhk','ralat','rjml','rimp','rang','rbd','rsb','rmat','ket'],A=[...C,...R];
 const NK=['luas','hk','jml','rluas','rhk','rjml'],MULTI=['alat','imp','bd','mat'],ANG=['Antar jemput','Loading unloading'];
 /* Kode unit yang diawali huruf ini dianggap unit angkutan */
 const ANGKUT=/^(GPA[\s-]*)?(DT|LV|BUS|TRUK|TRUCK|TC|SV|WT)/i;
@@ -312,9 +312,9 @@ function isianUnit(t){const{i,p,j,h}=t.dataset,r=S.rows[i],a=r[p+'us'],x=a[j],la
 function drawRows(){hideS();
  $('rows').innerHTML=S.rows.map((_,i)=>`<div class="r"><div><b>Kegiatan ${i+1}</b>${S.rows.length>1&&!S.real?`<button type="button" class="del" data-rm="${i}">Hapus baris</button>`:''}</div>`+
  F(i,'wo','No WO','r3','Kosongkan bila tidak ada')+F(i,'lok','Lokasi kerja / paddock','r3','Nama paddock atau blok LC')+F(i,'keg','Kegiatan','r3','Contoh: Harrowing')+`<div class="pi" id="pi-${i}"></div>`+
- U(i,'','Kode unit dan implement')+F(i,'jml','Jumlah unit','q4','0')+U(i,'b','Unit dan implement breakdown')+U(i,'s','Unit dan implement standby')+
+ U(i,'','Kode unit dan implement')+F(i,'jml','Jumlah unit','q4','0')+U(i,'b','Unit dan implement breakdown')+U(i,'s','Unit dan implement standby')+F(i,'sup','Unit support / bantuan (opsional)','r3','Contoh: 1 DT dari Andre untuk antar material. Tidak dihitung sebagai pekerjaan berkode')+
  F(i,'luas','Luas plan (Ha)','q4','0')+F(i,'hk','Jumlah HK','q4','0')+(S.real?'':MT(i))+
- (S.real?'<div class="sec">Realisasi</div>'+F(i,'rluas','Luas realisasi (Ha)','q4')+F(i,'rhk','Realisasi HK','q4')+U(i,'r','Realisasi kode unit dan implement')+F(i,'rjml','Realisasi jumlah unit','q4')+U(i,'rb','Realisasi unit dan implement breakdown')+U(i,'rs','Realisasi unit dan implement standby')+MT(i)+F(i,'ket','Keterangan','kt2','Alasan selisih, kendala, atau perubahan'):'')+'</div>').join('');S.rows.forEach((_,i)=>gambarP(i));tot()}
+ (S.real?'<div class="sec">Realisasi</div>'+F(i,'rluas','Luas realisasi (Ha)','q4')+F(i,'rhk','Realisasi HK','q4')+U(i,'r','Realisasi kode unit dan implement')+F(i,'rjml','Realisasi jumlah unit','q4')+U(i,'rb','Realisasi unit dan implement breakdown')+U(i,'rs','Realisasi unit dan implement standby')+MT(i)+F(i,'ket','WHY (alasan realisasi)','kt2','Contoh: hujan besar sehingga operasional terhambat; atau pekerjaan selesai, hasil sesuai'):'')+'</div>').join('');S.rows.forEach((_,i)=>gambarP(i));tot()}
 /* siapa mengerjakan apa: supaya asisten beda shift saling tahu sebelum membuat RKH */
 const PM=new WeakMap,milik=r=>{if(!PM.has(r))for(const x of all)for(const q of x.rows)PM.set(q,x);return PM.get(r)},urutK=x=>x?`${x.tgl}|${x.shf||9}|${String(x.dibuat||0).padStart(15,'0')}|${x.id}`:'~';
 const selesaiP=q=>q?q.L.filter(done).reduce((a,r)=>a+efek(r),0):0,rencanaP=q=>q?q.L.filter(r=>!done(r)).reduce((a,r)=>a+efek(r),0):0;
@@ -522,7 +522,7 @@ function isiW(r,real,satu){const d=real&&done(r),p=pdk(r.lok),ha=v=>nf(num(v))+'
  M=mats(r).filter(m=>d?has(m,'rq'):!m.x&&m.n).map(m=>m.n+(has(m,d?'rq':'q')?' '+mq(m,d?'rq':'q'):'')),hk=d&&has(r,'rhk')?r.rhk:r.hk;
  const sisaW=sb?`Sisa areal : ${ha(Math.max(0,(v=>v<=tolP(sb.ha)?0:v)(Math.round((sb.ha-sb.e-(d&&has(r,'rluas')?num(r.rluas):num(r.luas)))*100)/100)))}`:'';
  return[has(r,'hk')||has(r,'rhk')?`${real&&!d?'Plan HK':'HK'} : ${nf(num(hk))}${d&&num(r.rhk)!==num(r.hk)?` (plan ${nf(num(r.hk))})`:''}`:'',`Lokasi kerja : ${p?pdkS(p.n):r.lok}`,p?.ha?`Luas baku : ${ha(p.ha)}`:'',...(b=>b&&b.e?[b.d?`Sudah dikerjakan : ${ha(b.d)}`:'',b.p?`Rencana sebelumnya : ${ha(b.p)}`:'',b.nama.length?`Oleh : ${b.nama.join(', ')}`:'']:[])(sb),r.wo?`No WO : ${r.wo}`:'',satu?`Kegiatan : ${r.keg.trim()}`:'',num(r.ul)>1?`Pengerjaan ke : ${putar(r)}`:'',has(r,'luas')?`Target : ${ha(r.luas)}`:'',(q=>q?.lebih?`Lebih dari luas blok : ${ha(q.lebih)}`:'')(grup(r)),!real?sisaW:'',r.al?`Alasan diulang : ${r.al}`:'',
- ...daftarW('Alat/mesin yang digunakan',U),...['b','s'].flatMap(q=>{const L=isiU(r,(d?'r':'')+q),t=namaB(q);return L.length?[...daftarW('Unit/implement '+t,L.map(x=>[x.u,x.m].filter(Boolean).join(' + '))),`Total unit ${t} : ${L.filter(x=>x.u).length}`,`Total implement ${t} : ${L.filter(x=>x.m).length}`]:[]}),...daftarW('Material',M),
+ ...daftarW('Alat/mesin yang digunakan',U),...(r.sup?[`Unit support : ${r.sup}`]:[]),...['b','s'].flatMap(q=>{const L=isiU(r,(d?'r':'')+q),t=namaB(q);return L.length?[...daftarW('Unit/implement '+t,L.map(x=>[x.u,x.m].filter(Boolean).join(' + '))),`Total unit ${t} : ${L.filter(x=>x.u).length}`,`Total implement ${t} : ${L.filter(x=>x.m).length}`]:[]}),...daftarW('Material',M),
  ...(real?[`Hasil : ${!d?'belum diisi':has(r,'rluas')?ha(r.rluas):'selesai'}`,sisaW,...(d?['*WHY :*',r.ket||'-']:[])]:[])].filter(Boolean)}
 const jmlW=(R,real)=>{const c=cmp(R),h=cmpH(R);return[`Total HK : ${nf(real?c.q:sumk(R,'hk'))}`,...(real?h.n?[`Total hasil : ${nf(h.q)} Ha`]:[]:sumk(R,'luas')?[`Total target : ${nf(sumk(R,'luas'))} Ha`]:[]),...['b','s'].flatMap(q=>(b=>b.u||b.m?[`Total unit ${namaB(q)} : ${nf(b.u)}`,`Total implement ${namaB(q)} : ${nf(b.m)}`]:[])(jmlB(R,r=>(real&&done(r)?'r':'')+q))),...(real&&c.n<R.length?[`Belum diisi : ${R.length-c.n} dari ${R.length} kegiatan`]:[])]};
 function waOne(x,real){const J=real?'Realisasi':'RKH',satu=x.rows.length===1;
