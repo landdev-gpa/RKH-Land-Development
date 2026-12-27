@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cara pengisian | Land Development GPA</title>
+<link rel="stylesheet" href="operator.css">
+<style>
+main{max-width:860px;padding-bottom:60px}ol{margin:0 0 6px;padding-left:22px}li{margin:0 0 8px}section{scroll-margin-top:12px}
+.urut{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 6px;padding:0;list-style:none}.urut li{background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:12px;margin:0;font-size:15px}.urut b{display:block;font-size:17px}
+.kepala{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.kepala h2{margin:0;font-size:22px}
+@media print{header button,.tautan{display:none}.kartu{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div><span class="logo">GPA</span><div class="j">Cara pengisian<small>Land Development Operation Monitoring System</small></div></div></header>
+<main>
+<h1>Urutan kerja setiap hari</h1>
+<ol class="urut"><li><b>1. Asisten</b>Mengisi RKH</li><li><b>2. Mandor</b>Absensi dan penugasan</li><li><b>3. Operator</b>P2H sebelum unit jalan</li><li><b>4. Mandor</b>Memeriksa P2H</li><li><b>5. Operator</b>Timesheet setelah kerja</li><li><b>6. Mandor, asisten</b>Tanda tangan timesheet</li><li><b>7. Asisten</b>Mengisi realisasi</li></ol>
+<div class="kartu"><h2 style="margin-top:0">Masuk pertama kali (operator, mandor, asisten)</h2><ol><li>Buka link sesuai tugas Anda di HP sendiri.</li><li>Isi nama lengkap atau NIK, lalu buat PIN 6 angka. Jangan beri tahu PIN kepada siapa pun.</li><li>Tunjukkan 6 huruf kode yang muncul kepada admin.</li><li>Setelah disetujui, tekan Periksa status, lalu masuk dengan PIN. Persetujuan cukup sekali untuk setiap HP.</li></ol><p class="redup">Lupa PIN atau ganti HP: minta admin mencabut akses lama, lalu minta akses lagi.</p></div>
+<section class="kartu" id="rkh"><div class="kepala"><h2>RKH dan realisasi</h2><a class="tautan" href="index.html">Buka</a></div><ol><li>Masuk dengan kode masing-masing.</li><li>Di tab RKH, buat rencana untuk hari itu: paddock, pekerjaan, unit, implement, luas plan, dan HK.</li><li>Setelah pekerjaan selesai, buka tab Realisasi, lalu isi luas, HK, dan jam kerja sebenarnya.</li><li>Periksa lagi, lalu simpan.</li></ol></section>
+<section class="kartu" id="mandor"><div class="kepala"><h2>Mandor</h2><a class="tautan" href="mandor.html">Buka</a></div><ol><li><b>Absensi.</b> Pilih status dan shift setiap anggota, lalu Simpan &amp; konfirmasi. Anggota yang belum diisi tidak dihitung mangkir.</li><li><b>Tugas.</b> Pilih operator yang hadir, unit, implement jika ada, pekerjaan, dan lokasi.</li><li><b>P2H.</b> Periksa temuan dan fotonya. Pilih Boleh operasi atau Tahan unit.</li><li><b>Timesheet.</b> Cocokkan jam, HM, BBM, dan output. Tanda tangani, atau kembalikan dengan alasan.</li></ol></section>
+<section class="kartu" id="p2h"><div class="kepala"><h2>P2H (operator)</h2><a class="tautan" href="p2h.html">Buka</a></div><div class="info">Parkir rata, implement turun, rem parkir aktif, mesin mati, dan kunci dicabut sebelum mulai.</div><ol><li>Tekan Mulai P2H pada tugas Anda.</li><li>Periksa unit berputar dari A sampai E, baru masuk kabin. Pilih Baik, Temuan, atau Tidak ada.</li><li>Kalau ada temuan, pilih jenisnya, tulis catatan, dan tambahkan foto bila bisa.</li><li>Kalau membawa implement, periksa implement juga.</li><li>Isi greasing. Kalau belum jadwal, tulis alasannya.</li><li>Isi HM atau KM awal, pilih keputusan, centang pernyataan, lalu Kirim P2H.</li></ol><div class="info m">Kalau tertulis Unit ditahan, jangan operasikan unit. Lapor mandor atau workshop.</div></section>
+<section class="kartu" id="timesheet"><div class="kepala"><h2>Timesheet (operator)</h2><a class="tautan" href="timesheet.html">Buka</a></div><ol><li>Isi setelah pekerjaan selesai. P2H harus sudah terkirim.</li><li>Isi HM atau KM akhir dan BBM yang diisi.</li><li>Isi setiap kegiatan pada barisnya sendiri. Tekan Tambah baris untuk kegiatan berikutnya.</li><li>Pilih status: <b>OP</b> bekerja, <b>ST</b> menunggu, <b>BD</b> rusak, <b>PM</b> perawatan. Untuk ST, BD, dan PM tulis keterangan.</li><li>Tekan Simpan &amp; tanda tangani. Kalau dikembalikan, perbaiki sesuai alasannya.</li></ol></section>
+<section class="kartu" id="dashboard"><div class="kepala"><h2>Dashboard monitoring</h2><a class="tautan" href="dashboard-integrated.html">Buka</a></div><ol><li>Masuk dengan kode RKH.</li><li>Pilih menu Monitoring untuk RKH dan paddock, atau Operator Monitoring untuk kehadiran, P2H, dan timesheet.</li><li>Pilih tanggal, asisten, dan jenis pekerjaan (Mekanis atau Manual).</li><li>Tekan Unduh, pilih tabel dan kolom yang diperlukan, lalu simpan sebagai Excel atau CSV.</li></ol></section>
+<p class="redup">Absensi, P2H, dan timesheet dapat diisi untuk hari ini dan kemarin. Isian yang belum terkirim tersimpan sebagai draf di HP yang sama.</p>
+</main>
+</body>
+</html>
