@@ -89,52 +89,44 @@ function menu(daftar, kini) {
   $('nav').replaceChildren(...daftar.map(([k, n, i, fn]) => el('button', { type: 'button', 'aria-current': k === kini ? 'page' : false, onclick: () => aman(fn()) }, ikon(i), n)));
 }
 
-/* Login */
-function idHP() {
-  const nm = 'gpa_hp_' + laman().hp; let k = simpan.baca(nm);
-  if (k.length < 32) { k = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join(''); simpan.tulis(nm, k); }
-  return k;
-}
+/* Login: satu kode seperti di RKH. Kode diingat di HP sampai menekan Keluar. */
+const kunciKode = () => 'gpa_kode_' + laman().hp;
 async function mulai() {
   $('keluar').hidden = true; $('nav').replaceChildren(); $('siapa').textContent = 'Land Development · waktu WIT';
   document.querySelector('header .j').firstChild.textContent = laman().judul;
   const lama = !window.DEMO && !sesi && sesiTab.baca(); if (lama && laman().peran.includes(lama.peran)) { sesiTab.tulis(null); try { return await masukkan(lama); } catch (e) { sesi = null; } }
+  let k = simpan.baca(kunciKode());
   // Pengelola yang sudah masuk di dashboard RKH tidak perlu masuk dua kali.
-  if (HAL_INI === 'monitoring' && !mulai.coba) { mulai.coba = true; let k = ''; try { k = JSON.parse(localStorage.getItem('rkh-gpa-kode') || '""'); } catch (e) {} if (k) try { return await masukkan(await panggil('masukRKH', { kode: k })); } catch (e) {} }
-  try {
-    const s = await panggil('statusAkses', { hp: idHP() });
-    if (s.status === 'Disetujui') formPIN(s);
-    else if (s.status === 'Menunggu') formTunggu(s);
-    else formMinta(s);
-  } catch (e) { tampil(el('div', { class: 'kartu sempit' }, el('p', {}, e.message), tombol('Coba lagi', mulai, 'utama penuh'))); }
+  if (!k && HAL_INI === 'monitoring' && !mulai.coba) { try { k = JSON.parse(localStorage.getItem('rkh-gpa-kode') || '""'); } catch (e) {} }
+  if (k && !mulai.coba) { mulai.coba = true; tampil(el('p', {}, 'Memuat…')); try { return await masukKode(k); } catch (e) { formMasuk(k, e.message); return; } }
+  formMasuk(k);
 }
-const PIN = (id, label, a) => input(id, label, { type: 'password', inputmode: 'numeric', maxlength: 6, autocomplete: a });
-function formMinta(s) {
-  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Minta akses'), el('p', { class: 'redup' }, 'Cukup sekali untuk HP ini. Setelah disetujui, masuk memakai PIN.'), el('div', { class: 'kartu' },
-    s.status !== 'Belum ada' && el('p', {}, cap('Akses sebelumnya ' + s.status.toLowerCase(), 'm')),
-    laman().peran.length > 1 ? pilih('peran', 'Peran', laman().peran) : el('input', { id: 'peran', type: 'hidden', value: laman().peran[0] }), input('nama', 'Nama lengkap atau NIK', { autocomplete: 'name' }),
-    el('div', { class: 'dua' }, PIN('pin', 'Buat PIN 6 angka', 'new-password'), PIN('pin2', 'Ulangi PIN', 'new-password')),
-    tombol('Kirim permintaan', async () => {
-      if ($('pin').value !== $('pin2').value) throw new Error('Kedua PIN tidak sama.');
-      await panggil('minta', { peran: $('peran').value, nama: $('nama').value, pin: $('pin').value, hp: idHP() }); await mulai();
-    }, 'utama penuh')), kodeRKH()));
+async function masukKode(k) {
+  k = String(k || '').trim().toUpperCase(); if (!k) throw new Error('Isi kode masuk dulu.');
+  const s = await panggil('masuk', { kode: k, halaman: HAL_INI });
+  if (!laman().peran.includes(s.peran)) throw new Error('Kode ini untuk ' + s.peran.toLowerCase() + '. Buka link ' + (s.peran === 'Operator' ? 'P2H atau Timesheet' : s.peran === 'Mandor' ? 'Mandor' : 'Operator Monitoring') + '.');
+  simpan.tulis(kunciKode(), k); return masukkan(s);
 }
-const kodeRKH = () => HAL_INI === 'monitoring' && el('div', { class: 'kartu' }, el('b', {}, 'Pengelola RKH'), el('p', { class: 'redup' }, 'Masuk dengan kode pengelola RKH untuk melihat monitoring.'), input('krkh', 'Kode RKH', { autocomplete: 'off', autocapitalize: 'characters' }), tombol('Masuk dengan kode RKH', async () => masukkan(await panggil('masukRKH', { kode: $('krkh').value.trim() })), 'penuh'));
-function formTunggu(s) {
-  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Menunggu persetujuan'), el('p', { class: 'redup' }, s.nama + ' · ' + s.peran), el('div', { class: 'kartu' },
-    el('p', {}, 'Tunjukkan kode ini kepada admin'), el('div', { class: 'kode' }, s.kode), tombol('Periksa status', mulai, 'utama penuh'))));
+function formMasuk(k, catatan, baik) {
+  const kabar = el('p', { id: 'kabar', role: 'status', class: 'info' + (baik ? '' : ' m'), hidden: !catatan }, catatan || ''), kata = (t, ok) => { kabar.textContent = t; kabar.className = 'info' + (ok ? '' : ' m'); kabar.hidden = !t; };
+  const masuk = tombol('Masuk', async () => { kata(''); try { await masukKode($('kode').value); } catch (e) { kata(e.message); } }, 'utama penuh');
+  const kotak = input('kode', 'Kode masuk', { autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABCD-1234', value: k || '', onkeydown: e => { if (e.key === 'Enter') masuk.click(); } });
+  const satu = laman().peran[0];
+  const rincian = el('details', { class: 'kartu' }, el('summary', {}, 'Belum punya kode? Daftar'),
+    HAL_INI === 'monitoring' ? pilih('peran', 'Peran', ['Asisten', 'Staf', 'HR']) : el('input', { id: 'peran', type: 'hidden', value: satu }),
+    input('nama', 'Nama lengkap atau NIK', { autocomplete: 'name' }),
+    tombol('Daftar', async () => {
+      try { const r = await panggil('daftar', { peran: $('peran').value, nama: $('nama').value }); formMasuk(r.kode, 'Kode ' + r.nama + ': ' + r.kode + '. Catat dan jangan dibagikan. Minta pengelola mengaktifkan akun, lalu tekan Masuk.', true); simpan.tulis(kunciKode(), r.kode); } catch (e) { kata(e.message); }
+    }, 'penuh'));
+  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Masuk'), HAL_INI === 'monitoring' && el('p', { class: 'redup' }, 'Pengelola memakai kode RKH yang sama.'), kabar, el('div', { class: 'kartu' }, kotak, masuk), rincian));
 }
-function formPIN(s) {
-  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Masuk'), el('p', { class: 'redup' }, s.nama + ' · ' + s.peran), el('div', { class: 'kartu' }, PIN('pin', 'PIN 6 angka', 'current-password'),
-    tombol('Masuk', async () => masukkan(await panggil('masuk', { hp: idHP(), pin: $('pin').value })), 'utama penuh')), kodeRKH()));
-}
-// Sesi disimpan selama tab terbuka, jadi pindah dari P2H ke Timesheet tidak perlu PIN lagi.
+// Sesi disimpan selama tab terbuka, jadi pindah dari P2H ke Timesheet tidak perlu masuk lagi.
 const sesiTab = { k: () => 'gpa_sesi_' + laman().hp, baca() { try { return JSON.parse(sessionStorage.getItem(this.k()) || 'null'); } catch (e) { return null; } }, tulis(s) { try { s ? sessionStorage.setItem(this.k(), JSON.stringify(s)) : sessionStorage.removeItem(this.k()); } catch (e) {} } };
 function masukkan(s) {
   sesi = s; if (!window.DEMO) sesiTab.tulis(s); $('keluar').hidden = false; $('siapa').textContent = s.nama + ' · ' + s.peran;
   return ({ Operator: operator, Mandor: () => mandor('absensi'), Asisten: setuju }[s.peran] || monitoring)();
 }
-$('keluar').onclick = async () => { const t = sesi && sesi.token; sesi = null; sesiTab.tulis(null); mulai.coba = true; try { await panggil('keluar', { token: t }); } catch (e) {} mulai(); };
+$('keluar').onclick = async () => { const t = sesi && sesi.token; sesi = null; simpan.hapus(kunciKode()); sesiTab.tulis(null); mulai.coba = true; try { await panggil('keluar', { token: t }); } catch (e) {} mulai(); };
 const salam = () => { const j = (new Date().getUTCHours() + 9) % 24; return 'Selamat ' + (j < 11 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam'); };
 
 /* ===== Operator ===== */
@@ -369,7 +361,7 @@ async function setuju() {
 }
 
 /* ===== Staf, HR, asisten, admin ===== */
-const MENUS = k => menu([...(sesi.peran === 'Asisten' ? [['setuju', 'Timesheet', 'jam', setuju]] : []), ['monitoring', 'Monitoring', 'grafik', () => monitoring()], ...(['HR', 'Admin'].includes(sesi.peran) ? [['sakit', 'Surat sakit', 'surat', sakit]] : []), ...(sesi.peran === 'Admin' ? [['akses', 'Akses', 'kunci', akses]] : [])], k);
+const MENUS = k => menu([...(sesi.peran === 'Asisten' ? [['setuju', 'Timesheet', 'jam', setuju]] : []), ['monitoring', 'Monitoring', 'grafik', () => monitoring()], ...(['HR', 'Admin'].includes(sesi.peran) ? [['sakit', 'Surat sakit', 'surat', sakit]] : []), ...(sesi.peran === 'Admin' ? [['akses', 'Akun', 'kunci', akses]] : [])], k);
 async function sakit() {
   const d = await panggil('daftarSakit'); MENUS('sakit');
   tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Verifikasi surat sakit'), el('p', { class: 'redup' }, 'Cukup catat hasil pemeriksaan. Jangan tulis diagnosis.'), el('div', { class: 'kartu' }, d.length ? d.map(x => el('div', { class: 'baris' }, el('div', {}, el('b', {}, x.nama), el('div', { class: 'redup' }, tgl(x.tanggal) + ' · ' + x.shift)),
@@ -377,9 +369,11 @@ async function sakit() {
 }
 async function akses() {
   const d = await panggil('daftarAkses'); MENUS('akses');
-  const baris = (x, a) => el('div', { class: 'baris' }, el('div', {}, el('b', {}, x.nama), el('div', { class: 'redup' }, x.peran + ' · NIK ' + x.nik), x.status === 'Menunggu' && el('div', {}, 'Kode ', el('b', { style: 'letter-spacing:.1em' }, x.kode))), el('div', { class: 'aksi' }, a.map(([n, s, k]) => tombol(n, async () => { await panggil('prosesAkses', { id: x.id, status: s }); pesan('Akses ' + x.nama + ' ' + s.toLowerCase() + '.'); await akses(); }, k))));
-  const m = d.filter(x => x.status === 'Menunggu'), a = d.filter(x => x.status === 'Disetujui');
-  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Persetujuan akses'), el('p', { class: 'redup' }, 'Setujui hanya jika kode sama dengan yang tampil di HP orangnya.'), el('div', { class: 'kartu' }, m.length ? m.map(x => baris(x, [['Setujui', 'Disetujui', 'utama'], ['Tolak', 'Ditolak', 'bahaya']])) : 'Tidak ada permintaan baru.'), el('h2', {}, 'HP aktif: ' + a.length), el('div', { class: 'kartu' }, a.map(x => baris(x, [['Cabut', 'Dicabut', 'bahaya']])))));
+  const kata = { Disetujui: 'diaktifkan', Ditolak: 'ditolak', Dicabut: 'dinonaktifkan' };
+  const baris = (x, a) => el('div', { class: 'baris' }, el('div', {}, el('b', {}, x.nama), el('div', { class: 'redup' }, x.peran + ' · ' + x.nik + ' · kode berakhiran ' + x.kode)), el('div', { class: 'aksi' }, a.map(([n, s, k]) => tombol(n, async () => { await panggil('prosesAkses', { id: x.id, status: s }); await akses(); pesan('Akun ' + x.nama + ' ' + kata[s] + '.'); }, k))));
+  const m = d.filter(x => x.status === 'Menunggu'), a = d.filter(x => x.status === 'Disetujui'), daftar = el('div');
+  const isiAktif = q => daftar.replaceChildren(...a.filter(x => (x.nama + ' ' + x.nik + ' ' + x.peran).toLowerCase().includes(q.toLowerCase())).map(x => baris(x, [['Nonaktifkan', 'Dicabut', 'bahaya']])), a.length ? '' : 'Belum ada akun aktif.'); isiAktif('');
+  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Aktivasi akun'), el('p', { class: 'redup' }, 'Aktifkan hanya jika 4 angka terakhir kode sama dengan yang disebut orangnya.'), el('h2', {}, 'Menunggu: ' + m.length), el('div', { class: 'kartu' }, m.length ? m.map(x => baris(x, [['Aktifkan', 'Disetujui', 'utama'], ['Tolak', 'Ditolak', 'bahaya']])) : 'Tidak ada pendaftar baru.'), el('h2', {}, 'Akun aktif: ' + a.length), el('div', { class: 'kartu' }, a.length > 5 && input('cariakun', 'Cari akun', { type: 'search', oninput: e => isiAktif(e.target.value) }), daftar)));
 }
 async function monitoring(tanggal) {
   const d = await panggil('monitoring', { tanggal }), F = {}, kolom = [['asisten', 'Asisten'], ['mandor', 'Mandor'], ['shift', 'Shift'], ['unit', 'Unit'], ['lokasi', 'Lokasi']]; MENUS('monitoring');

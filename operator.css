@@ -28,6 +28,7 @@ button.penuh{width:100%}button.bahaya{color:var(--merah)}button:disabled{opacity
 .baris>div:first-child{flex:1 1 180px}.aksi{display:flex;gap:8px;flex-wrap:wrap}
 .cap{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--muda);color:var(--hijau);margin:2px 5px 2px 0}
 .cap.k{background:var(--kuningbg);color:var(--kuning)}.cap.m{background:var(--merahbg);color:var(--merah)}
+details.kartu summary{font-weight:600;cursor:pointer;min-height:28px}details.kartu[open] summary{margin-bottom:12px}
 .info{background:var(--kuningbg);color:var(--kuning);border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:15px}.info.m{background:var(--merahbg);color:var(--merah)}
 .kode{font-size:38px;font-weight:800;letter-spacing:.14em;margin:4px 0 14px}
 .data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}.data div{overflow-wrap:anywhere}.data dt{font-size:13px;color:var(--redup)}.data dd{margin:0;font-weight:600;font-size:15px;line-height:1.3}
