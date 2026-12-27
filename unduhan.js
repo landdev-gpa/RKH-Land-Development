@@ -56,5 +56,11 @@ window.GPAUnduh = (() => {
       buat('footer', {}, buat('div', { className: 'fm' }, buat('label', {}, xl, 'Excel'), buat('label', {}, cs, 'CSV')), pesan, buat('div', { className: 'ak' }, buat('button', { type: 'button', textContent: 'Batal', onclick: () => d.close() }), ok))));
     d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal();
   }
-  return { buka, excel, csv };
+  // Sekali tekan: satu berkas Excel dengan semua kolom, tanpa memilih.
+  async function langsung(o) {
+    let galat = null;
+    try { await muat(); simpan(new Blob([await excel(o, o.tabel).xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), o.berkas + '.xlsx'); } catch (e) { galat = e; }
+    if (o.selesai) o.selesai(galat);
+  }
+  return { buka, langsung, excel, csv };
 })();
