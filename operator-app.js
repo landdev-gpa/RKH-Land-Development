@@ -112,8 +112,8 @@ function formMasuk(k, catatan, baik) {
   const masuk = tombol('Masuk', async () => { kata(''); try { await masukKode($('kode').value); } catch (e) { kata(e.message); } }, 'utama penuh');
   const kotak = input('kode', 'Kode masuk', { autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABCD-1234', value: k || '', onkeydown: e => { if (e.key === 'Enter') masuk.click(); } });
   const satu = laman().peran[0];
-  const rincian = el('details', { class: 'kartu' }, el('summary', {}, 'Belum punya kode? Daftar'),
-    HAL_INI === 'monitoring' ? pilih('peran', 'Peran', ['Asisten', 'Staf', 'HR']) : el('input', { id: 'peran', type: 'hidden', value: satu }),
+  const rincian = el('details', { class: 'kartu' }, el('summary', {}, HAL_INI === 'monitoring' ? 'Asisten belum punya kode? Daftar' : 'Belum punya kode? Daftar'),
+    el('input', { id: 'peran', type: 'hidden', value: satu }),
     input('nama', 'Nama lengkap atau NIK', { autocomplete: 'name' }),
     tombol('Daftar', async () => {
       try { const r = await panggil('daftar', { peran: $('peran').value, nama: $('nama').value }); formMasuk(r.kode, 'Kode ' + r.nama + ': ' + r.kode + '. Catat dan jangan dibagikan. Minta pengelola mengaktifkan akun, lalu tekan Masuk.', true); simpan.tulis(kunciKode(), r.kode); } catch (e) { kata(e.message); }
