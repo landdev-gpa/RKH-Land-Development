@@ -82,3 +82,11 @@ button.buka{border-color:var(--hijau);color:var(--hijau);margin:0 0 10px}.info+b
 .foto2{gap:10px;margin:8px 0}.temu label+div>b:first-child{display:block;margin-top:14px}.petakfoto label{display:grid;justify-items:center;align-content:center;gap:3px;min-height:132px;margin:0;padding:10px;text-align:center;border:2px dashed currentColor;border-radius:12px;cursor:pointer;position:relative;font-weight:400;font-size:13px}.petakfoto b{font-size:15px}.petakfoto.ada label{border-style:solid;border-color:var(--hijau);color:var(--ink)}.petakfoto img{width:100%;height:96px;object-fit:cover;border-radius:8px}.petakfoto input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.petakfoto label:focus-within{outline:3px solid var(--jd)}.temu summary{padding:8px 0;font-size:14px;cursor:pointer}
 .segmen{margin:8px 0 14px}
 #nav.enam button{font-size:11px;padding-left:0;padding-right:0;letter-spacing:-.01em}
+
+/* Persetujuan */
+#nav button{position:relative}.lencana{position:absolute;top:2px;right:calc(50% - 30px);min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#c22f2f;color:#fff;font:700 13px/21px Arial,sans-serif;text-align:center;letter-spacing:0}
+@media(min-width:900px){.lencana{right:12px;top:50%;margin-top:-10px}}
+.awas{color:light-dark(#a8231b,#ff9f95);font-weight:600;margin:8px 0}.cekbaris{display:flex;gap:12px;align-items:center;border-top:1px solid var(--garis);padding:12px 0}.cekbaris:first-child{border-top:0;padding-top:0}.cekbaris input{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--hijau)}.cekbaris label{flex:1;margin:0;font-weight:500;cursor:pointer}.cekbaris label b,.cekbaris label span{display:block}.cekbaris+button{margin-top:6px}
+.tautan.penuh{width:100%}#hariTunggu:empty{display:none}#hariTunggu{margin:0 0 6px}.tb2{max-width:260px;margin-bottom:12px}
+@media(max-width:899px){#nav.lima button{font-size:12px;padding-left:0;padding-right:0}}@media(min-width:900px){#nav.enam button{font-size:15px;padding-left:12px}}
+@media print{header,#nav,#pesan,#hariTunggu,.tb2,main button,main .tautan,main input,main details:not(:has(.item)){display:none!important}main{margin:0!important;padding:0!important;max-width:none!important}.kartu{break-inside:avoid}body{background:#fff}}

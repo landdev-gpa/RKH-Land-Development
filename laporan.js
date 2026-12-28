@@ -69,6 +69,9 @@ window.GPALaporan = (() => {
     { id: 'bbm', g: 'Unit', nama: 'BBM dan jam unit', guna: 'BBM terisi, HM, dan jam kerja setiap unit dari timesheet', op: 'kerja',
       kolom: [c('Unit', 12, '', U), c('Meter', 8), c('Timesheet', 10, 'n', U), c('HM/KM total', 12, 'ha', U), c('Jam kerja', 10, 'ha', U), c('Jam standby', 10, 'ha', U), c('Jam breakdown', 11, 'ha', U), c('Jam servis', 10, 'ha'), c('BBM isi (liter)', 12, 'ha', { u: 1, j: 1 }), c('Liter per jam kerja', 12, 'ha', U)],
       baris: f => kumpul(opB(f).filter(x => x.ts), x => x.unit, x => ({ u: x.unit, m: x.ts.meter, n: 0, t: 0, OP: 0, ST: 0, BD: 0, PM: 0, b: 0 }), (g, x) => { g.n++; g.t += +x.ts.total || 0; ['OP', 'ST', 'BD', 'PM'].forEach(k => { g[k] += +x.ts.jam[k] || 0; }); g.b += +x.ts.bbmIsi || 0; }).sort((a, b) => a.u.localeCompare(b.u)).map(g => [g.u, g.m, g.n, g.t, g.OP, g.ST, g.BD, g.PM, g.b, bagi(g.b, g.OP)]) },
+    { id: 'mandoran', g: 'Operator', nama: 'Laporan mandoran', guna: 'Staf, mandor, siapa yang hadir, dan pekerjaannya, dari RKH maupun di luar RKH', op: 'mandoran', harian: 1,
+      kolom: [c('Tanggal', 12, 'tgl', U), c('Staf', 24, '', U), c('Mandor', 24, '', U), c('NIK', 14), c('Nama', 28, '', U), c('Jabatan', 22), c('Shift', 9), c('Kehadiran', 14, '', U), c('Sumber', 13, '', U), c('Jenis', 10), c('Opr Code', 11), c('Pekerjaan', 26, '', U), c('Paddock', 16, '', U), c('Unit', 11, '', U), c('Implement', 13, '', U), c('Alat bantu', 20), c('Mulai', 8), c('Selesai', 8), c('Jam kerja', 9, 'ha', U), c('Hasil', 18, '', U), c('Status', 18, '', U)],
+      baris: f => ((op.data || {}).baris || []).filter(x => (!f.asl || M.kn(x.staf) === M.kn(f.asl)) && (!f.jn || x.jenis === f.jn) && (!f.lok || nmPad(x.lokasi) === f.lok) && (!f.keg || M.kn(x.pekerjaan).includes(M.kn(f.keg))) && x.tanggal >= f.dari && x.tanggal <= f.sampai).map(x => [x.tanggal, x.staf, x.mandor, x.nik, x.nama, x.jabatan, x.shift, x.absen, x.sumber, x.jenis, x.kode, x.pekerjaan, x.lokasi, x.unit, x.implement, x.alat, x.mulai, x.selesai, x.jam, x.hasil, x.status]) },
     { id: 'hadir', g: 'Operator', nama: 'Kehadiran', guna: 'Absensi operator setiap tanggal menurut mandor', op: 'hadir', harian: 1, tanpaKerja: 1,
       kolom: [c('Tanggal', 12, 'tgl', U), c('NIK', 15), c('Nama', 30, '', U), c('Jabatan', 20), c('Mandor', 26, '', U), c('Asisten', 24), c('Shift', 10, '', U), c('Absensi', 18, '', U), c('Verifikasi surat', 16)],
       baris: f => (op.data || []).filter(x => x.tanggal >= f.dari && x.tanggal <= f.sampai && (!f.asl || M.kn(x.asisten) === M.kn(f.asl))).map(x => [x.tanggal, x.nik, x.nama, x.jabatan, x.mandor, x.asisten, x.shift, x.absen, x.verifikasi]) },
@@ -83,6 +86,9 @@ window.GPALaporan = (() => {
     { id: 'histori', g: 'Operator', nama: 'Histori progres', guna: 'Posisi terakhir setiap tugas, dipilih menurut tanggal update', op: 'update',
       kolom: [c('Update terakhir', 17, '', U), c('Tanggal kerja', 12, 'tgl', U), c('Operator', 26, '', U), c('Mandor', 24), c('Asisten', 24), c('Unit', 11, '', U), c('Implement', 13), c('Paddock', 16, '', U), c('Pekerjaan', 28, '', U), c('P2H', 9), c('Timesheet', 10), c('Tahap', 8, 'pct', U), c('Status', 20, '', U)],
       baris: f => ((op.data || {}).baris || []).filter(x => cocokOp({ ...f, dari: '', sampai: '9999' }, x)).map(x => [tgl(x.update) + (x.update.length > 10 ? ' ' + jam(x.update) : ''), x.tanggal, x.nama, x.mandor, x.asisten, x.unit, x.implement, x.lokasi, x.pekerjaan, x.p2h ? 'Sudah' : 'Belum', x.ts ? 'Sudah' : 'Belum', x.tahap / 5, x.posisi]) },
+    { id: 'sah', g: 'Operator', nama: 'Pengesahan harian', guna: 'Rekap setiap staf serta pengesahan kepala, KTU, dan Manager', op: 'sah', harian: 1, tanpaKerja: 1,
+      kolom: [c('Tanggal', 12, 'tgl', U), c('Staf', 26, '', U), c('Tugas unit', 9, 'n', U), c('Timesheet disetujui', 11, 'n', U), c('RKH (ha)', 10, 'ha', U), c('Realisasi (ha)', 11, 'ha', U), c('Jam kerja', 10, 'ha', U), c('BBM (liter)', 10, 'ha'), c('Data janggal', 9, 'n'), c('Orang manual', 9, 'n'), c('Manual ada hasil', 10, 'n'), c('Operator hadir', 10, 'n'), c('Kepala', 30, '', U), c('KTU', 30, '', U), c('Manager', 30, '', U), c('Catatan', 30)],
+      baris: f => (op.data || []).filter(b => b[0] >= f.dari && b[0] <= f.sampai && (!f.asl || M.kn(b[1]) === M.kn(f.asl))) },
     { id: 'coa', g: 'Data induk', nama: 'Daftar Opr Code', guna: 'Semua kode operasi yang dipakai', lepas: 1, kolom: [c('Grup', 26, '', U), c('Opr Code', 12, '', U), c('Pekerjaan', 40, '', U), c('Jenis', 13, '', U)], baris: () => (M.data().induk.opr || []).map(a => a.slice(0, 4)) },
     { id: 'aset', g: 'Data induk', nama: 'Daftar unit dan implement', guna: 'Kode, model, brand, dan kondisi aset', lepas: 1, kolom: [c('Kode', 13, '', U), c('Kelompok', 12, '', U), c('Jenis', 26, '', U), c('Model', 20, '', U), c('Brand', 18, '', U), c('Kondisi', 16, '', U), c('Deskripsi', 34)], baris: () => (M.data().induk.unit || []).map(a => [a[0], /^(I|Implement)$/i.test(a[1]) ? 'Implement' : 'Unit', a[2], a[3], a[4], a[5], a[6]]) },
     { id: 'luas', g: 'Data induk', nama: 'Daftar paddock', guna: 'Luas baku dan blok LC setiap paddock', lepas: 1, kolom: [c('Paddock', 20, '', U), c('Luas baku (ha)', 14, 'ha', U), c('Blok LC', 40, '', U)], baris: () => (M.data().induk.pad || []).map(a => [a[0], M.num(a[1]) || '', a[2]]) }
@@ -106,10 +112,12 @@ window.GPALaporan = (() => {
       try { return await kirim({ aksi, data, token }); } catch (e) { token = ''; if (!e.habis || i) throw e; }
     }
   }
-  const hariMax = { kerja: 93, update: 93, hadir: 14 };
+  const hariMax = { kerja: 93, update: 93, hadir: 14, mandoran: 31, sah: 31 };
   async function ambilOp(jenis, f) {
     if (tanggalan(f).length > hariMax[jenis]) throw new Error('Laporan ini paling lama ' + hariMax[jenis] + ' hari sekali ambil. Persempit periodenya.');
     if (jenis === 'hadir') { const L = []; for (const t of tanggalan(f)) { if (t > hari()) continue; const d = await panggilOp('monitoring', { tanggal: t }), ada = new Set(); d.baris.forEach(x => { if (!ada.has(x.nik)) { ada.add(x.nik); L.push({ ...x, tanggal: t }); } }); } return L; }
+    if (jenis === 'mandoran') return panggilOp('laporanMandoran', { dari: f.dari, sampai: f.sampai });
+    if (jenis === 'sah') return panggilOp('laporanSah', { dari: f.dari, sampai: f.sampai });
     return panggilOp('histori', { dari: f.dari, sampai: f.sampai, dasar: jenis });
   }
   const SIMPAN = new Map();
