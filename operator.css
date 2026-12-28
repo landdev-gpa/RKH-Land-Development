@@ -66,3 +66,8 @@ dialog{width:min(560px,100%);max-width:100%;max-height:88dvh;margin:auto auto 0;
 body.sisip header{display:none}body.sisip main{padding-top:14px}
 @media(min-width:900px){body.sisip #nav{padding-top:14px}}
 .tautan{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--garis);background:var(--kartu);color:var(--ink);font-weight:600;text-decoration:none}.tautan.utama{background:var(--hijau);color:var(--diatas);border-color:var(--hijau)}.tautan.penuh{width:100%}
+
+.jam{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--garis);padding:10px 0}.jam:first-child{border-top:0}.jam b{font-size:21px}.jam small{display:block;font-size:13px;font-weight:600;color:var(--hijau)}
+.jamkotak{margin:0 0 14px}.jamkotak button.penuh{margin-top:8px}
+.hist .progres{flex:0 1 190px}.petak{display:flex;gap:4px;margin:4px 0 6px}.petak i{height:9px;flex:1;border-radius:5px;background:var(--garis)}.petak .o{background:var(--hijau)}.petak .p{background:var(--jd)}
+@media(max-width:560px){.hist .progres{flex:1 1 100%}}
