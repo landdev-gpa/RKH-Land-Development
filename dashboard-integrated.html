@@ -52,6 +52,9 @@ html[data-w] body{background:var(--paper)}html[data-w] #rail,html[data-w] #mobil
  #mobileNav .navbtn{min-width:43px;max-width:84px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:51px;padding:5px 2px;font-size:clamp(9px,2.28vw,11px);text-align:center}
  #mobileNav .navbtn svg{width:18px;height:18px}
 }
+#setujuBar{display:flex;align-items:center;gap:10px;padding:7px 14px;background:#fff4d6;border-bottom:1px solid #ecd48f;color:#4a3300;font-weight:700;font-size:15px;flex-shrink:0}#setujuBar[hidden]{display:none}#setujuBar b{background:#c62828;color:#fff;border-radius:99px;min-width:28px;height:28px;padding:0 7px;display:grid;place-items:center;font-size:14px}#setujuBar button{margin-left:auto;background:#147c54;color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 20px;font-weight:800}
+#setujuKotak{border:0;padding:0;margin:auto;width:min(560px,calc(100vw - 24px));max-height:86dvh;border-radius:18px;background:var(--lunak,#f4f9f5);color:var(--ink);box-shadow:0 20px 60px #0007}#setujuKotak::backdrop{background:#0a1f16a8}#setujuKotak .atas{position:sticky;top:0;background:inherit;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 16px 10px}#setujuKotak h2{margin:0;font-size:20px}#setujuKotak button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--kartu,#fff);color:var(--ink);font-weight:700;padding:0 14px}#setujuKotak button.ya{background:var(--green);border-color:var(--green);color:var(--diatas,#fff)}#setujuKotak button:disabled{opacity:.6}#setujuIsi{padding:0 16px 20px;display:grid;gap:10px}#setujuIsi .k{background:var(--kartu,#fff);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:15px}#setujuIsi .k strong{font-size:16.5px;display:block}#setujuIsi .k small{font-size:14px;color:var(--mut);display:block}#setujuIsi .k p{margin:8px 0 0}#setujuIsi .awas{background:#fff4d6;color:#4a3300;border-radius:9px;padding:8px 10px;font-weight:600}#setujuIsi .dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}#setujuKabar{margin:0;padding:0 16px 10px;font-weight:700;font-size:15px}#setujuKabar:empty{display:none}#setujuKabar.m{color:#c62828}html[data-w=gelap] #setujuKabar.m,html[data-w=kaca] #setujuKabar.m{color:#ffb4ab}
+@media(max-width:899px){#setujuKotak{margin:auto 0 0;width:100%;max-width:none;border-radius:20px 20px 0 0}}
 </style>
 </head>
 <body>
@@ -69,10 +72,12 @@ html[data-w] body{background:var(--paper)}html[data-w] #rail,html[data-w] #mobil
    <div id="mobileSwitch" aria-label="Pilih modul"><button type="button" id="switchMonitor">Pantau</button><button type="button" id="switchLaporan">Laporan</button><button type="button" id="switchOperator">Operator</button><button type="button" id="switchManage">Data</button></div>
    <span class="source" id="sourceName">Sumber: Dashboard asli GPA</span><div id="wadahWarna"><button type="button" id="tombolWarna" aria-haspopup="true" aria-expanded="false"><i></i><span>Warna</span></button><div id="pilihWarna" hidden role="group" aria-label="Warna tampilan"></div></div>
   </header>
+  <div id="setujuBar" role="status" hidden><b id="setujuJumlah"></b><span>menunggu persetujuan</span><button type="button" id="setujuBuka">Approve</button></div>
   <div id="frameArea"><div id="loading">Memuat dashboard…</div></div>
  </main>
  <nav id="mobileNav" aria-label="Navigasi HP"></nav>
 </div>
+<dialog id="setujuKotak" aria-labelledby="setujuJudul"><div class="atas"><h2 id="setujuJudul">Menunggu persetujuan</h2><button type="button" id="setujuTutup">Tutup</button></div><p id="setujuKabar" role="status"></p><div id="setujuIsi"></div></dialog>
 <script>
 "use strict";
 const modules={
@@ -178,6 +183,25 @@ document.addEventListener("click",tutupWarna);window.addEventListener("blur",tut
 aturWarna(warna);
 activate("monitor","ringkas");
 setTimeout(function siap(){let k="";try{k=localStorage.getItem("gpa_kode_staf")||localStorage.getItem("rkh-gpa-kode")||""}catch(e){}if(k.replace(/"/g,"")&&!frames.operator)ensureFrame("operator")},4000);
+/* Tombol Approve: muncul di semua menu bila ada yang menunggu. Datanya dari Operator Monitoring, memakai akun yang sama. */
+const setujuApi=()=>{try{return frames.operator&&frames.operator.contentWindow.GPASetuju||null}catch(e){return null}};let setujuSibuk=false,setujuPada=0;
+async function hitungSetuju(paksa){
+ if(!frames.operator){let k="";try{k=localStorage.getItem("gpa_kode_staf")||localStorage.getItem("rkh-gpa-kode")||""}catch(e){}if(k.replace(/"/g,""))ensureFrame("operator");return}
+ const a=setujuApi();if(!a||setujuSibuk||document.hidden||(!paksa&&Date.now()-setujuPada<120000))return;setujuSibuk=true;
+ try{const n=await a.jumlah();if(n===null)by("setujuBar").hidden=true;else{setujuPada=Date.now();by("setujuBar").hidden=!n;by("setujuJumlah").textContent=n}}catch(e){setujuPada=Date.now()-90000}finally{setujuSibuk=false}
+}
+const buatEl=(t,x,k)=>{const e=document.createElement(t);if(x)e.textContent=x;if(k)e.className=k;return e},kabarSetuju=(t,m)=>{by("setujuKabar").textContent=t||"";by("setujuKabar").className=m?"m":""};
+async function isiSetuju(){
+ const a=setujuApi();if(!a)return;let L;by("setujuJudul").textContent="Menunggu persetujuan";if(!by("setujuIsi").childElementCount)by("setujuIsi").replaceChildren(buatEl("p","Memuat…"));
+ try{L=await a.daftar()}catch(e){kabarSetuju(e.message,true);const u=buatEl("button","Coba lagi");u.type="button";u.onclick=()=>{kabarSetuju();by("setujuIsi").replaceChildren();isiSetuju()};by("setujuIsi").replaceChildren(u);return}
+ by("setujuJudul").textContent=L.length?"Menunggu persetujuan: "+L.length:"Semua sudah disetujui";
+ by("setujuIsi").replaceChildren(...L.map(x=>{const k=buatEl("div","","k"),d=buatEl("div","","dua"),p=buatEl("button","Periksa");p.type="button";p.onclick=()=>{by("setujuKotak").close();activate("operator");x.periksa()};
+  k.append(buatEl("strong",x.judul),buatEl("small",x.ket),buatEl("p",x.isi));if(x.rinci)k.append(buatEl("p",x.rinci));if(x.awas)k.append(buatEl("p",x.awas,"awas"));d.append(p);
+  if(x.tombol){const y=buatEl("button",x.tombol,"ya");y.type="button";y.setAttribute("aria-label",x.tombol+" "+x.judul+" "+x.ket);y.onclick=async()=>{const semua=by("setujuIsi").querySelectorAll("button");semua.forEach(b=>b.disabled=true);y.textContent="Memproses…";kabarSetuju();try{await x.setujui();kabarSetuju((x.tombol==="Sahkan"?"Disahkan: ":"Disetujui: ")+x.ket);a.segar()}catch(e){kabarSetuju(e.message,true)}await isiSetuju();hitungSetuju(true)};d.append(y)}
+  k.append(d);return k}));
+}
+by("setujuBuka").onclick=()=>{kabarSetuju();by("setujuIsi").replaceChildren();by("setujuKotak").showModal();isiSetuju()};by("setujuTutup").onclick=()=>by("setujuKotak").close();by("setujuKotak").addEventListener("click",e=>{if(e.target===by("setujuKotak"))by("setujuKotak").close()});
+setTimeout(()=>{hitungSetuju();setInterval(hitungSetuju,5000)},4000);document.addEventListener("visibilitychange",()=>hitungSetuju());
 setInterval(sync,300);
 </script>
 </body>

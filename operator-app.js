@@ -821,14 +821,16 @@ async function mandoran(tanggal) {
 
 /* ===== Permintaan BBM: staf membuat, Askep menyetujui, lalu staf memasukkannya ke web Distribusi BBM. Manager dan KTU memproses di sana. ===== */
 const WEBBBM = 'https://achmadsafiigpa-dot.github.io/Distribusi-BBM/', PERANBBM = ['Asisten', 'Kepala', 'KTU', 'Manager', 'Admin'];
-let kMenu = '', tungguBBM = 0;
+let kMenu = '', tungguBBM = 0, izinBBM = false;
+// Askep selalu boleh memutuskan. Pengelola boleh bila servernya sudah mengizinkan.
+const PUTUSBBM = () => sesi.peran === 'Kepala' || (sesi.peran === 'Admin' && izinBBM);
 const adaBBM = () => PERANBBM.includes(sesi.peran) && simpan.baca('gpa_bbm') === '1';
 const lencanaBBM = () => { const b = [...$('nav').children].find(x => /^BBM/.test(x.textContent)); if (!b) return; b.querySelector('.lencana')?.remove(); if (tungguBBM) b.append(el('span', { class: 'lencana', 'aria-label': tungguBBM + ' menunggu' }, tungguBBM)); };
 // Menu BBM baru muncul setelah bagian servernya dipasang.
 async function cekBBM() {
   if (!sesi || HAL_INI !== 'monitoring' || !PERANBBM.includes(sesi.peran)) return;
   const t = sesi.token, dulu = adaBBM();
-  try { const r = await panggil('cekBBM'); if (!sesi || sesi.token !== t) return; tungguBBM = r.jumlah; simpan.tulis('gpa_bbm', '1'); } catch (e) { if (!/tidak dikenal/i.test(e.message)) return; simpan.hapus('gpa_bbm'); }
+  try { const r = await panggil('cekBBM'); if (!sesi || sesi.token !== t) return; tungguBBM = r.jumlah; izinBBM = r.putus === true; simpan.tulis('gpa_bbm', '1'); } catch (e) { if (!/tidak dikenal/i.test(e.message)) return; simpan.hapus('gpa_bbm'); }
   if (!sesi || sesi.token !== t) return; if (dulu !== adaBBM() && kMenu) MENUS(kMenu); else lencanaBBM();
 }
 const WBBM = { 'Menunggu Askep': 'k', Disetujui: '', Ditolak: 'm', Terkirim: '', Dibatalkan: 'k' }, literT = n => angka(n) + ' L', STB = { PENDING_APPROVAL: ['Menunggu Manager', 'k'], APPROVED: ['Menunggu KTU (Yonyou)', 'k'], YONYOU_LINKED: ['Siap diisi', ''], REJECTED: ['Ditolak Manager', 'm'], DIHAPUS: ['Dihapus di web BBM', 'm'] }, stBBM = x => x.status !== 'Terkirim' || !x.bbm ? [x.status, WBBM[x.status]] : x.bbm === 'YONYOU_LINKED' && Number(x.terisi) > 0 ? [Number(x.terisi) >= Number(x.setuju) ? 'Sudah diisi' : 'Terisi sebagian', Number(x.terisi) >= Number(x.setuju) ? '' : 'k'] : STB[x.bbm] || [x.bbm, 'k'], jamT = s => String(s).replace(':', '.');
@@ -836,7 +838,7 @@ const alurBBM = x => x.status === 'Terkirim' && x.bbm && x.bbm !== 'DIHAPUS' ? a
 const teksBBM = x => ['PERMINTAAN BBM LAND DEVELOPMENT ' + x.id, 'Jenis BBM: ' + x.jenis, 'Tanggal: ' + tgl(x.tanggal), 'Jam: ' + jamT(x.jam), 'No. HP: ' + x.hp, 'Staf: ' + x.staf, x.askep && 'Disetujui Askep: ' + x.askep + ', ' + kapan(x.waktuAskep), '', ...x.unit.map((u, i) => [(i + 1) + '. ' + u.unit, u.operator, literT(u.liter), u.cara, u.lokasi && 'Lokasi ' + u.lokasi, u.lc && 'Block LC ' + u.lc, 'Paddock ' + u.paddock].filter(Boolean).join(' | ')), '', 'Total: ' + x.unit.length + ' unit, ' + literT(x.total), x.catatan && 'Catatan: ' + x.catatan].filter(v => v !== false && v != null && !(v === '' && !x.unit.length)).join('\n');
 const daftarUnitBBM = x => [x.unit.map(u => el('div', { class: 'baris' }, el('div', {}, el('b', {}, u.unit), el('div', { class: 'redup' }, u.operator + ' · ' + u.paddock), el('div', { class: 'redup' }, [u.cara, u.lokasi, u.lc && 'Block LC ' + u.lc, u.sumber !== 'RKH' && 'di luar RKH'].filter(Boolean).join(' · '))), el('b', {}, literT(u.liter)))), el('div', { class: 'baris' }, el('b', {}, 'Total ' + x.unit.length + ' unit'), el('b', {}, literT(x.total)))];
 async function bbm(segar) {
-  const d = await panggil('daftarBBM'), stf = sesi.peran === 'Asisten', kep = sesi.peran === 'Kepala';
+  const d = await panggil('daftarBBM'); izinBBM = d.putus === true; const stf = sesi.peran === 'Asisten', kep = PUTUSBBM();
   tungguBBM = d.daftar.filter(x => stf ? ['Disetujui', 'Ditolak'].includes(x.status) : kep && x.status === 'Menunggu Askep').length; simpan.tulis('gpa_bbm', '1'); MENUS('bbm');
   const kartu = x => el('div', { class: 'kartu' }, el('div', { class: 'baris', style: 'border:0;padding:0' }, el('div', {}, el('b', {}, x.id), el('div', { class: 'redup' }, 'Pengisian ' + tgl(x.tanggal) + ', ' + jamT(x.jam)), !stf && el('div', { class: 'redup' }, 'Staf: ' + x.staf)), cap(...stBBM(x))), el('p', { style: 'margin:8px 0' }, el('b', {}, literT(x.total)), ' ' + x.jenis.toLowerCase() + ' untuk ' + x.unit.length + ' unit'), x.status !== 'Dibatalkan' && alurBBM(x),
     x.status === 'Ditolak' && el('div', { class: 'awas' }, 'Alasan ' + x.askep + ': ' + x.catatanAskep), x.nodok && el('p', { class: 'redup' }, 'No. Dok web BBM: ' + x.nodok), tombol(kep && x.status === 'Menunggu Askep' ? 'Buka dan periksa' : stf && x.status === 'Disetujui' ? 'Kirim ke Bon BBM' : stf && x.status === 'Ditolak' ? 'Buka dan perbaiki' : 'Lihat', () => rinciBBM(x, d.hariIni, d.sambung), (kep && x.status === 'Menunggu Askep') || (stf && x.status === 'Disetujui') ? 'utama penuh' : 'penuh'));
@@ -848,7 +850,7 @@ async function bbm(segar) {
   if (d.sambung && segar !== true && d.daftar.some(x => x.status === 'Terkirim' && x.bbm)) { const t = tampilKe; panggil('statusBBM').then(async r => { if (!r.berubah) return; SIMPANAN.delete(kunciQ('daftarBBM')); if (t === tampilKe && sesi && !document.querySelector('dialog[open]')) await bbm(true); }).catch(() => {}); }
 }
 function rinciBBM(x, hariIni, sambung) {
-  const stf = sesi.peran === 'Asisten', kep = sesi.peran === 'Kepala', S = x.status, dasar = { id: x.id, versi: x.versi }, kirim = async (a, isiD, t) => { await panggil(a, { ...dasar, ...isiD }, ['daftarBBM', {}]); await bbm(); pesan(t); };
+  const stf = sesi.peran === 'Asisten', kep = PUTUSBBM(), S = x.status, dasar = { id: x.id, versi: x.versi }, kirim = async (a, isiD, t) => { await panggil(a, { ...dasar, ...isiD }, ['daftarBBM', {}]); await bbm(); pesan(t); };
   const putus = async s => { const c = $('cbbm').value.trim(); if (!s && !c) throw new Error('Tulis alasan penolakan dulu.'); await kirim('putusBBM', { setuju: s, catatan: c }, s ? 'Disetujui. Staf bisa mengirim bonnya.' : 'Ditolak dan dikembalikan ke staf.'); };
   const link = alamat('operator-monitoring.html') + '#bbm', brs = (a, b) => b && el('div', { class: 'baris' }, el('b', {}, a), el('span', {}, b));
   tampil(el('div', { class: 'sempit' }, tombol('Kembali ke daftar', () => bbm()), el('h1', { style: 'margin-top:12px' }, stf && S === 'Disetujui' ? 'Kirim ke Bon BBM' : 'Permintaan BBM'), el('p', { class: 'redup' }, x.id + ' · ' + x.staf), S !== 'Dibatalkan' ? alurBBM(x) : cap(S, 'k'),
@@ -1081,6 +1083,28 @@ function formResmi(b) {
   return wb;
 }
 
+/* Dipakai tombol Approve di dashboard: jumlah yang menunggu, daftarnya, lalu menyetujui tanpa pindah halaman. */
+window.GPASetuju = {
+  async jumlah() {
+    if (!sesi || HAL_INI !== 'monitoring') return null; if (!BISASAH() && sesi.peran !== 'Asisten') return 0;
+    const t = sesi.token, [b, r] = await Promise.all([minta0('cekBBM').catch(() => null), minta0('tunggu')]); if (!sesi || sesi.token !== t) return null;
+    if (b) { tungguBBM = b.jumlah; izinBBM = b.putus === true; } tungguKini = r; tungguPada = Date.now(); if (kMenu && $('nav').childElementCount) tanda();
+    return r.jumlah + (b && PUTUSBBM() ? b.jumlah : 0);
+  },
+  async daftar() {
+    if (!sesi) return []; const hasil = [], beres = s => s && !s.berubah;
+    if (PUTUSBBM()) { const d = await minta0('daftarBBM'); d.daftar.filter(x => x.status === 'Menunggu Askep').forEach(x => { const lewat = x.tanggal < d.hariIni; hasil.push({ judul: 'Permintaan BBM', ket: x.id + ' · ' + x.staf, isi: literT(x.total) + ' ' + x.jenis.toLowerCase() + ' untuk ' + x.unit.length + ' unit, ' + tgl(x.tanggal) + ' jam ' + jamT(x.jam), rinci: x.unit.map(u => u.unit + ' ' + literT(u.liter)).join(', ') + (x.catatan ? '. Catatan: ' + x.catatan : ''), awas: lewat ? 'Tanggal pengisian sudah lewat.' : '', tombol: lewat ? '' : 'Setujui', setujui: () => minta0('putusBBM', { id: x.id, versi: x.versi, setuju: true, catatan: '' }), periksa: () => { layarKe++; pesan(''); rinciBBM(x, d.hariIni, d.sambung); } }); }); }
+    const r = await minta0('tunggu');
+    for (const h of r.hari || []) {
+      if (sesi.peran === 'Asisten') { hasil.push({ judul: 'Timesheet operator', ket: tgl(h.tanggal), isi: h.n + ' menunggu persetujuan Anda', periksa: () => buka(setujuStaf) }); continue; }
+      const d = await minta0('rekapSah', { tanggal: h.tanggal }), K = d.tingkat, jml = (L, n) => Math.round(L.reduce((a, x) => a + x[n], 0) * 100) / 100, satu = (L, o, staf) => hasil.push({ judul: 'Rekap harian', ket: tgl(d.tanggal) + ' · ' + staf, isi: jml(L, 'selesai') + ' dari ' + jml(L, 'tugas') + ' timesheet selesai, realisasi ' + angka(jml(L, 'realisasi')) + ' dari ' + angka(jml(L, 'rkh')) + ' ha', awas: [jml(L, 'belumReal') > 0 && jml(L, 'belumReal') + ' baris RKH belum diisi realisasinya.', jml(L, 'janggal') > 0 && jml(L, 'janggal') + ' timesheet datanya janggal.', o.sah && o.sah.berubah && 'Data berubah setelah disahkan.'].filter(Boolean).join(' '), tombol: staf === 'Belum ada staf' ? '' : 'Sahkan', setujui: () => minta0('sahkan', { tanggal: d.tanggal, staf, sidik: o.sidik, catatan: '' }), periksa: () => buka(() => sah(d.tanggal)) });
+      if (K === 'Kepala') d.staf.filter(x => x.tugas && x.lengkap && !beres(x.sah)).forEach(x => satu([x], x, x.staf)); else if (d.siap[K] && !beres(d[K])) satu(d.staf, d, 'Semua');
+    }
+    return hasil;
+  },
+  // Layar yang sedang terbuka di Operator Monitoring ikut diperbarui.
+  segar() { if (sesi && kMenu === 'bbm') buka(() => bbm(), true); else if (sesi && kMenu === 'setuju' && BISASAH()) buka(() => sah(), true); }
+};
 const bukaHalaman = h => { HAL_INI = h; if (sesi && laman().peran.includes(sesi.peran)) return masukkan(sesi); sesi = null; return mulai(); };
 window.GPA = { mulai, buka: bukaHalaman, atur: h => { HAL_INI = h; }, masukkan: s => { pesan(''); return masukkan(s).catch(e => pesan(e.message, true)); }, tabelUnduh, formResmi };
 if (window.self !== window.top && !window.DEMO) document.body.classList.add('sisip');
