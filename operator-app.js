@@ -15,7 +15,7 @@ const el = (t, p, ...anak) => {
   e.append(...anak.flat(Infinity).filter(x => x != null && x !== false && x !== ''));
   return e;
 };
-const IKON = { tugas: 'M9 4h6v3H9zM15 5h3v16H6V5h3M9 13l2 2 4-4', riwayat: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2', orang: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.5 2.500-6 6-6s6 2.500 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .8 3 3 3 6', traktor: 'M7 20a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM18.500 20a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM11 17h5M7 12V5h6l2 6h5v4', p2h: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4', jam: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 3', grafik: 'M4 20V10M10 20V4M16 20v-7M21 20H3', surat: 'M6 3h9l4 4v14H6zM9 12h7M9 16h5', kunci: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3' };
+const IKON = { tugas: 'M9 4h6v3H9zM15 5h3v16H6V5h3M9 13l2 2 4-4', riwayat: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2', orang: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.5 2.500-6 6-6s6 2.500 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .8 3 3 3 6', traktor: 'M7 20a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM18.500 20a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM11 17h5M7 12V5h6l2 6h5v4', p2h: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4', jam: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 3', grafik: 'M4 20V10M10 20V4M16 20v-7M21 20H3', surat: 'M6 3h9l4 4v14H6zM9 12h7M9 16h5', kunci: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3', kamera: 'M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z', buku: 'M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14' };
 const ikon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IKON[n]); s.append(p); return s; };
 const pilih = (id, label, opsi, nilai, kosong) => {
   const s = el('select', { id }, kosong != null && el('option', { value: '' }, kosong), opsi.map(o => Array.isArray(o) ? el('option', { value: o[0] }, o[1]) : el('option', { value: o }, o)));
@@ -26,7 +26,7 @@ const pilih = (id, label, opsi, nilai, kosong) => {
 const input = (id, label, p) => el('label', {}, label, el('input', { id, ...p }));
 const cap = (t, k) => el('span', { class: 'cap ' + (k || '') }, t);
 const memori = {};
-const simpan = { baca(k) { try { return memori[k] || localStorage.getItem(k) || ''; } catch (e) { return memori[k] || ''; } }, tulis(k, v) { memori[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }, hapus(k) { delete memori[k]; try { localStorage.removeItem(k); } catch (e) {} } };
+const simpan = { baca(k) { try { return memori[k] || localStorage.getItem(k) || ''; } catch (e) { return memori[k] || ''; } }, tulis(k, v) { memori[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, hapus(k) { delete memori[k]; try { localStorage.removeItem(k); } catch (e) {} } };
 const draf = k => { try { return JSON.parse(simpan.baca(k) || 'null'); } catch (e) { return null; } };
 const jamAja = s => String(s || '').slice(11, 16).replace(':', '.'), menitJam = s => /^\d\d:\d\d$/.test(s) ? +s.slice(0, 2) * 60 + +s.slice(3) : null;
 const lamaMenit = (a, b) => a && b ? Math.max(0, Math.round((Date.parse(b.replace(' ', 'T')) - Date.parse(a.replace(' ', 'T'))) / 60000)) : '';
@@ -47,7 +47,7 @@ function pesan(t, buruk) {
 const aman = p => p.catch(e => pesan(e.message, true));
 const kirimJaringan = async q => {
   if (!window.OPERATOR_API) throw new Error('Sistem ini belum diaktifkan. Hubungi admin Land Development.');
-  const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), /Panduan$/.test(q.aksi) ? 240000 : 60000);
   try { return await (await fetch(window.OPERATOR_API, { method: 'POST', body: JSON.stringify(q), signal: c.signal })).json(); } catch (e) { throw new Error('Koneksi terputus. Data belum terkirim, coba lagi.'); } finally { clearTimeout(t); }
 };
 const panggil = async (aksi, data) => {
@@ -135,7 +135,7 @@ const salam = () => { const j = (new Date().getUTCHours() + 9) % 24; return 'Sel
 /* ===== Operator ===== */
 const alur = (n, tahap, gagal) => el('div', { class: 'alur' }, n.map((x, i) => el('span', { class: i < tahap ? 'ok' : i === tahap ? 'kini' + (gagal ? ' m' : '') : '' }, x)));
 const tahapTugas = t => !t.p2h ? 1 : !t.timesheet || t.lama ? 2 : t.persetujuan === 'Menunggu mandor' ? 3 : t.persetujuan === 'Menunggu asisten' ? 4 : 5;
-const MENUOP = k => menu([['tugas', HAL_INI === 'p2h' ? 'Isi P2H' : 'Isi timesheet', HAL_INI === 'p2h' ? 'p2h' : 'jam', operator], ['riwayat', 'Riwayat', 'riwayat', riwayat]], k);
+const MENUOP = k => menu([['tugas', HAL_INI === 'p2h' ? 'Isi P2H' : 'Isi timesheet', HAL_INI === 'p2h' ? 'p2h' : 'jam', operator], ['riwayat', 'Riwayat', 'riwayat', riwayat], ['panduan', 'Panduan', 'buku', panduan]], k);
 const pindah = (hal, teks) => window.DEMO ? tombol(teks, () => window.GPA.buka(hal), 'utama penuh') : el('a', { class: 'tautan utama penuh', href: hal + '.html' }, teks);
 async function operator() {
   const d = await panggil('tugasSaya'), batas = t => t.bisaIsi || t.lama || (t.timesheet && tahapTugas(t) < 5);
@@ -147,6 +147,7 @@ async function operator() {
     el('p', { class: 'redup', style: 'margin:4px 0 0' }, (t.tanggal === d.hariIni ? 'Hari ini' : tgl(t.tanggal)) + ' · ' + t.shift), alur(['Tugas', 'P2H', 'Timesheet', 'Mandor', 'Asisten'], tahapTugas(t), t.lama),
     t.p2h && !t.boleh && el('div', { class: 'info m' }, el('b', {}, 'Unit ditahan. '), 'Jangan dioperasikan. Lapor mandor atau workshop.' + (t.catatanPemeriksa ? ' Catatan mandor: ' + t.catatanPemeriksa : '')),
     t.lama && el('div', { class: 'info' }, el('b', {}, 'Dikembalikan. '), t.alasan),
+    P && !t.p2h && t.panduan.map(p => tombolBuku('Pelajari ' + p.tipe, p)),
     P ? !t.p2h ? tombol(simpan.baca('gpa_p2h2_' + t.id) ? 'Lanjutkan P2H' : 'Mulai P2H', () => formP2H(t), 'utama penuh') : (!t.timesheet || t.lama) && pindah('timesheet', 'Buka Timesheet')
       : !t.p2h ? [el('div', { class: 'info' }, 'Isi P2H dulu sebelum timesheet.'), pindah('p2h', 'Buka Form P2H')] : t.lama ? tombol('Perbaiki timesheet', () => formTS(t, d), 'utama penuh') : !t.timesheet && tombol(t.waktu.length ? 'Lanjutkan timesheet' : 'Isi timesheet', () => formTS(t, d), 'utama penuh'))),
     !T.length && el('div', { class: 'kartu' }, 'Tugas akan muncul di sini setelah mandor mengisi absensi dan penugasan.'), tombol('Muat ulang', operator)));
@@ -187,12 +188,23 @@ async function kecilkan(f) {
 /* P2H: persiapan, unit, implement, greasing, kirim. Isian tersimpan sebagai draf di HP. */
 async function formP2H(t) {
   const f = await panggil('formP2H', { id: t.id }), K = 'gpa_p2h2_' + t.id, LAYAK = f.keputusan[0];
-  const S = Object.assign({ tahap: 'siap', bag: {}, aman: false, unit: {}, imp: {}, g: { status: '', konfig: {}, jawab: {}, catatan: '' }, foto: {}, hm: '', kep: '', kepImp: '', cat: '', nyata: false }, draf(K));
+  const S = Object.assign({ tahap: 'siap', bag: {}, aman: false, unit: {}, imp: {}, g: { status: '', konfig: {}, jawab: {}, catatan: '' }, foto: {}, hm: '', kep: '', kepImp: '', cat: '', nyata: false, kirim: {} }, draf(K));
   const TAHAP = [['siap', 'Persiapan'], ['unit', 'Unit'], ...(f.imp.length ? [['imp', 'Implement']] : []), ...(f.titik.length ? [['grease', 'Greasing']] : []), ['kirim', 'Kirim']];
   const DATA = { unit: f.item, imp: f.imp }, BAG = { unit: [...new Set(f.item.map(x => x.bagian))], imp: [...new Set(f.imp.map(x => x.bagian))] };
   const TEMUAN = f.kondisi.filter(x => x !== 'Baik' && x !== 'Tidak ada'), bersih = ['Baik', 'Tidak ada', 'Belum diuji'];
   const ada = (j, x) => S[j][x.no] || {}, masalah = v => !!v.s && !bersih.includes(v.s);
-  const lengkap = (j, x) => { const v = ada(j, x); return !!v.s && v.s !== 'Temuan' && (!masalah(v) || !!(v.c || '').trim()); };
+  const lengkap = (j, x) => { const v = ada(j, x); return !!v.s && v.s !== 'Temuan' && (!masalah(v) || (!!(v.c || '').trim() && fotoOk((j === 'unit' ? 'u' : 'i') + x.no, v.s, v))); };
+  // Setiap kerusakan perlu dua foto: kerusakannya dan letaknya. Yang ditunda karena tidak aman tidak perlu difoto.
+  const perluFoto = s => s === 'Hilang' ? ['L'] : ['Bocor', 'Aus', 'Retak', 'Rusak', 'Tidak normal'].includes(s) ? ['', 'L'] : [];
+  const fotoOk = (kf, s, o) => perluFoto(s).every(a => S.foto[kf + a]) || (o.tf || '').trim().length > 2;
+  const tanpa = o => (o.tf || '').trim().length > 2 ? 'tanpa foto: ' + o.tf.trim() : '';
+  const kotakFoto = (kf, s, nama, o) => {
+    const w = el('div'), g = () => { const p = perluFoto(s()); w.replaceChildren(...(!p.length ? [] : [el('b', { style: 'font-size:14px' }, 'Foto wajib'), el('div', { class: 'dua foto2' }, p.map(a => {
+      const k = kf + a, judul = a ? 'Letak kerusakan' : 'Jenis kerusakan', ambil = el('input', { id: 'f' + k, type: 'file', accept: 'image/*', 'aria-label': judul + ' ' + nama, onchange: e => aman((async () => { const b = e.target.files[0]; if (!b) return; if (!S.foto[k] && Object.keys(S.foto).length >= 30) throw new Error('Foto paling banyak 30.'); S.foto[k] = await kecilkan(b); delete S.kirim[k]; catat(); g(); segarkan(); })()) });
+      return el('div', { class: 'petakfoto' + (S.foto[k] ? ' ada' : '') }, el('label', {}, S.foto[k] ? el('img', { src: S.foto[k], alt: judul + ' ' + nama }) : ikon('kamera'), el('b', {}, judul), el('span', {}, S.foto[k] ? 'Ketuk untuk ganti' : a ? 'Dari jauh, posisinya terlihat' : 'Dari dekat, jelas'), ambil));
+    })), !p.every(a => S.foto[kf + a]) && el('details', { open: !!o.tf }, el('summary', {}, 'Tidak bisa difoto?'), teks('t' + kf, 'Alasan', o, 'tf', { maxlength: 100, placeholder: 'Contoh: hanya terdengar suara' }))].filter(Boolean))); };
+    g(); w.segar = g; return w;
+  };
   const hitung = (j, b) => { const r = DATA[j].filter(x => !b || x.bagian === b); return [r.filter(x => lengkap(j, x)).length, r.length]; };
   const penuh = (j, b) => { const [a, z] = hitung(j, b); return a === z; };
   const kritis = j => DATA[j].filter(x => { const v = ada(j, x); return /^Ditunda/.test(v.s) || (x.kritis && v.s && v.s !== 'Baik' && !(v.s === 'Tidak ada' && /jika ada/i.test(x.item))); });
@@ -200,18 +212,20 @@ async function formP2H(t) {
   const berlaku = s => { if (!s) return true; const p = s.split('='); return p.length === 2 && p[1].split('|').includes(S.g.konfig[p[0]]); };
   const wajibG = () => f.titik.filter(x => x.syarat !== 'Opsional' && berlaku(x.syarat)), konfigOk = () => Object.keys(f.konfig).every(k => S.g.konfig[k]);
   const catatG = () => S.g.status === 'Belum jadwal' || f.titik.some(x => /belum/.test(S.g.jawab[x.no] || ''));
-  const kurangG = () => !S.g.status ? 'Pilih status greasing hari ini.' : !konfigOk() ? 'Pilih tipe unit untuk greasing.' : S.g.status === 'Dilakukan' && wajibG().some(x => !S.g.jawab[x.no]) ? 'Masih ada titik greasing yang belum diisi.' : catatG() && !S.g.catatan.trim() ? 'Tulis alasan titik yang belum di-grease.' : '';
+  const nippleRusak = x => /^Rusak/.test(S.g.jawab[x.no] || ''), rusakG = () => S.g.status === 'Dilakukan' ? f.titik.filter(x => nippleRusak(x) && (x.syarat === 'Opsional' || berlaku(x.syarat))) : [];
+  S.g.foto = S.g.foto || {}; S.kirim = S.kirim || {};
+  const kurangG = () => !S.g.status ? 'Pilih status greasing hari ini.' : !konfigOk() ? 'Pilih tipe unit untuk greasing.' : S.g.status === 'Dilakukan' && wajibG().some(x => !S.g.jawab[x.no]) ? 'Masih ada titik greasing yang belum diisi.' : catatG() && !S.g.catatan.trim() ? 'Tulis alasan titik yang belum di-grease.' : rusakG().some(x => !fotoOk('g' + x.no, 'Hilang', S.g.foto[x.no] || {})) ? 'Lengkapi foto letak nipple yang rusak.' : '';
   let infoDraf, segarkan = () => {};
-  const catat = () => { simpan.tulis(K, JSON.stringify(S)); if (infoDraf) infoDraf.textContent = 'Draf tersimpan di HP'; };
+  const catat = () => { const ok = simpan.tulis(K, JSON.stringify(S)); if (infoDraf) infoDraf.textContent = ok ? 'Draf tersimpan di HP' : 'Memori HP penuh. Jangan tutup halaman sebelum P2H terkirim.'; };
   const teks = (id, label, o, k, p) => el('label', {}, label, el('input', { id, value: o[k] || '', maxlength: 300, oninput: e => { o[k] = e.target.value; catat(); segarkan(); }, ...p }));
   const grup = (opsi, kini, fn, buruk = () => false, kelas = '') => { const b = el('div', { class: 'opsi' + kelas }, opsi.map(o => el('button', { type: 'button', class: buruk(o) ? 'k' : '', 'aria-pressed': String(kini === o), onclick: e => { [...b.children].forEach(x => x.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); fn(o); catat(); segarkan(); } }, o))); return b; };
   const satu = (j, x) => {
     const v = S[j][x.no] = S[j][x.no] || { s: '', c: '' }, bawah = el('div'), kf = (j === 'unit' ? 'u' : 'i') + x.no;
     const temu = () => {
-      if (!masalah(v)) { delete S.foto[kf]; v.c = ''; return bawah.replaceChildren(); }
-      const jenis = pilih('j' + kf, 'Jenis temuan', TEMUAN, v.s === 'Temuan' ? '' : v.s, 'Pilih jenis'); jenis.querySelector('select').onchange = e => { v.s = e.target.value || 'Temuan'; catat(); segarkan(); };
-      const foto = el('div', { class: 'foto' }), gf = () => foto.replaceChildren(...(S.foto[kf] ? [el('img', { src: S.foto[kf], alt: 'Foto temuan ' + x.item }), el('button', { type: 'button', onclick: () => { delete S.foto[kf]; catat(); gf(); } }, 'Hapus foto')] : [el('label', {}, 'Tambah foto', el('input', { id: 'f' + kf, type: 'file', accept: 'image/*', onchange: e => aman((async () => { const b = e.target.files[0]; if (!b) return; if (Object.keys(S.foto).length >= 5) throw new Error('Foto paling banyak 5.'); S.foto[kf] = await kecilkan(b); catat(); gf(); })()) })), el('span', { class: 'redup' }, 'Opsional')]));
-      gf(); bawah.replaceChildren(el('div', { class: 'temu' }, !x.uji && jenis, teks('c' + kf, 'Catatan temuan', v, 'c', { placeholder: x.contoh ? 'Contoh: ' + x.contoh : '' }), foto));
+      if (!masalah(v)) { delete S.foto[kf]; delete S.foto[kf + 'L']; delete v.tf; v.c = ''; return bawah.replaceChildren(); }
+      const jenis = pilih('j' + kf, 'Jenis temuan', TEMUAN, v.s === 'Temuan' ? '' : v.s, 'Pilih jenis'); jenis.querySelector('select').onchange = e => { v.s = e.target.value || 'Temuan'; catat(); foto.segar(); segarkan(); };
+      const foto = kotakFoto(kf, () => v.s, x.item, v);
+      bawah.replaceChildren(el('div', { class: 'temu' }, !x.uji && jenis, teks('c' + kf, 'Catatan temuan', v, 'c', { placeholder: x.contoh ? 'Contoh: ' + x.contoh : 'Jenis dan letak kerusakan' }), foto));
     };
     temu();
     return el('div', { class: 'item', id: 'it' + kf }, el('h3', {}, el('span', {}, x.no), el('span', {}, x.item, x.kritis && ' ', x.kritis && cap('kritis', 'k'))), x.cara && el('div', { class: 'redup' }, x.cara),
@@ -226,7 +240,7 @@ async function formP2H(t) {
     if (S.tahap === 'siap' && !S.aman) throw new Error('Pastikan unit sudah aman, lalu centang.');
     if (DATA[S.tahap]) {
       const j = S.tahap, b = S.bag[j], x = DATA[j].find(y => y.bagian === b && !lengkap(j, y));
-      if (x) { const e = $('it' + (j === 'unit' ? 'u' : 'i') + x.no); if (e) e.scrollIntoView({ block: 'center' }); throw new Error(x.no + '. ' + x.item + (ada(j, x).s ? ': lengkapi jenis dan catatan temuan.' : ' belum diperiksa.')); }
+      if (x) { const e = $('it' + (j === 'unit' ? 'u' : 'i') + x.no); if (e) e.scrollIntoView({ block: 'center' }); throw new Error(x.no + '. ' + x.item + (ada(j, x).s ? ': lengkapi jenis, catatan, dan foto kerusakan.' : ' belum diperiksa.')); }
       const sisa = BAG[j].find(y => !penuh(j, y)); if (sisa) return ke(j, sisa);
     }
     if (S.tahap === 'grease' && kurangG()) throw new Error(kurangG());
@@ -236,8 +250,9 @@ async function formP2H(t) {
     const j = S.tahap, n = DATA[j] ? BAG[j].indexOf(S.bag[j]) : 0; if (n > 0) return ke(j, BAG[j][n - 1]);
     const i = TAHAP.findIndex(x => x[0] === j); return i ? ke(TAHAP[i - 1][0]) : operator();
   };
+  const bukuUnit = t.panduan.find(p => p.jenis === 'Unit'), bukuImp = t.panduan.find(p => p.jenis === 'Implement');
   const HAL = {
-    siap: () => [el('div', { class: 'kartu' }, barisJam('Tanggal', tgl(f.mulai.slice(0, 10))), barisJam('Mulai diperiksa', jamAja(f.mulai), true)), el('div', { class: 'kartu' }, el('dl', { class: 'data' }, [['Operator', f.info.nama], ['NIK', f.info.nik], ['Jabatan', f.info.jabatan], ['Mandor', f.info.mandor], ['Unit', t.unit + ' · ' + f.info.model], ['Jenis', f.info.jenis + ' · ' + f.info.brand], ['Implement', t.implement ? t.implement + ' · ' + f.info.implement : 'Tanpa implement'], ['Lokasi', t.lokasi], ['Tanggal', tgl(t.tanggal)], ['Shift', t.shift]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b))))),
+    siap: () => [t.panduan.map(p => tombolBuku('Pelajari ' + p.tipe, p)), el('div', { class: 'kartu' }, barisJam('Tanggal', tgl(f.mulai.slice(0, 10))), barisJam('Mulai diperiksa', jamAja(f.mulai), true)), el('div', { class: 'kartu' }, el('dl', { class: 'data' }, [['Operator', f.info.nama], ['NIK', f.info.nik], ['Jabatan', f.info.jabatan], ['Mandor', f.info.mandor], ['Unit', t.unit + ' · ' + f.info.model], ['Jenis', f.info.jenis + ' · ' + f.info.brand], ['Implement', t.implement ? t.implement + ' · ' + f.info.implement : 'Tanpa implement'], ['Lokasi', t.lokasi], ['Tanggal', tgl(t.tanggal)], ['Shift', t.shift]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b))))),
       el('div', { class: 'info' }, 'Parkir rata, implement turun, rem parkir aktif, mesin mati, cabut kunci.'),
       el('div', { class: 'kartu' }, el('p', {}, el('b', {}, f.item.length + ' item unit'), f.imp.length ? ', ' + f.imp.length + ' item implement' : '', f.titik.length ? ', dan greasing' : '', '.', ['7M230', '8R310'].includes(f.form) ? '' : ' Form unit ini masih sementara.', f.imp.length ? ' Form implement masih sementara.' : ''),
         el('label', { class: 'cek' }, (() => { const c = el('input', { id: 'aman', type: 'checkbox', onchange: () => { S.aman = c.checked; catat(); } }); c.checked = S.aman; return c; })(), 'Unit sudah aman untuk diperiksa'))],
@@ -250,11 +265,12 @@ async function formP2H(t) {
         const [a, z] = hitung(j), n = DATA[j].filter(x => masalah(ada(j, x))).length; ringkas.textContent = a + ' dari ' + z + ' item selesai' + (n ? ' · ' + n + ' temuan' : ''); if (p) p.segar();
       };
       segarkan(); setTimeout(() => { const y = chip.querySelector('[aria-pressed=true]'); if (y) chip.scrollLeft = y.offsetLeft - chip.offsetLeft - 60; });
-      return [el('div', { class: 'kartu' + (p ? ' peta' : '') }, p || '', el('div', {}, el('h2', { style: 'margin-top:0' }, b), ringkas, el('div', { class: 'info', style: 'margin:0' }, j === 'imp' ? 'Implement di tanah dan mesin mati. Jangan berada di bawah implement terangkat.' : /^[FG]\./.test(b) ? 'Sebelum start: netral atau PARK, PTO OFF, area aman.' : 'Mesin mati selama pemeriksaan luar.'))), chip, el('div', { class: 'kartu' }, DATA[j].filter(x => x.bagian === b).map(x => satu(j, x)))];
+      return [el('div', { class: 'kartu' + (p ? ' peta' : '') }, p || '', el('div', {}, el('h2', { style: 'margin-top:0' }, b), ringkas, el('div', { class: 'info', style: 'margin:0' }, j === 'imp' ? 'Implement di tanah dan mesin mati. Jangan berada di bawah implement terangkat.' : /^[FG]\./.test(b) ? 'Sebelum start: netral atau PARK, PTO OFF, area aman.' : 'Mesin mati selama pemeriksaan luar.'),
+        j === 'imp' ? bukuImp && tombolBuku('Lihat panduan implement', bukuImp) : bukuUnit && tombolBuku('Lihat gambar bagian ' + h(b), bukuUnit, h(b)))), chip, el('div', { class: 'kartu' }, DATA[j].filter(x => x.bagian === b).map(x => satu(j, x)))];
     },
     unit: () => HAL.cek('unit'), imp: () => HAL.cek('imp'),
     grease: () => {
-      const G = S.g, bawah = el('div'), ttk = x => { const l = pilih('g' + x.no, x.no + '. ' + x.titik, f.nipple, G.jawab[x.no], 'Belum dipilih'); l.querySelector('select').onchange = e => { G.jawab[x.no] = e.target.value; catat(); hitungG(); }; return l; };
+      const G = S.g, bawah = el('div'), ttk = x => { const l = pilih('g' + x.no, x.no + '. ' + x.titik, f.nipple, G.jawab[x.no], 'Belum dipilih'); const o = G.foto[x.no] = G.foto[x.no] || {}, kf2 = kotakFoto('g' + x.no, () => nippleRusak(x) ? 'Hilang' : '', 'nipple ' + x.no, o); l.querySelector('select').onchange = e => { G.jawab[x.no] = e.target.value; if (!nippleRusak(x)) { delete S.foto['g' + x.no + 'L']; delete o.tf; } catat(); hitungG(); kf2.segar(); }; return el('div', {}, l, kf2); };
       const info = el('p', { 'aria-live': 'polite' }), hitungG = () => { const w = wajibG(); info.textContent = G.status === 'Dilakukan' ? w.filter(x => G.jawab[x.no]).length + ' dari ' + w.length + ' titik diisi' : w.length + ' titik belum jadwal'; };
       const g2 = () => {
         if (!G.status || !konfigOk()) return bawah.replaceChildren();
@@ -263,7 +279,7 @@ async function formP2H(t) {
           teks('gcat', G.status === 'Belum jadwal' ? 'Alasan belum di-grease (wajib)' : 'Catatan (wajib jika ada titik yang belum)', G, 'catatan'))); hitungG();
       };
       g2();
-      return [el('div', { class: 'info' }, 'Mesin mati. Bersihkan nipple sebelum dan sesudah grease. Jangan paksa nipple tersumbat.'), el('div', { class: 'kartu' }, el('b', {}, 'Greasing hari ini'), grup(['Dilakukan', 'Belum jadwal'], G.status, o => { G.status = o; g2(); }), el('div', { class: 'dua', style: 'margin-top:14px' }, Object.entries(f.konfig).map(([k, v]) => { const l = pilih('k_' + k, 'Tipe ' + k.toLowerCase(), v, G.konfig[k], 'Pilih tipe'); l.querySelector('select').onchange = e => { G.konfig[k] = e.target.value; catat(); g2(); }; return l; }))), bawah];
+      return [bukuUnit && tombolBuku('Lihat gambar titik greasing', bukuUnit, 'greasing'), el('div', { class: 'info' }, 'Mesin mati. Bersihkan nipple sebelum dan sesudah grease. Jangan paksa nipple tersumbat.'), el('div', { class: 'kartu' }, el('b', {}, 'Greasing hari ini'), grup(['Dilakukan', 'Belum jadwal'], G.status, o => { G.status = o; g2(); }), el('div', { class: 'dua', style: 'margin-top:14px' }, Object.entries(f.konfig).map(([k, v]) => { const l = pilih('k_' + k, 'Tipe ' + k.toLowerCase(), v, G.konfig[k], 'Pilih tipe'); l.querySelector('select').onchange = e => { G.konfig[k] = e.target.value; catat(); g2(); }; return l; }))), bawah];
     },
     kirim: () => {
       const a = hitung('unit'), b = hitung('imp'), T = daftarTemuan(), ku = kritis('unit').length, ki = kritis('imp').length, wg = f.titik.length ? wajibG() : [], sdh = S.g.status === 'Dilakukan' ? wg.filter(x => /sudah/.test(S.g.jawab[x.no] || '')).length : 0;
@@ -280,7 +296,12 @@ async function formP2H(t) {
     if (!S.aman) { ke('siap'); throw new Error('Pastikan unit sudah aman, lalu centang.'); }
     for (const j of ['unit', 'imp']) { const b = BAG[j].find(y => !penuh(j, y)); if (b) { ke(j, b); throw new Error('Bagian ' + b + ' belum lengkap.'); } }
     if (f.titik.length && kurangG()) { const k = kurangG(); ke('grease'); throw new Error(k); }
-    await panggil('simpanP2H', { id: t.id, hm: S.hm, keputusan: S.kep, keputusanImp: S.kepImp, catatan: S.cat, jawab: S.unit, jawabImp: S.imp, greasing: S.g, foto: S.foto, pernyataan: S.nyata });
+    const foto = {}, isi = [...daftarTemuan().map(({ x, v, j }) => [(j === 'unit' ? 'u' : 'i') + x.no, v.s]), ...rusakG().map(x => ['g' + x.no, 'Hilang'])].flatMap(([k, s]) => perluFoto(s).map(a => k + a)).filter(k => S.foto[k]);
+    // Foto dikirim satu per satu. Kalau sinyal putus, yang sudah terkirim tidak diulang.
+    for (const [i, k] of isi.entries()) { if (!S.kirim[k]) { pesan('Mengirim foto ' + (i + 1) + ' dari ' + isi.length + '…'); S.kirim[k] = await panggil('unggahFoto', { id: t.id, k, foto: S.foto[k] }); catat(); } foto[k] = S.kirim[k]; }
+    const jawab = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { s: v.s, c: [v.c, masalah(v) && perluFoto(v.s).some(a => !S.foto[(o === S.unit ? 'u' : 'i') + k + a]) && tanpa(v)].filter(Boolean).join('; ').replace('; tanpa foto', ', tanpa foto') }]));
+    const tg = rusakG().filter(x => !S.foto['g' + x.no + 'L']).map(x => 'nipple ' + x.no + ' ' + tanpa(S.g.foto[x.no])).join(', ');
+    await panggil('simpanP2H', { id: t.id, hm: S.hm, keputusan: S.kep, keputusanImp: S.kepImp, catatan: S.cat, jawab: jawab(S.unit), jawabImp: jawab(S.imp), greasing: { status: S.g.status, konfig: S.g.konfig, jawab: S.g.jawab, catatan: [S.g.catatan, tg].filter(Boolean).join(', ') }, foto, pernyataan: S.nyata });
     simpan.hapus(K); pesan('P2H terkirim ke mandor.'); await operator();
   };
   const gambar = () => {
@@ -329,8 +350,88 @@ function formTS(t, d) {
   gambar(); scrollTo(0, 0);
 }
 
+/* ===== Panduan unit dan implement ===== */
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const muatSkrip = src => new Promise((ya, tidak) => document.head.append(el('script', { src, onload: ya, onerror: () => tidak(new Error('Pembaca panduan gagal dimuat. Periksa koneksi.')) })));
+const dariB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const ukuran = n => (n / 1048576).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' MB';
+// Setelah sekali dibuka, isinya disimpan di HP supaya tidak mengunduh ulang.
+async function isiPanduan(p) {
+  let c = null; const k = 'https://panduan.gpa/' + p.id;
+  try { c = await caches.open('gpa-panduan'); const r = await c.match(k); if (r) return new Uint8Array(await r.arrayBuffer()); } catch (e) {}
+  const r = await panggil('ambilPanduan', { id: p.id }); let b;
+  if (r.isi) b = dariB64(r.isi);
+  else {
+    let x; try { const j = await fetch(r.berkas); if (!j.ok) throw 0; x = new Uint8Array(await j.arrayBuffer()); } catch (e) { throw new Error('Panduan gagal diunduh. Periksa koneksi, lalu coba lagi.'); }
+    const kunci = await crypto.subtle.importKey('raw', dariB64(r.kunci), 'AES-GCM', false, ['decrypt']);
+    b = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: x.slice(0, 12) }, kunci, x.slice(12)));
+  }
+  try { await c.put(k, new Response(b)); } catch (e) {}
+  return b;
+}
+async function unduhPanduan(p) {
+  const u = URL.createObjectURL(new Blob([await isiPanduan(p)], { type: 'application/pdf' })), a = el('a', { href: u, download: p.judul.replace(/&/g, 'dan').replace(/[^\p{L}\d ._-]/gu, '') + '.pdf' });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+const tombolBuku = (teks, p, tuju) => tombol(teks, () => bukaPanduan(p, tuju), 'penuh buka');
+async function bukaPanduan(p, tuju) {
+  const [isiB] = await Promise.all([isiPanduan(p), window.pdfjsLib || muatSkrip(PDFJS + 'pdf.min.js')]);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: isiB.slice(), isEvalSupported: false }).promise, H = [];
+  // Judul halaman = tulisan paling besar. Tepi kosong dipotong supaya tulisan lebih besar di HP.
+  let kiri = 1e9, kanan = 0;
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const h = await pdf.getPage(i), v = h.getViewport({ scale: 1 }), T = (await h.getTextContent()).items.filter(x => x.str.trim()), m = Math.max(0, ...T.map(x => x.height));
+    T.forEach(x => { kiri = Math.min(kiri, x.transform[4]); kanan = Math.max(kanan, x.transform[4] + x.width); });
+    H.push({ h, v, judul: T.filter(x => x.height > m - .5).map(x => x.str).join('').trim().slice(0, 48) || 'Halaman ' + i });
+  }
+  const buku = el('dialog', { class: 'buku', 'aria-label': p.judul }), gulir = el('div', { class: 'gulir' }), lbr = el('div'), chip = el('div', { class: 'chip' }), besar = el('span', { 'aria-live': 'polite' });
+  let z = 1, kini = -1;
+  const ke = i => { gulir.scrollTop = H[i].k.offsetTop - 8; };
+  const gambar = async x => {
+    if (x.sibuk || x.z === z) return; x.sibuk = true; const pakai = z, s = Math.min(3, devicePixelRatio || 1) * x.k.clientWidth / x.l, c = el('canvas'), v = x.h.getViewport({ scale: Math.min(s, 4200 / x.v.height), offsetX: 0 });
+    c.width = Math.round(x.l * v.scale); c.height = Math.round(v.height);
+    await x.h.render({ canvasContext: c.getContext('2d'), viewport: v, transform: [1, 0, 0, 1, -x.x * v.scale, 0] }).promise.catch(() => {});
+    x.sibuk = false; if (x.lihat) { x.k.replaceChildren(c); x.z = pakai; if (pakai !== z) gambar(x); }
+  };
+  const amati = new IntersectionObserver(E => E.forEach(e => { const x = H[+e.target.dataset.i]; x.lihat = e.isIntersecting; if (x.lihat) gambar(x); else { x.k.replaceChildren(); x.z = 0; } }), { root: gulir, rootMargin: '700px 0px' });
+  H.forEach((x, i) => {
+    const potong = kanan > kiri; x.x = potong ? Math.max(0, kiri - 12) : 0; x.l = potong ? Math.min(x.v.width, kanan + 12) - x.x : x.v.width;
+    x.k = el('div', { class: 'hal', 'data-i': i, role: 'img', 'aria-label': 'Halaman ' + (i + 1) + ': ' + x.judul, style: 'aspect-ratio:' + x.l + '/' + x.v.height }); lbr.append(x.k);
+    chip.append(el('button', { type: 'button', onclick: () => ke(i) }, x.judul));
+  });
+  const zoom = n => { const r = gulir.scrollTop / gulir.scrollHeight, t = (gulir.scrollLeft + gulir.clientWidth / 2) / gulir.scrollWidth; z = Math.min(3, Math.max(1, n)); lbr.style.width = z * 100 + '%'; besar.textContent = Math.round(z * 100) + '%'; gulir.scrollTop = r * gulir.scrollHeight; gulir.scrollLeft = t * gulir.scrollWidth - gulir.clientWidth / 2; H.forEach(x => x.lihat && gambar(x)); };
+  const tanda = () => { let i = H.findIndex(x => x.k.offsetTop + x.k.offsetHeight > gulir.scrollTop + gulir.clientHeight * .3); if (i < 0) i = H.length - 1; if (i === kini) return; kini = i; [...chip.children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); chip.scrollLeft = chip.children[i].offsetLeft - 16; hal.textContent = 'Halaman ' + (i + 1) + ' dari ' + H.length; };
+  const hal = el('small', {}), lepas = () => { removeEventListener('popstate', lepas); amati.disconnect(); buku.close(); buku.remove(); pdf.destroy(); };
+  const tutup = () => history.state && history.state.buku ? history.back() : lepas();
+  gulir.onscroll = tanda; buku.addEventListener('cancel', e => { e.preventDefault(); tutup(); });
+  buku.append(el('div', { class: 'atas' }, el('div', {}, el('b', {}, p.judul), hal), el('button', { type: 'button', onclick: tutup }, 'Tutup')), chip, gulir,
+    el('div', { class: 'bawah' }, el('button', { type: 'button', 'aria-label': 'Perkecil', onclick: () => zoom(z - .5) }, '−'), besar, el('button', { type: 'button', 'aria-label': 'Perbesar', onclick: () => zoom(z + .5) }, '+'), tombol('Unduh PDF', () => unduhPanduan(p))));
+  gulir.append(lbr); document.body.append(buku); buku.showModal();
+  // Tombol kembali di HP menutup panduan, bukan meninggalkan form.
+  history.pushState({ buku: 1 }, ''); addEventListener('popstate', lepas);
+  zoom(1); H.forEach(x => amati.observe(x.k)); tanda();
+  if (tuju) { const i = H.findIndex(x => tuju === 'greasing' ? /greasing/i.test(x.judul) : (/^([A-Z])(?:\s*[–-]\s*([A-Z]))?\./.exec(x.judul) || []).slice(1).includes(tuju)); if (i >= 0) ke(i); }
+}
+async function panduan() {
+  const d = await panggil('daftarPanduan'), admin = sesi.peran === 'Admin'; ({ Operator: MENUOP, Mandor: MENUM }[sesi.peran] || MENUS)('panduan');
+  const kartu = p => el('div', { class: 'kartu' }, el('h2', { style: 'margin:0 0 4px' }, p.judul), el('p', { class: 'redup' }, p.jenis + ' ' + p.tipe + ' · PDF ' + ukuran(p.ukuran)), el('div', { class: 'dua' }, tombol('Buka', () => bukaPanduan(p), 'utama'), tombol('Unduh', () => unduhPanduan(p))),
+    admin && el('details', { style: 'margin-top:8px' }, el('summary', { style: 'padding:10px 0' }, 'Hapus dari daftar'), el('p', { class: 'redup' }, 'Operator tidak bisa membukanya lagi. File PDF tidak ikut terhapus.'), tombol('Hapus ' + p.tipe, async () => { await panggil('hapusPanduan', { id: p.id }); await panduan(); pesan('Panduan dihapus dari daftar.'); }, 'bahaya')));
+  const milik = d.daftar.filter(p => d.milik.includes(p.id)), lain = d.daftar.filter(p => !d.milik.includes(p.id)), daftar = el('div');
+  const isiL = q => daftar.replaceChildren(...lain.filter(p => (p.judul + ' ' + p.tipe).toLowerCase().includes(q.toLowerCase())).map(kartu)); isiL('');
+  const kurang = d.tipe.filter(t => !d.daftar.some(p => p.jenis === t[0] && p.tipe === t[1]));
+  const unggah = () => { let isiF = ''; const f = el('input', { id: 'pfile', type: 'file', accept: 'application/pdf', style: 'height:auto;padding:12px' });
+    return el('details', { class: 'kartu' }, el('summary', {}, 'Tambah atau ganti panduan'), cari('ptipe', 'Untuk tipe', d.tipe.map(t => [t.join('|'), t.join(' · ') + (kurang.includes(t) ? '' : ' · sudah ada')]), '', v => { if (!$('pjudul').value) $('pjudul').value = 'Panduan P2H & Greasing ' + v.split('|')[1]; }), input('pjudul', 'Judul', { maxlength: 80 }), el('label', {}, 'File PDF, paling besar 10 MB', f),
+      tombol('Unggah', async () => { const b = f.files[0]; if (!$('ptipe').value) throw new Error('Pilih tipe unit atau implement.'); if (!b) throw new Error('Pilih file PDF.'); if (!/\.pdf$/i.test(b.name)) throw new Error('File harus PDF. Kalau masih Word, simpan dulu sebagai PDF.'); if (b.size > 10485760) throw new Error('File paling besar 10 MB.');
+        isiF = await new Promise((ya, tidak) => { const r = new FileReader(); r.onload = () => ya(String(r.result).split(',')[1]); r.onerror = () => tidak(new Error('File tidak dapat dibaca.')); r.readAsDataURL(b); });
+        const [jenis, tipe] = $('ptipe').value.split('|'); await panggil('unggahPanduan', { jenis, tipe, judul: $('pjudul').value, isi: isiF }); await panduan(); pesan('Panduan ' + tipe + ' sudah bisa dibuka operator.'); }, 'utama penuh')); };
+  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Panduan unit'), el('p', {}, 'Pelajari titik pemeriksaan dan greasing sebelum mengisi P2H.'), admin && unggah(),
+    milik.length > 0 && [el('h2', {}, 'Untuk tugas Anda'), milik.map(kartu), lain.length > 0 && el('h2', {}, 'Panduan lain')], lain.length > 6 && input('pcari', 'Cari', { type: 'search', placeholder: 'Tipe unit atau implement', oninput: e => isiL(e.target.value) }), daftar, !d.daftar.length && el('div', { class: 'kartu' }, 'Belum ada panduan.'),
+    admin && kurang.length > 0 && el('details', { class: 'kartu' }, el('summary', {}, 'Belum ada panduan: ' + kurang.length + ' tipe'), kurang.map(t => el('div', { class: 'baris' }, el('div', {}, el('b', {}, t[1])), el('span', { class: 'redup' }, t[0]))))));
+}
+
 /* ===== Mandor ===== */
-const MENUM = k => menu([['absensi', 'Absensi', 'orang', () => mandor('absensi')], ['tugas', 'Tugas', 'traktor', () => mandor('tugas')], ['p2h', 'P2H', 'p2h', periksaP2H], ['setuju', 'Timesheet', 'jam', setuju]], k);
+const MENUM = k => menu([['absensi', 'Absensi', 'orang', () => mandor('absensi')], ['tugas', 'Tugas', 'traktor', () => mandor('tugas')], ['p2h', 'P2H', 'p2h', periksaP2H], ['setuju', 'Timesheet', 'jam', setuju], ['panduan', 'Panduan', 'buku', panduan]], k);
 async function mandor(hal, tanggal) {
   const d = await panggil('dataMandor', { tanggal }); MENUM(hal);
   const t = pilih('tgl', 'Tanggal kerja', [[d.hariIni, 'Hari ini, ' + tgl(d.hariIni)], [d.kemarin, 'Kemarin, ' + tgl(d.kemarin)]], d.tanggal); t.querySelector('select').onchange = e => aman(mandor(hal, e.target.value));
@@ -349,7 +450,10 @@ async function mandor(hal, tanggal) {
     el('div', {}, el('h2', { style: 'margin-top:4px' }, 'Sudah ditugaskan: ' + d.tugas.length), d.tugas.map(x => el('div', { class: 'kartu' }, el('b', {}, x.nama), el('p', { style: 'margin:0' }, x.unit + (x.implement ? ' + ' + x.implement : ''), el('br'), x.pekerjaan, el('br'), x.lokasi), alur(['Tugas', 'P2H', 'Timesheet'], x.timesheet ? 3 : x.p2h ? 2 : 1),
       !x.p2h && tombol('Batalkan', async () => { await panggil('batalTugas', { id: x.id }); pesan('Penugasan dibatalkan.'); await mandor('tugas', d.tanggal); }, 'bahaya'))))));
 }
-const fotoTemuan = (id, daftar) => daftar.length > 0 && el('div', { class: 'aksi', style: 'margin:0 0 12px' }, daftar.map(x => tombol('Foto: ' + x.nama.slice(0, 40), async () => { const u = await panggil('foto', { id, k: x.k }); dlg.replaceChildren(el('div', { style: 'padding:16px' }, el('div', { class: 'baris' }, el('b', {}, x.nama), el('button', { type: 'button', onclick: () => dlg.close() }, 'Tutup')), el('img', { src: u, alt: 'Foto ' + x.nama, style: 'width:100%;border-radius:12px' }))); dlg.showModal(); })));
+const fotoTemuan = (id, daftar) => { const G = {}; daftar.forEach(x => { const n = x.nama.replace(/ \((kerusakan|letak)\)$/, ''); (G[n] = G[n] || []).push(x); });
+  return daftar.length > 0 && el('div', { class: 'aksi', style: 'margin:0 0 12px' }, Object.entries(G).map(([n, L]) => tombol('Foto: ' + n.slice(0, 40), async () => {
+    const u = await Promise.all(L.map(x => panggil('foto', { id, k: x.k })));
+    dlg.replaceChildren(el('div', { style: 'padding:16px' }, el('div', { class: 'baris' }, el('b', {}, n), el('button', { type: 'button', onclick: () => dlg.close() }, 'Tutup')), L.map((x, i) => el('figure', { style: 'margin:0 0 14px' }, el('figcaption', { style: 'font-weight:600;margin-bottom:6px' }, / \(letak\)$/.test(x.nama) ? 'Letak kerusakan' : 'Jenis kerusakan'), el('img', { src: u[i], alt: x.nama, style: 'width:100%;border-radius:12px' }))))); dlg.showModal(); }))); };
 async function periksaP2H() {
   const d = await panggil('daftarP2H'); MENUM('p2h'); d.sort((a, b) => a.layak - b.layak);
   const kirim = async (x, boleh, i) => { await panggil('periksaP2H', { id: x.id, dari: x.status, boleh, catatan: $('pc' + i).value }); pesan(boleh ? x.unit + ' boleh beroperasi.' : x.unit + ' ditahan.'); await periksaP2H(); };
@@ -370,7 +474,7 @@ async function setuju() {
 }
 
 /* ===== Staf, HR, asisten, admin ===== */
-const MENUS = k => menu([...(sesi.peran === 'Asisten' ? [['setuju', 'Timesheet', 'jam', setuju]] : []), ['monitoring', 'Monitoring', 'grafik', () => monitoring()], ['histori', 'Histori', 'riwayat', () => histori()], ...(['HR', 'Admin'].includes(sesi.peran) ? [['sakit', 'Surat sakit', 'surat', sakit]] : []), ...(sesi.peran === 'Admin' ? [['akses', 'Akun', 'kunci', akses]] : [])], k);
+const MENUS = k => menu([...(sesi.peran === 'Asisten' ? [['setuju', 'Timesheet', 'jam', setuju]] : []), ['monitoring', 'Monitoring', 'grafik', () => monitoring()], ['histori', 'Histori', 'riwayat', () => histori()], ['panduan', 'Panduan', 'buku', panduan], ...(['HR', 'Admin'].includes(sesi.peran) ? [['sakit', 'Surat sakit', 'surat', sakit]] : []), ...(sesi.peran === 'Admin' ? [['akses', 'Akun', 'kunci', akses]] : [])], k);
 async function sakit() {
   const d = await panggil('daftarSakit'); MENUS('sakit');
   tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Verifikasi surat sakit'), el('p', { class: 'redup' }, 'Cukup catat hasil pemeriksaan. Jangan tulis diagnosis.'), el('div', { class: 'kartu' }, d.length ? d.map(x => el('div', { class: 'baris' }, el('div', {}, el('b', {}, x.nama), el('div', { class: 'redup' }, tgl(x.tanggal) + ' · ' + x.shift)),
