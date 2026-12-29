@@ -1,5 +1,5 @@
-const CACHE='gpa-ld-hub-shell-v1';
-const FILES=['hub.html','hub.css','hub.js','hub-modules.js','hub-store.js','hub.webmanifest','hub-cover.webp','hub-icon-192.png','hub-icon-512.png','config.js'];
+const CACHE='gpa-ld-hub-shell-v3';
+const FILES=['hub.html','hub.css','hub.js','hub-modules.js','hub-store.js','hub.webmanifest','hub-cover.webp','hub-icon-192.png','hub-icon-512.png','config.js','agri.html','agri.css','agri.js','agri-data.js','weather.js'];
 const urls=new Set(FILES.map(x=>new URL(x,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('gpa-ld-hub-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
