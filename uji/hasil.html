@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#12372a"><title>Catat hasil uji | LD GPA UJI</title>
+<link rel="icon" href="ikon/ld-uji-192.png">
+<style>
+:root{--tua:#12372a;--hijau:#17573d;--latar:#f4f8f5;--kartu:#fff;--garis:#c9d9ce;--teks:#12372a;--redup:#4a6156}
+@media(prefers-color-scheme:dark){:root{--hijau:#9ad8b1;--latar:#0f1613;--kartu:#1a231e;--garis:#3b4d43;--teks:#eef5f0;--redup:#b3c4ba}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--latar);color:var(--teks);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.kep{background:var(--tua);color:#fff;padding:16px}.kep>div,main{max-width:680px;margin:0 auto}.kep b{font-size:21px;display:block}.kep span{color:#cfe3d6;font-size:16px}
+main{padding:18px 16px 130px}h2{font-size:19px;margin:24px 0 10px}label{display:block;font-weight:600;margin:0 0 5px}p{margin:0 0 12px;color:var(--redup)}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:12px;min-height:50px;margin:0 0 14px}textarea{min-height:84px;margin:12px 0 0;display:block}
+.bk{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;border:1px solid var(--garis);background:var(--kartu);color:var(--hijau);font:700 17px/1.2 system-ui,Arial,sans-serif;text-decoration:none;width:100%;cursor:pointer;padding:8px 12px}.bk.u{background:#17573d;border-color:#17573d;color:#fff}
+fieldset{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:14px;margin:0 0 12px;min-width:0}legend{float:left;width:100%;font-weight:700;padding:0;margin:0 0 3px}fieldset p{clear:both;font-size:16px}
+.pl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pl label{margin:0;position:relative}.pl input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.pl span{display:grid;place-items:center;text-align:center;min-height:52px;border:1px solid var(--garis);border-radius:12px;font-size:16px;line-height:1.15;padding:5px}
+.pl input:checked+span{color:#fff;border-color:transparent;font-weight:700}.pl .b input:checked+span{background:#17703f}.pl .k input:checked+span{background:#8a5a00}.pl .g input:checked+span{background:#b3261e}:focus-visible,.pl input:focus-visible+span{outline:3px solid #e0a100;outline-offset:2px}
+.kaki{position:fixed;left:0;right:0;bottom:0;background:var(--kartu);border-top:1px solid var(--garis);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.kaki>div{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}.kaki span{flex:none;font-weight:600}
+#info{color:#b3261e;font-weight:700;margin:0}@media(prefers-color-scheme:dark){#info{color:#ffb4ab}}
+</style></head><body>
+<div class="kep"><div><b>Catat hasil uji</b><span>Coba aplikasinya, lalu tandai hasilnya di sini.</span></div></div>
+<main>
+<label for="nama">Nama penguji</label><input id="nama" autocomplete="name">
+<label for="jab">Menguji sebagai</label><select id="jab"><option value="">Pilih jabatan</option><option>Operator</option><option>Mandor</option><option>Staf</option><option>Askep dan Pengelola</option><option>KTU dan Manager</option></select>
+<a class="bk" id="buka" href="app.html" target="_blank" rel="noopener">Buka aplikasi uji</a>
+<div id="daftar"></div>
+</main>
+<div class="kaki"><div><span id="maju">0 dari 0</span><button class="bk u" id="kirim" type="button">Kirim lewat WhatsApp</button></div><div><p id="info" role="alert"></p></div></div>
+<script>
+(() => {
+const O='Operator',M='Mandor',S='Staf',A='Askep dan Pengelola',K='KTU dan Manager',X=[O,M,S,A,K];
+/* Nomor sama dengan lembar Hasil uji coba LD GPA. */
+const U=[[1,'Pasang ikon LD GPA UJI di HP','Ikon muncul di layar utama',X],[2,'Masuk sebagai operator','Nama operator muncul di atas',[O]],[3,'Masuk sebagai mandor','Nama mandor muncul di atas',[M]],[4,'Masuk sebagai staf','Nama staf muncul di atas',[S]],[5,'Masuk dengan akun jabatan Anda','Nama dan jabatannya benar',[A,K]],[6,'Masuk dengan kode yang salah','Ditolak dan pesannya mudah dimengerti',X],
+[7,'Masuk ke halaman RKH','Halaman RKH terbuka',[S]],[8,'Isi RKH hari ini','RKH tersimpan dan muncul di daftar',[S]],[9,'Isi realisasi RKH','Luas, HK, dan jam tersimpan',[S]],[10,'Unduh Excel RKH','File terbuka dan isinya sama dengan layar',[S]],
+[11,'Isi absensi','Status dan shift anggota tersimpan',[M]],[12,'Beri tugas dari RKH staf','Operator melihat unit dan paddocknya',[M]],[13,'Tambah paddock','Paddock baru muncul di HP operator',[M]],[14,'Periksa P2H','Bisa pilih Boleh operasi atau Tahan unit',[M]],[15,'Tanda tangani timesheet','Timesheet lanjut ke staf',[M]],
+[16,'Isi P2H, unit baik','P2H terkirim ke mandor',[O]],[17,'Isi P2H, ada kerusakan','Dua foto terkirim ke mandor',[O]],[18,'Mulai kerja di timesheet','Jam terisi otomatis',[O]],[19,'Ganti kegiatan atau pindah paddock','Jam dan HM tiap kegiatan terpisah',[O]],[20,'Selesai kerja dan kirim timesheet','Total jam dan HM benar, lalu terkirim',[O]],[21,'Pekerjaan manual','Tersimpan, dan hasilnya bisa diisi mandor',[O]],
+[22,'Setujui timesheet','Timesheet masuk ke rekap harian',[S]],[23,'Sahkan rekap harian','Nama dan jam pengesahan tercatat',[A,K]],[24,'Buat permintaan BBM','Permintaan masuk ke Askep',[S]],[25,'Setujui permintaan BBM','Staf bisa mengirimnya ke Bon BBM',[A]],[26,'Tolak satu permintaan BBM','Staf melihat penolakan dan alasannya',[A]],[27,'Kirim ke Bon BBM','Nomor bon muncul',[S]],[28,'Pantau status bon','Status berubah dalam beberapa menit',[S]],
+[29,'Buka dashboard','Angka sama dengan yang diisi tim',[S,A,K]],[30,'Unduh Excel dan PDF dari dashboard','File terbuka, rapi, dan lengkap',[S,A,K]],[31,'Pakai saat sinyal lemah','Isian tidak hilang',[O,M,S]],[32,'Satu HP dipakai bergantian','Setelah Keluar, nama berikutnya benar',[O,M]]];
+const N={b:'Berhasil',k:'Ada kekurangan',g:'Gagal'},$=i=>document.getElementById(i),KU='uji_hasil';
+let D={nama:'',jab:'',h:{}};try{D=Object.assign(D,JSON.parse(localStorage.getItem(KU)||'{}'))}catch(e){}
+const simpan=()=>{try{localStorage.setItem(KU,JSON.stringify(D))}catch(e){}},kunci=n=>D.jab+'|'+n,punyaku=()=>U.filter(u=>u[3].includes(D.jab));
+const el=(t,p,...a)=>{const e=document.createElement(t);Object.assign(e,p||{});e.append(...a.filter(x=>x!=null));return e};
+const maju=()=>{$('info').textContent='';const L=punyaku();$('maju').textContent=L.filter(u=>(D.h[kunci(u[0])]||{}).r).length+' dari '+L.length};
+function gambar(){const w=$('daftar');w.replaceChildren();if(!D.jab){w.append(el('p',{style:'margin-top:18px',textContent:'Pilih jabatan untuk melihat yang perlu diuji.'}));return maju()}
+ w.append(el('h2',{textContent:'Yang perlu diuji'}),el('p',{textContent:'Di bawah tiap nomor tertulis hasil yang benar.'}));
+ for(const u of punyaku()){const k=kunci(u[0]),s=D.h[k]||{},c=el('textarea',{value:s.c||'',placeholder:'Apa masalahnya, dan jam berapa?',hidden:!s.r||s.r==='b',oninput:e=>{(D.h[k]=D.h[k]||{}).c=e.target.value;simpan()}});c.setAttribute('aria-label','Catatan: '+u[1]);
+  w.append(el('fieldset',{},el('legend',{textContent:u[0]+'. '+u[1]}),el('p',{textContent:u[2]+'.'}),el('div',{className:'pl'},...Object.keys(N).map(r=>el('label',{className:r},el('input',{type:'radio',name:'u'+u[0],value:r,checked:s.r===r,onchange:()=>{(D.h[k]=D.h[k]||{}).r=r;c.hidden=r==='b';simpan();maju()}}),el('span',{textContent:N[r]})))),c))}
+ maju()}
+$('nama').value=D.nama;$('jab').value=D.jab;$('nama').oninput=e=>{D.nama=e.target.value;simpan()};$('jab').onchange=e=>{D.jab=e.target.value;simpan();gambar()};
+$('kirim').onclick=()=>{const I=$('info');I.textContent='';const L=punyaku().filter(u=>(D.h[kunci(u[0])]||{}).r);
+ if(!D.nama.trim()){I.textContent='Isi nama penguji dulu.';return $('nama').focus()}if(!D.jab){I.textContent='Pilih jabatan dulu.';return $('jab').focus()}if(!L.length){I.textContent='Tandai minimal satu hasil dulu.';return}
+ const kurang=L.find(u=>{const s=D.h[kunci(u[0])];return s.r!=='b'&&!(s.c||'').trim()});if(kurang){I.textContent='Tulis masalahnya di nomor '+kurang[0]+'.';const f=document.getElementsByName('u'+kurang[0])[0].closest('fieldset');f.scrollIntoView({block:'center'});f.querySelector('textarea').focus({preventScroll:true});return}
+ const t=new Date().toLocaleString('id-ID',{timeZone:'Asia/Jayapura',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ const T='*HASIL UJI COBA LD GPA*\nPenguji: '+D.nama.trim()+'\nSebagai: '+D.jab+'\nWaktu: '+t+' WIT\n\n'+L.map(u=>{const s=D.h[kunci(u[0])];return u[0]+'. '+u[1]+': *'+N[s.r]+'*'+(s.r!=='b'?'\n   '+s.c.trim():'')}).join('\n')+'\n\nDiuji '+L.length+' dari '+punyaku().length;
+ location.href='https://wa.me/?text='+encodeURIComponent(T)};
+gambar()})();
+</script><script src="app-bar.js?v=1u"></script><script src="uji.js?v=1"></script></body></html>
