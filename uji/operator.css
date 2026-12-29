@@ -103,3 +103,6 @@ button,a,summary,label,select{touch-action:manipulation}button:active{filter:bri
 
 /* Tujuh menu di HP: bisa digeser supaya tulisannya tidak terpotong */
 @media(max-width:899px){#nav.tujuh{overflow-x:auto;scrollbar-width:none}#nav.tujuh button{flex:1 0 68px}}
+#antreBar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--kuningbg);color:var(--kuning);padding:8px 16px;font-weight:600}
+#antreBar.m{background:var(--merahbg);color:var(--merah)}
+#antreBar button{min-height:44px;color:inherit;border-color:currentColor;background:none}

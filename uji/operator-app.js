@@ -47,19 +47,115 @@ function pesan(t, buruk) {
 const aman = p => p.catch(e => pesan(e.message, true));
 const kirimJaringan = async q => {
   if (!window.OPERATOR_API) throw new Error('Sistem ini belum diaktifkan. Hubungi admin Land Development.');
-  const c = new AbortController(), t = setTimeout(() => c.abort(), /Panduan$/.test(q.aksi) ? 240000 : 60000);
-  try { return await (await fetch(window.OPERATOR_API, { method: 'POST', body: JSON.stringify(q), signal: c.signal })).json(); } catch (e) { throw new Error('Koneksi terputus. Data belum terkirim, coba lagi.'); } finally { clearTimeout(t); }
+  const { batas, ...isiQ } = q, c = new AbortController(), t = setTimeout(() => c.abort(), batas || (/Panduan$/.test(q.aksi) ? 240000 : 60000));
+  try { return await (await fetch(window.OPERATOR_API, { method: 'POST', body: JSON.stringify(isiQ), signal: c.signal })).json(); } catch (e) { throw Object.assign(new Error('Koneksi terputus. Data belum terkirim, coba lagi.'), { jaringan: true }); } finally { clearTimeout(t); }
 };
 /* Supaya sekali ketuk langsung terbuka: jawaban terakhir ditampilkan dulu, lalu yang baru diambil di belakang layar. */
 const BACA = new Set(['tugasSaya', 'manualSaya', 'dataMandor', 'daftarP2H', 'daftarSetuju', 'daftarHasil', 'monitoring', 'histori', 'bandingRKH', 'tugasStaf', 'laporanMandoran', 'rekapSah', 'daftarKomentar', 'daftarSambungan', 'sambunganSaya', 'dataInduk', 'warisan', 'daftarAkses', 'daftarSakit', 'daftarPanduan', 'daftarBBM', 'pilihanBBM']), PASIF = new Set(['cekBBM', 'statusBBM', 'tunggu', 'foto', 'ambilPanduan', 'formP2H', 'masuk', 'keluar', 'laporanSah', 'lihatMasuk', 'ambilSambungan', 'catatWaktu']);
 const SIMPANAN = new Map(), kunciQ = (a, d) => a + '|' + JSON.stringify(d || {}), taruh = (a, d, isiD, segar) => SIMPANAN.set(kunciQ(a, d), { t: JSON.stringify(isiD), pada: Date.now(), segar: !!segar });
 let layarKe = 0, tampilKe = 0, tersentuh = false, basi = null;
-const minta0 = async (aksi, data, lalu) => {
-  const r = await (window.GPA_KIRIM || kirimJaringan)({ aksi, data: data || {}, token: sesi && sesi.token, ...(lalu ? { lalu } : {}) });
+const minta0 = async (aksi, data, lalu, ulang) => {
+  const batas = batasLuring(aksi, data); let r;
+  try { r = await (window.GPA_KIRIM || kirimJaringan)({ aksi, data: data || {}, token: sesi && sesi.token, ...(lalu ? { lalu } : {}), ...(batas ? { batas } : {}) }); }
+  catch (e) { const S = e.jaringan && salinan(aksi, data); if (S) { luring = S.pada; return S.d; } throw e; }
+  if (r && r.ok) { if (OPERATOR()) luring = ''; salinHP(aksi, data, r.data); }
+  // Sesi operator habis selama tanpa sinyal: masuk lagi diam-diam dengan kode yang diingat HP.
+  if (r && r.habis && !ulang && OPERATOR() && sesi && simpan.baca(kunciKode())) {
+    const m = await kirimJaringan({ aksi: 'masuk', data: { kode: simpan.baca(kunciKode()), halaman: HAL_INI } });
+    if (m && m.ok) { sesi = m.data; sesiTab.tulis(sesi); ingatSesi(sesi); return minta0(aksi, data, lalu, true); }
+  }
   if (r && r.ok) { if (!BACA.has(aksi) && !PASIF.has(aksi)) SIMPANAN.clear(); if (BACA.has(aksi)) taruh(aksi, data, r.data); if (lalu && r.lalu !== undefined) taruh(lalu[0], lalu[1], r.lalu, true); return r.data; }
   if (r && r.habis) { sesi = null; SIMPANAN.clear(); sesiTab.tulis(null); mulai(); }
   throw new Error(r && r.pesan || 'Server tidak menjawab.');
 };
+/* ===== Tanpa sinyal: hanya halaman P2H dan Timesheet ===== */
+const A = window.GPAAntre, OPERATOR = () => !!A && ['p2h', 'timesheet'].includes(HAL_INI);
+let luring = '';
+const jamHP = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+const kunciSalin = (aksi, data) => aksi === 'tugasSaya' ? 'gpa_sl_tugas_' + simpan.baca(kunciKode()) : aksi === 'formP2H' ? 'gpa_sl_form_' + data.id : '';
+const salinan = (aksi, data) => OPERATOR() && kunciSalin(aksi, data) ? draf(kunciSalin(aksi, data)) : null;
+const batasLuring = (aksi, data) => !OPERATOR() ? 0 : salinan(aksi, data) || (aksi === 'masuk' && draf('gpa_sl_sesi')) ? 10000 : aksi === 'kegiatan' ? 25000 : 0;
+const salinHP = (aksi, data, d) => {
+  if (!OPERATOR() || !kunciSalin(aksi, data)) return;
+  // Salinan form P2H yang tugasnya sudah selesai atau lewat dibuang supaya memori HP tidak penuh.
+  if (aksi === 'tugasSaya') try { Object.keys(localStorage).map(k => k.replace(/^uji_/, '')).filter(k => /^gpa_sl_form_/.test(k) && !d.tugas.some(t => !t.p2h && k === 'gpa_sl_form_' + t.id)).forEach(k => simpan.hapus(k)); } catch (e) {}
+  simpan.tulis(kunciSalin(aksi, data), JSON.stringify({ pada: jamHP(), d }));
+};
+const ingatSesi = s => { if (OPERATOR() && s.peran === 'Operator') simpan.tulis('gpa_sl_sesi', JSON.stringify({ kode: simpan.baca(kunciKode()), s })); };
+const milikku = () => A ? A.daftar.filter(x => x.kode === simpan.baca(kunciKode())) : [];
+// Laporan yang masih di HP langsung terlihat sudah diisi, supaya operator bisa lanjut ke timesheet.
+const lapisi = d => {
+  if (!OPERATOR()) return d;
+  d.tugas.forEach(t => {
+    const L = milikku().filter(x => x.tugas === t.id), p = !t.p2h && L.find(x => x.jenis === 'p2h'), w = (!t.timesheet || t.lama) && L.find(x => x.jenis === 'ts'), off = draf('gpa_off_' + t.id);
+    if (p) { const D = p.data; t.p2h = true; t.boleh = /^Layak/.test(D.keputusan) && (!D.keputusanImp || /^Layak/.test(D.keputusanImp)); t.hmAwal = nomor(D.hm); t.antre = 'P2H'; }
+    if (w) { t.timesheet = true; t.lama = null; t.persetujuan = 'Menunggu mandor'; t.antre = t.antre ? 'P2H dan timesheet' : 'Timesheet'; }
+    t.tolak = L.some(x => x.galat);
+    if (off && !t.timesheet) t.waktu = off;
+  });
+  return d;
+};
+const masukAntre = async (jenis, t, data, tambah) => {
+  await A.simpan({ id: jenis + '|' + t.id, jenis, tugas: t.id, unit: t.unit, tanggal: t.tanggal, kode: simpan.baca(kunciKode()), nama: sesi.nama, pada: Date.now(), galat: '', data, ...tambah });
+  SIMPANAN.clear(); tampilAntre();
+};
+const NAMAJ = { p2h: 'P2H', ts: 'Timesheet' };
+async function kirimAntre(manual) {
+  if (!A || !OPERATOR()) return; await A.siap; if (!A.daftar.length) return tampilAntre();
+  let sukses = 0, putus = false;
+  await A.sendiri(async () => {
+    await A.segar(); const TOKEN = {};
+    const mentah = async (x, aksi, data) => {
+      const pakai = () => sesi && sesi.token && x.kode === simpan.baca(kunciKode()) && !TOKEN[x.kode] ? sesi.token : TOKEN[x.kode];
+      const login = async () => { const m = await kirimJaringan({ aksi: 'masuk', data: { kode: x.kode, halaman: 'p2h' } }); if (!m || !m.ok) throw new Error(m && m.pesan || 'Kode operator ditolak.'); TOKEN[x.kode] = m.data.token; };
+      if (!pakai()) await login();
+      let r = await kirimJaringan({ aksi, data, token: pakai() }); if (r && r.habis) { await login(); r = await kirimJaringan({ aksi, data, token: pakai() }); }
+      if (!r || !r.ok) throw new Error(r && r.pesan || 'Server tidak menjawab.'); luring = ''; return r.data;
+    };
+    // Kiriman lama mungkin sudah sampai walau jawabannya terputus, jadi periksa dulu di server.
+    const sampai = async x => { const t = (await mentah(x, 'tugasSaya', {})).tugas.find(y => y.id === x.tugas); return !!t && (x.jenis === 'p2h' ? !!t.p2h : !!t.timesheet && !t.lama); };
+    for (const x of [...A.daftar].sort((a, b) => a.pada - b.pada)) {
+      if (x.galat && !manual) continue;
+      if (x.jenis === 'ts' && A.daftar.some(y => y.jenis === 'p2h' && y.tugas === x.tugas)) continue;
+      try {
+        if (!await sampai(x)) {
+          if (x.jenis === 'p2h') { const foto = {}; for (const k of x.fotoK) { if (!x.kirim[k]) { x.kirim[k] = await mentah(x, 'unggahFoto', { id: x.tugas, k, foto: x.draf.foto[k] }); await A.simpan(x); } foto[k] = x.kirim[k]; } await mentah(x, 'simpanP2H', { ...x.data, foto }); }
+          else await mentah(x, 'simpanTimesheet', x.data);
+        }
+        await A.hapus(x.id); sukses++;
+        (x.jenis === 'p2h' ? ['gpa_p2h2_'] : ['gpa_off_', 'gpa_akhir_', 'gpa_ts_']).forEach(k => simpan.hapus(k + x.tugas));
+      } catch (e) { if (e.jaringan) { putus = true; break; } x.galat = e.message; await A.simpan(x); }
+    }
+  }).catch(e => { if (manual) pesan(e.message, true); });
+  tampilAntre();
+  if (sukses || A.daftar.some(x => x.galat)) { SIMPANAN.clear(); if (sesi && document.querySelector('[data-daftar]')) await operator(); }
+  if (sukses) { pesan(sukses + ' laporan terkirim ke mandor.'); }
+  else if (manual && putus) pesan('Belum ada sinyal. Laporan tetap tersimpan di HP.', true);
+}
+// Baris di bawah judul: berapa laporan yang masih di HP.
+function tampilAntre() {
+  if (!OPERATOR()) return; $('antreBar')?.remove(); const L = A.daftar, g = L.filter(x => x.galat); if (!L.length) return;
+  $('pesan').before(el('div', { id: 'antreBar', class: g.length ? 'm' : '', role: 'status' }, el('span', {}, g.length ? g.length + ' laporan ditolak server' : L.length + ' laporan menunggu sinyal'), el('button', { type: 'button', onclick: lihatAntre }, g.length ? 'Perbaiki' : 'Lihat')));
+}
+function lihatAntre() {
+  const K = simpan.baca(kunciKode());
+  dlg.replaceChildren(el('div', { class: 'lembar' }, el('div', { class: 'baris', style: 'padding:0 0 10px' }, el('h2', { style: 'margin:0' }, 'Laporan di HP ini'), el('button', { type: 'button', onclick: () => dlg.close() }, 'Tutup')),
+    el('p', { class: 'redup' }, 'Terkirim sendiri saat ada sinyal dan halaman P2H atau Timesheet terbuka. Jangan hapus data browser sebelum terkirim.'),
+    A.daftar.map(x => el('div', { class: 'item' }, el('b', {}, NAMAJ[x.jenis] + ' ' + x.unit), el('div', { class: 'redup' }, x.nama + ' · ' + tgl(x.tanggal) + (x.jenis === 'p2h' && x.fotoK.length ? ' · ' + x.fotoK.length + ' foto' : '')),
+      x.galat && [el('div', { class: 'info m', style: 'margin:8px 0' }, 'Ditolak: ' + x.galat), x.kode === K && sesi ? tombol('Perbaiki isian', () => perbaikiAntre(x), 'penuh') : el('p', { class: 'redup' }, 'Masuk sebagai ' + x.nama + ' untuk memperbaikinya.')])),
+    tombol('Kirim sekarang', async () => { dlg.close(); await kirimAntre(true); }, 'utama penuh')));
+  if (!dlg.open) dlg.showModal();
+}
+// Isian dikembalikan ke formulirnya, tidak ada yang diketik ulang.
+async function perbaikiAntre(x) {
+  if (x.jenis === 'p2h') simpan.tulis('gpa_p2h2_' + x.tugas, JSON.stringify({ ...x.draf, kirim: x.kirim, tahap: 'kirim' }));
+  else simpan.tulis('gpa_ts_' + x.tugas + (x.versi ? '_' + x.versi : ''), JSON.stringify({ ...x.data, baris: x.data.baris.map(b => ({ ...b, koreksi: !!b.alasan })) }));
+  await A.hapus(x.id); SIMPANAN.clear(); tampilAntre(); dlg.close();
+  const h = x.jenis === 'p2h' ? 'p2h' : 'timesheet'; if (HAL_INI !== h) { location.href = h + '.html'; return; }
+  const d = lapisi(await panggil('tugasSaya')), t = d.tugas.find(y => y.id === x.tugas); if (!t) throw new Error('Tugas ini sudah tidak ada. Hubungi mandor.');
+  return h === 'p2h' ? formP2H(t) : formTS(t, d);
+}
+const infoLuring = () => luring && el('div', { class: 'info' }, el('b', {}, 'Tanpa sinyal. '), 'Tugas yang tampil adalah data ' + tgl(luring.slice(0, 10)) + ' pukul ' + jamAja(luring) + '.');
 const panggil = async (aksi, data, lalu) => {
   if (!BACA.has(aksi)) return minta0(aksi, data, lalu);
   const k = kunciQ(aksi, data), s = SIMPANAN.get(k), umur = s ? Date.now() - s.pada : Infinity;
@@ -140,9 +236,9 @@ async function mulai() {
 async function masukKode(k) {
   k = String(k || '').trim().toUpperCase(); if (!k) throw new Error('Isi kode masuk dulu.');
   const awal = { p2h: ['tugasSaya', {}], timesheet: ['tugasSaya', {}], mandor: ['dataMandor', {}], rekan: ['sambunganSaya', {}] }[HAL_INI] || { Asisten: ['daftarSetuju', {}], Admin: ['laporanMandoran', { dari: '' }] }[simpan.baca('gpa_peran')] || (HAL_INI === 'monitoring' && simpan.baca('gpa_peran') ? ['rekapSah', { tanggal: '' }] : undefined);
-  const s = await panggil('masuk', { kode: k, halaman: HAL_INI }, awal);
+  let s; try { s = await panggil('masuk', { kode: k, halaman: HAL_INI }, awal); } catch (e) { const L = e.jaringan && OPERATOR() && draf('gpa_sl_sesi'); if (!L || L.kode !== k) throw e; s = L.s; }
   if (!laman().peran.includes(s.peran)) throw new Error('Kode ini untuk ' + s.peran.toLowerCase() + '. Buka link ' + (s.peran === 'Operator' ? 'P2H atau Timesheet' : s.peran === 'Mandor' ? 'Mandor' : s.peran === 'Tamu' ? 'Tamu' : s.peran === 'Rekan' ? 'Rekan' : 'Operator Monitoring') + '.');
-  simpan.tulis(kunciKode(), k); if (HAL_INI === 'monitoring') { simpan.tulis('gpa_peran', s.peran); ingatAkun(k, s); } return masukkan(s);
+  simpan.tulis(kunciKode(), k); ingatSesi(s); if (HAL_INI === 'monitoring') { simpan.tulis('gpa_peran', s.peran); ingatAkun(k, s); } return masukkan(s);
 }
 /* Satu orang bisa punya dua akun, misalnya staf sekaligus pengelola. HP mengingat keduanya dan bisa berpindah sekali ketuk. */
 const AKUNKU = () => draf('gpa_akunku') || [], ingatAkun = (kode, s) => simpan.tulis('gpa_akunku', JSON.stringify([...AKUNKU().filter(x => x.kode !== kode && !(x.nama === s.nama && x.jabatan === jabatanKu(s))), { kode, nama: s.nama, jabatan: jabatanKu(s) }].slice(-4)));
@@ -175,7 +271,7 @@ function masukkan(s) {
   if (tuju && ['Asisten', 'Kepala', 'KTU', 'Manager', 'Admin'].includes(s.peran)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} return tuju(); }
   return ({ Operator: operator, Mandor: () => mandor('absensi'), Asisten: setuju, Kepala: () => sah(), KTU: () => sah(), Manager: () => sah(), Tamu: () => location.hash === '#komentar' ? komentar() : sah(), Rekan: rekan, Admin: () => mandoran() }[s.peran] || monitoring)();
 }
-$('keluar').onclick = async () => { const t = sesi && sesi.token, kk = simpan.baca(kunciKode()); if (HAL_INI === 'monitoring') simpan.tulis('gpa_akunku', JSON.stringify(AKUNKU().filter(x => x.kode !== kk))); sesi = null; SIMPANAN.clear(); tungguKini = null; tungguPada = 0; layarKe++; $('gantiAkun')?.remove(); simpan.hapus(kunciKode()); sesiTab.tulis(null); mulai.coba = true; try { await panggil('keluar', { token: t }); } catch (e) {} mulai(); };
+$('keluar').onclick = async () => { const nunggu = OPERATOR() ? milikku().length : 0; if (nunggu && !confirm(nunggu + ' laporan Anda belum terkirim. Laporan tetap tersimpan di HP ini dan dikirim atas nama Anda saat ada sinyal. Keluar sekarang?')) return; if (OPERATOR()) { simpan.hapus('gpa_sl_sesi'); simpan.hapus(kunciSalin('tugasSaya')); luring = ''; } const t = sesi && sesi.token, kk = simpan.baca(kunciKode()); if (HAL_INI === 'monitoring') simpan.tulis('gpa_akunku', JSON.stringify(AKUNKU().filter(x => x.kode !== kk))); sesi = null; SIMPANAN.clear(); tungguKini = null; tungguPada = 0; layarKe++; $('gantiAkun')?.remove(); simpan.hapus(kunciKode()); sesiTab.tulis(null); mulai.coba = true; try { await panggil('keluar', { token: t }); } catch (e) {} mulai(); };
 const salam = () => { const j = (new Date().getUTCHours() + 9) % 24; return 'Selamat ' + (j < 11 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam'); };
 
 /* ===== Operator ===== */
@@ -188,15 +284,16 @@ const segmen = (label, isi, kini, klik) => el('div', { class: 'opsi segmen', rol
 const pilihJenis = kini => el('div', {}, el('b', {}, 'Pekerjaan hari ini'), segmen('Jenis pekerjaan', [['mekanis', 'Mekanis'], ['manual', 'Manual']], kini, k => { JENIS = k; buka(operator); }));
 async function operator() {
   if (JENIS === 'manual') return manual();
-  const d = await panggil('tugasSaya');
+  const d = lapisi(await panggil('tugasSaya'));
   if (!JENIS && d.manual.some(x => x.status === 'Berjalan')) { JENIS = 'manual'; return manual(); }
   JENIS = 'mekanis'; const batas = t => t.bisaIsi || t.lama || (t.timesheet && tahapTugas(t) < 5);
   MENUOP('tugas');
   const P = HAL_INI === 'p2h', siap = t => P ? !t.p2h : t.p2h && (!t.timesheet || !!t.lama);
   const T = d.tugas.filter(batas).sort((a, b) => siap(b) - siap(a)), perlu = T.filter(siap).length;
-  tampil(el('div', { class: 'sempit' }, el('h1', {}, salam()), pilihJenis('mekanis'), d.manual.length > 0 && el('div', { class: 'info' }, d.manual.some(x => x.status === 'Berjalan') ? 'Pekerjaan manual masih berjalan. Buka pilihan Manual.' : 'Ada tugas manual dari mandor. Buka pilihan Manual.'), el('p', {}, T.length ? perlu ? perlu + (P ? ' P2H' : ' timesheet') + ' perlu diisi' : P ? 'Semua P2H sudah diisi' : 'Tidak ada timesheet yang perlu diisi' : 'Belum ada penugasan'), T.map(t => el('div', { class: 'kartu' },
+  tampil(el('div', { class: 'sempit', 'data-daftar': '1' }, el('h1', {}, salam()), infoLuring(), pilihJenis('mekanis'), d.manual.length > 0 && el('div', { class: 'info' }, d.manual.some(x => x.status === 'Berjalan') ? 'Pekerjaan manual masih berjalan. Buka pilihan Manual.' : 'Ada tugas manual dari mandor. Buka pilihan Manual.'), el('p', {}, T.length ? perlu ? perlu + (P ? ' P2H' : ' timesheet') + ' perlu diisi' : P ? 'Semua P2H sudah diisi' : 'Tidak ada timesheet yang perlu diisi' : 'Belum ada penugasan'), T.map(t => el('div', { class: 'kartu' },
     el('h2', { style: 'margin:0 0 4px;font-size:22px' }, t.unit), t.implement && el('p', { style: 'margin:0 0 4px;font-weight:600' }, 'dengan implement ' + t.implement), el('p', { style: 'margin:0' }, t.pekerjaan, el('br'), t.paddock.join(', ')),
     el('p', { class: 'redup', style: 'margin:4px 0 0' }, (t.tanggal === d.hariIni ? 'Hari ini' : tgl(t.tanggal)) + ' · ' + t.shift), alur(['Tugas', 'P2H', 'Timesheet', 'Mandor', 'Staf'], tahapTugas(t), t.lama),
+    t.antre && el('div', { class: 'info' }, el('b', {}, t.antre + (t.tolak ? ' belum diterima server. ' : ' menunggu sinyal. ')), t.tolak && 'Tekan Perbaiki di atas. ', 'Mandor belum melihatnya.' + (/P2H/.test(t.antre) ? ' Kalau ada kerusakan, beri tahu mandor langsung.' : '')),
     t.p2h && !t.boleh && el('div', { class: 'info m' }, el('b', {}, 'Unit ditahan. '), 'Jangan dioperasikan. Lapor mandor atau workshop.' + (t.catatanPemeriksa ? ' Catatan mandor: ' + t.catatanPemeriksa : '')),
     t.lama && el('div', { class: 'info' }, el('b', {}, 'Dikembalikan. '), t.alasan),
     P && !t.p2h && t.panduan.map(p => tombolBuku('Pelajari ' + p.tipe, p)),
@@ -205,10 +302,10 @@ async function operator() {
     !T.length && el('div', { class: 'kartu' }, el('b', {}, 'Belum ada tugas mekanis'), el('p', { style: 'margin:4px 0 0' }, 'P2H dan timesheet baru bisa diisi setelah mandor memberi tugas unit. Kalau hari ini bekerja tanpa unit, pilih Manual.')), tombol('Muat ulang', async () => { SIMPANAN.clear(); await operator(); })));
 }
 async function riwayat() {
-  const d = await panggil('tugasSaya'); MENUOP('riwayat');
+  const d = lapisi(await panggil('tugasSaya')); MENUOP('riwayat');
   tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Riwayat'), el('p', { class: 'redup' }, 'Tugas 30 hari terakhir'), el('div', { class: 'kartu' }, d.tugas.length ? d.tugas.map(t => el('div', { class: 'baris' }, el('div', {}, el('b', {}, tgl(t.tanggal) + ' · ' + t.unit), el('div', { class: 'redup' }, t.pekerjaan + ' · ' + t.lokasi),
     t.jamP2H[1] && el('div', { class: 'redup' }, 'P2H ' + (t.jamP2H[0] ? jamAja(t.jamP2H[0]) + ' sampai ' : 'dikirim ') + jamAja(t.jamP2H[1])), t.ts && el('div', { class: 'redup' }, t.ts.dok + ' · ' + t.meter + ' ' + t.ts.total + ' · OP ' + t.ts.op + ' jam'), t.temuan && el('details', {}, el('summary', { style: 'padding:8px 0' }, 'Temuan P2H'), t.temuan.split('; ').map(y => el('div', {}, y)))),
-    el('div', {}, cap(t.p2h ? 'P2H sudah' : 'P2H tidak diisi', t.p2h ? '' : 'm'), cap(t.timesheet ? t.persetujuan : 'Timesheet tidak diisi', t.persetujuan === 'Disetujui' ? '' : t.timesheet ? 'k' : 'm')))) : 'Belum ada riwayat.')));
+    el('div', {}, cap(t.p2h ? 'P2H sudah' : 'P2H tidak diisi', t.p2h ? '' : 'm'), t.antre && cap(t.antre + ' menunggu sinyal', 'k'), cap(t.timesheet ? t.persetujuan : 'Timesheet tidak diisi', t.persetujuan === 'Disetujui' ? '' : t.timesheet ? 'k' : 'm')))) : 'Belum ada riwayat.')));
 }
 
 /* Peta traktor: rute satu putaran searah jarum jam */
@@ -349,11 +446,20 @@ async function formP2H(t) {
     for (const j of ['unit', 'imp']) { const b = BAG[j].find(y => !penuh(j, y)); if (b) { ke(j, b); throw new Error('Bagian ' + b + ' belum lengkap.'); } }
     if (f.titik.length && kurangG()) { const k = kurangG(); ke('grease'); throw new Error(k); }
     const foto = {}, isi = [...daftarTemuan().map(({ x, v, j }) => [(j === 'unit' ? 'u' : 'i') + x.no, v.s]), ...rusakG().map(x => ['g' + x.no, 'Hilang'])].flatMap(([k, s]) => perluFoto(s).map(a => k + a)).filter(k => S.foto[k]);
-    // Foto dikirim satu per satu. Kalau sinyal putus, yang sudah terkirim tidak diulang.
-    for (const [i, k] of isi.entries()) { if (!S.kirim[k]) { pesan('Mengirim foto ' + (i + 1) + ' dari ' + isi.length + '…'); S.kirim[k] = await panggil('unggahFoto', { id: t.id, k, foto: S.foto[k] }); catat(); } foto[k] = S.kirim[k]; }
     const jawab = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { s: v.s, c: [v.c, masalah(v) && perluFoto(v.s).some(a => !S.foto[(o === S.unit ? 'u' : 'i') + k + a]) && tanpa(v)].filter(Boolean).join('; ').replace('; tanpa foto', ', tanpa foto') }]));
     const tg = rusakG().filter(x => !S.foto['g' + x.no + 'L']).map(x => 'nipple ' + x.no + ' ' + tanpa(S.g.foto[x.no])).join(', ');
-    await panggil('simpanP2H', { id: t.id, hm: S.hm, keputusan: S.kep, keputusanImp: S.kepImp, catatan: S.cat, jawab: jawab(S.unit), jawabImp: jawab(S.imp), greasing: { status: S.g.status, konfig: S.g.konfig, jawab: S.g.jawab, catatan: [S.g.catatan, tg].filter(Boolean).join(', ') }, foto, pernyataan: S.nyata });
+    const data = { id: t.id, hm: S.hm, keputusan: S.kep, keputusanImp: S.kepImp, catatan: S.cat, jawab: jawab(S.unit), jawabImp: jawab(S.imp), greasing: { status: S.g.status, konfig: S.g.konfig, jawab: S.g.jawab, catatan: [S.g.catatan, tg].filter(Boolean).join(', ') }, pernyataan: S.nyata };
+    try {
+      // Foto dikirim satu per satu. Kalau sinyal putus, yang sudah terkirim tidak diulang.
+      for (const [i, k] of isi.entries()) { if (!S.kirim[k]) { pesan('Mengirim foto ' + (i + 1) + ' dari ' + isi.length + '…'); S.kirim[k] = await panggil('unggahFoto', { id: t.id, k, foto: S.foto[k] }); catat(); } foto[k] = S.kirim[k]; }
+      await panggil('simpanP2H', { ...data, foto });
+    } catch (e) {
+      if (!e.jaringan || !A) throw e;
+      if (!(nomor(S.hm) > 0)) throw new Error('Isi ' + f.meter + ' awal.'); if (!S.kep || (f.imp.length && !S.kepImp)) throw new Error('Pilih keputusan dulu.'); if (!S.nyata) throw new Error('Centang pernyataan dulu.');
+      const tanda = 'Diisi tanpa sinyal, selesai ' + jamHP().slice(11).replace(':', '.') + ' (jam HP)', layak = S.kep === LAYAK && (!f.imp.length || S.kepImp === LAYAK);
+      await masukAntre('p2h', t, { ...data, catatan: [S.cat.slice(0, 295 - tanda.length), tanda].filter(Boolean).join('. ') }, { fotoK: isi, kirim: { ...S.kirim }, draf: JSON.parse(JSON.stringify(S)) });
+      await operator(); return pesan('P2H tersimpan di HP dan terkirim sendiri saat ada sinyal.' + (layak ? '' : ' Unit jangan dioperasikan, beri tahu mandor langsung.'));
+    }
     simpan.hapus(K); pesan('P2H terkirim ke mandor.'); await operator();
   };
   const gambar = () => {
@@ -368,8 +474,15 @@ async function formP2H(t) {
 
 /* Timesheet hari berjalan: Mulai, Ganti kegiatan, Selesai kerja, lalu lengkapi hasil. Jam dan HM tersimpan di server. */
 const STATUS_N = { OP: 'Bekerja', ST: 'Menunggu', BD: 'Rusak', PM: 'Perawatan' };
-const barisWaktu = t => { const b = []; let hm = t.hmAwal; t.waktu.forEach(([j, w, x]) => { x = x || {}; if (j === 'mulai') b.push({ status: x.status || (t.boleh ? 'OP' : 'BD'), mulai: w, selesai: '', awal: hm, akhir: '', lokasi: x.lokasi || t.lokasi, ket: x.ket || '' }); else if (b.length && !b.at(-1).selesai) { b.at(-1).selesai = w; if (x.hm !== undefined) hm = x.hm; b.at(-1).akhir = x.hm !== undefined ? x.hm : ''; } }); return b; };
+const barisWaktu = t => { const b = []; let hm = t.hmAwal; t.waktu.forEach(([j, w, x]) => { x = x || {}; if (j === 'mulai') b.push({ hp: !!x.hp, status: x.status || (t.boleh ? 'OP' : 'BD'), mulai: w, selesai: '', awal: hm, akhir: '', lokasi: x.lokasi || t.lokasi, ket: x.ket || '' }); else if (b.length && !b.at(-1).selesai) { b.at(-1).selesai = w; if (x.hp) b.at(-1).hp = true; if (x.hm !== undefined) hm = x.hm; b.at(-1).akhir = x.hm !== undefined ? x.hm : ''; } }); return b; };
 const bulat2 = n => Math.round(n * 100) / 100, nomor = v => Number(String(v).replace(',', '.')) || 0, lamaJam = b => { const a = menitJam(b.mulai), z = menitJam(b.selesai); return a === null || z === null ? 0 : ((z - a + 1440) % 1440) / 60; };
+const ALASANHP = 'Tanpa sinyal, jam dari HP';
+// Mengembalikan kalimat kalau timesheet masuk antrean, atau kosong kalau sudah terkirim.
+const kirimTS = async (t, data) => {
+  const antre = async () => { if (!String(data.bbmIsi).trim()) throw new Error('Isi BBM, tulis 0 jika tidak isi.'); if (!String(data.catatan).trim()) throw new Error('Isi keterangan kerja.'); await masukAntre('ts', t, data, { versi: t.lama ? t.lama.h.Versi : '' }); return 'Timesheet tersimpan di HP dan terkirim sendiri saat ada sinyal.'; };
+  if (t.antre) { const x = await antre(); setTimeout(kirimAntre, 500); return x; }
+  try { await panggil('simpanTimesheet', data); return ''; } catch (e) { if (!e.jaringan || !A) throw e; return antre(); }
+};
 function formTS(t, d) {
   const KE = 'gpa_ts_' + t.id + (t.lama ? '_' + t.lama.h.Versi : '');
   if (t.lama || draf(KE)) return koreksiTS(t, d);
@@ -378,7 +491,15 @@ function formTS(t, d) {
   const catat = () => simpan.tulis(K, JSON.stringify(S)), des = { inputmode: 'decimal' };
   const isian = (o, k, id, label, p) => el('label', {}, label, el('input', { id, value: o[k] || '', oninput: e => { o[k] = e.target.value; if (o !== W) { catat(); total(); } }, ...p }));
   const status = ['OP', 'ST', 'BD', 'PM'].filter(k => t.boleh || k !== 'OP'), kotak = el('div', { class: 'angka', 'aria-live': 'polite' });
-  const kirim = async jenis => { t.waktu = await panggil('kegiatan', { id: t.id, jenis, ...W }); W.hm = ''; W.ket = ''; ganti = false; gambar(); pesan(jenis === 'mulai' ? 'Jam masuk tercatat.' : jenis === 'ganti' ? 'Kegiatan berganti. Jam tercatat.' : 'Jam selesai tercatat. Lengkapi hasil kerja.'); };
+  // Tanpa sinyal, jam diambil dari HP. Sejak itu seluruh kegiatan tugas ini dicatat di HP sampai timesheet dikirim.
+  const KO = 'gpa_off_' + t.id, catatHP = jenis => {
+    const w = jamHP().slice(11), B = barisWaktu(t), akhir = B.at(-1);
+    if (jenis !== 'mulai') { if (!String(W.hm).trim()) throw new Error('Isi ' + t.meter + ' sekarang.'); if (nomor(W.hm) < nomor(akhir.awal)) throw new Error(t.meter + ' tidak boleh lebih kecil dari ' + angka(nomor(akhir.awal)) + '.'); }
+    if (jenis !== 'selesai' && W.status !== 'OP' && W.ket.trim().length < 3) throw new Error('Isi keterangan.');
+    const N = [...t.waktu]; if (jenis !== 'mulai') N.push(['selesai', w, { hm: nomor(W.hm), hp: true }]); if (jenis !== 'selesai') N.push(['mulai', w, { status: W.status, lokasi: W.status === 'OP' ? W.lokasi : '', ket: W.ket, hp: true }]);
+    if (!simpan.tulis(KO, JSON.stringify(N))) throw new Error('Memori HP penuh. Jam belum tersimpan.'); return N;
+  };
+  const kirim = async jenis => { let hp = !!draf(KO); if (hp) t.waktu = catatHP(jenis); else try { t.waktu = await panggil('kegiatan', { id: t.id, jenis, ...W }); } catch (e) { if (!A || !(e.jaringan || t.antre)) throw e; t.waktu = catatHP(jenis); hp = true; } W.hm = ''; W.ket = ''; ganti = false; gambar(); pesan(jenis === 'mulai' ? 'Jam masuk tercatat.' : jenis === 'ganti' ? 'Kegiatan berganti. Jam tercatat.' : 'Jam selesai tercatat. Lengkapi hasil kerja.'); if (hp) pesan('Tersimpan di HP dengan jam HP, karena tanpa sinyal.'); };
   const total = () => { const B = barisWaktu(t), jam = B.reduce((a, b) => a + lamaJam(b), 0), z = B.filter(b => b.akhir !== '').at(-1), ha = B.reduce((a, b, i) => a + (b.status === 'OP' ? nomor((S.hasil[i] || {}).output) : 0), 0); kotak.replaceChildren(...[[Math.round(jam * 10) / 10, 'Jam'], [z ? bulat2(nomor(z.akhir) - nomor(t.hmAwal)) : 0, t.meter], [bulat2(ha), 'Hasil']].map(([a, n]) => el('div', {}, el('b', {}, angka(a)), n))); };
   const pilihan = () => [el('b', {}, 'Kegiatan'), el('div', { class: 'opsi', style: 'margin:8px 0 14px;grid-template-columns:repeat(2,1fr)' }, status.map(k => el('button', { type: 'button', 'aria-pressed': String(W.status === k), class: k === 'OP' ? '' : 'k', onclick: () => { W.status = k; gambar(); } }, STATUS_N[k]))),
     W.status === 'OP' ? [el('b', {}, 'Paddock'), el('div', { class: 'opsi satu', style: 'margin:8px 0 6px' }, t.paddock.map((l, i) => el('button', { type: 'button', 'aria-pressed': String(W.lokasi === l), onclick: () => { W.lokasi = l; gambar(); } }, l + (i ? ' · tambahan ' + (t.tambahan[i - 1] || {}).o : '')))), el('p', { class: 'redup' }, 'Paddock lain harus ditambahkan mandor atau staf.')] : isian(W, 'ket', 'wk', 'Keterangan (wajib)', { maxlength: 200, placeholder: 'Contoh: selang hidrolik bocor' })];
@@ -390,12 +511,12 @@ function formTS(t, d) {
     if (k >= 0) throw new Error('Isi hasil untuk ' + B[k].lokasi + '.');
     if (!S.catatan.trim()) throw new Error('Isi keterangan kerja.');
     if (B.some(b => b.akhir === '')) throw new Error('Ada ' + t.meter + ' yang belum tercatat. Tekan Koreksi jam atau ' + t.meter + '.');
-    await panggil('simpanTimesheet', { id: t.id, hm: B.at(-1).akhir, bbmIsi: S.bbmIsi, bbmAwal: S.bbmAwal, bbmAkhir: S.bbmAkhir, catatan: S.catatan, baris: B.map((b, i) => ({ ...b, wo: b.status === 'OP' ? S.wo : '', pekerjaan: t.pekerjaan, output: b.status === 'OP' ? S.hasil[i].output : '', satuan: b.status === 'OP' ? S.hasil[i].satuan : '', alasan: '' })) });
-    simpan.hapus(K); pesan('Timesheet terkirim ke mandor.'); await operator();
+    const luringTS = await kirimTS(t, { id: t.id, hm: B.at(-1).akhir, bbmIsi: S.bbmIsi, bbmAwal: S.bbmAwal, bbmAkhir: S.bbmAkhir, catatan: S.catatan, baris: B.map((b, i) => ({ ...b, wo: b.status === 'OP' ? S.wo : '', pekerjaan: t.pekerjaan, output: b.status === 'OP' ? S.hasil[i].output : '', satuan: b.status === 'OP' ? S.hasil[i].satuan : '', alasan: b.hp ? ALASANHP : '', ...(b.hp ? { koreksi: true } : {}) })) });
+    if (!luringTS) { simpan.hapus(K); simpan.hapus(KO); } await operator(); pesan(luringTS || 'Timesheet terkirim ke mandor.');
   };
   const gambar = () => {
     const y = scrollY, B = barisWaktu(t), jalan = B.length && !B.at(-1).selesai, akhir = B.length && !jalan; $('nav').replaceChildren();
-    const koreksi = tombol('Koreksi jam atau ' + t.meter, async () => { simpan.tulis(KE, JSON.stringify({ hm: B.length ? B.at(-1).akhir : '', bbmAwal: S.bbmAwal, bbmIsi: S.bbmIsi, bbmAkhir: S.bbmAkhir, catatan: S.catatan, baris: (B.length ? B : [{ status: W.status, mulai: '', selesai: '', awal: t.hmAwal, akhir: '', lokasi: W.lokasi, ket: '' }]).map((b, i) => ({ ...b, wo: S.wo, pekerjaan: t.pekerjaan, output: (S.hasil[i] || {}).output || '', satuan: (S.hasil[i] || {}).satuan || 'ha', alasan: '', koreksi: !b.mulai || !b.selesai })) })); koreksiTS(t, d); }, 'penuh');
+    const koreksi = tombol('Koreksi jam atau ' + t.meter, async () => { simpan.tulis(KE, JSON.stringify({ hm: B.length ? B.at(-1).akhir : '', bbmAwal: S.bbmAwal, bbmIsi: S.bbmIsi, bbmAkhir: S.bbmAkhir, catatan: S.catatan, baris: (B.length ? B : [{ status: W.status, mulai: '', selesai: '', awal: t.hmAwal, akhir: '', lokasi: W.lokasi, ket: '' }]).map((b, i) => ({ ...b, wo: S.wo, pekerjaan: t.pekerjaan, output: (S.hasil[i] || {}).output || '', satuan: (S.hasil[i] || {}).satuan || 'ha', alasan: b.hp ? ALASANHP : '', koreksi: b.hp || !b.mulai || !b.selesai })) })); koreksiTS(t, d); }, 'penuh');
     tampil(el('div', { class: 'sempit', style: 'padding-bottom:30px' }, el('div', { class: 'baris', style: 'border:0;padding:0 0 10px;flex-wrap:nowrap' }, el('h1', { style: 'margin:0' }, 'Timesheet ' + t.unit), el('button', { type: 'button', onclick: () => aman(operator()) }, 'Tutup')), el('p', { class: 'redup' }, tgl(t.tanggal) + ' · ' + t.shift + ' · ' + t.pekerjaan + (t.implement ? ' · ' + t.implement : '')),
       !t.boleh && el('div', { class: 'info m' }, 'Unit sedang ditahan, jadi Bekerja tidak bisa dipilih.'), B.length > 0 && kotak,
       !B.length ? el('div', { class: 'kartu' }, barisJam(t.meter + ' awal, dari P2H', angka(nomor(t.hmAwal))), el('div', { style: 'height:12px' }), pilihan(), tombol('Mulai sekarang', () => kirim('mulai'), 'utama penuh'), el('p', { class: 'redup', style: 'margin:10px 0 0' }, 'Jam masuk tercatat otomatis. Setelah itu halaman boleh ditutup dan dibuka lagi.')) : '',
@@ -436,7 +557,7 @@ function koreksiTS(t, d) {
       }),
       S.baris.length < 10 && tombol('Tambah baris', async () => { const b = kosong(S.baris.at(-1)); b.koreksi = true; S.baris.push(b); catat(); gambar(); }, 'penuh'), el('div', { class: 'kartu', style: 'margin-top:12px' }, isian(S, 'catatan', 'cat', 'Keterangan kerja (wajib)', { maxlength: 500 })), !L && tombol('Batal koreksi', async () => { simpan.hapus(K); formTS(t, d); }, 'penuh')));
     jumlah(); scrollTo(0, y);
-    document.body.append(el('div', { class: 'bar' }, el('div', {}, el('small', {}, 'Menandatangani sebagai ' + sesi.nama), tombol('Simpan & tanda tangani', async () => { const x = S.baris.findIndex(b => !b.mulai || !b.selesai); if (x >= 0) throw new Error('Baris ' + (x + 1) + ': jam mulai dan selesai belum lengkap.'); await panggil('simpanTimesheet', { id: t.id, ...S, baris: S.baris.map(b => b.status === 'OP' ? b : { ...b, output: '', satuan: '' }) }); simpan.hapus(K); simpan.hapus('gpa_akhir_' + t.id); pesan('Timesheet terkirim ke mandor.'); await operator(); }, 'utama penuh'))));
+    document.body.append(el('div', { class: 'bar' }, el('div', {}, el('small', {}, 'Menandatangani sebagai ' + sesi.nama), tombol('Simpan & tanda tangani', async () => { const x = S.baris.findIndex(b => !b.mulai || !b.selesai); if (x >= 0) throw new Error('Baris ' + (x + 1) + ': jam mulai dan selesai belum lengkap.'); const luringTS = await kirimTS(t, { id: t.id, ...S, baris: S.baris.map(b => b.status === 'OP' ? b : { ...b, output: '', satuan: '' }) }); if (!luringTS) ['gpa_akhir_', 'gpa_off_'].forEach(k => simpan.hapus(k + t.id)); simpan.hapus(K); await operator(); pesan(luringTS || 'Timesheet terkirim ke mandor.'); }, 'utama penuh'))));
   };
   gambar(); scrollTo(0, 0);
 }
@@ -712,10 +833,33 @@ const fotoTemuan = (id, daftar) => { const G = {}; daftar.forEach(x => { const n
   return daftar.length > 0 && el('div', { class: 'aksi', style: 'margin:0 0 12px' }, Object.entries(G).map(([n, L]) => tombol('Foto: ' + n.slice(0, 40), async () => {
     const u = await Promise.all(L.map(x => panggil('foto', { id, k: x.k })));
     dlg.replaceChildren(el('div', { style: 'padding:16px' }, el('div', { class: 'baris' }, el('b', {}, n), el('button', { type: 'button', onclick: () => dlg.close() }, 'Tutup')), L.map((x, i) => el('figure', { style: 'margin:0 0 14px' }, el('figcaption', { style: 'font-weight:600;margin-bottom:6px' }, / \(letak\)$/.test(x.nama) ? 'Letak kerusakan' : 'Jenis kerusakan'), el('img', { src: u[i], alt: x.nama, style: 'width:100%;border-radius:12px' }))))); dlg.showModal(); }))); };
+/* Tiket perbaikan: setiap unit yang ditahan punya satu kartu sampai boleh jalan lagi.
+   Tahapnya dibaca dari catatan pemeriksa, jadi memakai kolom spreadsheet yang sudah ada dan operator ikut melihatnya. */
+const segP2H = (kini, n) => segmen('Bagian P2H', [['periksa', 'Periksa'], ['perbaikan', 'Perbaikan' + (n ? ' (' + n + ')' : '')]], kini, k => buka(k === 'periksa' ? periksaP2H : perbaikan));
+const kiniHP = () => { const w = jamHP(); return tgl(w.slice(0, 10)).slice(0, 5) + ' ' + w.slice(11).replace(':', '.'); };
+const bacaTiket = c => { c = String(c || ''); let m = c.match(/^Dikerjakan (.+?), mulai (\d\d\/\d\d \d\d\.\d\d): ([\s\S]*)$/); if (m) return { tahap: 1, teknisi: m[1], mulai: m[2], kerja: m[3] }; m = c.match(/^Selesai diperbaiki (.+?), (\d\d\/\d\d \d\d\.\d\d) sampai (\d\d\/\d\d \d\d\.\d\d): ([\s\S]*)$/); return m ? { tahap: 2, teknisi: m[1], mulai: m[2], selesai: m[3], kerja: m[4] } : { tahap: 0, awal: c }; };
+const lamaTahan = s => { const m = lamaMenit(s, jamHP()); return m === '' ? '' : m < 60 ? m + ' menit' : m < 1440 ? Math.floor(m / 60) + ' jam' : Math.floor(m / 1440) + ' hari ' + Math.floor(m % 1440 / 60) + ' jam'; };
+async function perbaikan() {
+  const semua = await panggil('daftarP2H'), d = semua.filter(x => x.status === 'Ditahan').sort((a, b) => a.kirim < b.kirim ? -1 : 1); MENUM('p2h');
+  const simpanT = async (x, catatan, boleh, kata) => { if (catatan.length > 300) throw new Error('Tulisan terlalu panjang. Ringkas pekerjaannya.'); await panggil('periksaP2H', { id: x.id, dari: x.status, boleh, catatan }); pesan(kata); await perbaikan(); };
+  const bersih = (id, nama, min) => { const v = $(id).value.trim().replace(/\s+/g, ' '); if (v.length < min) throw new Error('Isi ' + nama + '.'); return v; };
+  const kartu = (x, i) => {
+    const T = bacaTiket(x.catatanPemeriksa), temuan = x.temuan ? x.temuan.split('; ') : ['Alasan unit ditahan sudah diatasi'], uji = [...temuan.map(y => 'Sudah baik: ' + y), 'Unit sudah dicoba dan berfungsi normal'];
+    const wa = ['*PERBAIKAN UNIT ' + x.unit + '*', 'Unit ditahan, dilaporkan ' + tgl(x.tanggal) + ' pukul ' + jamAja(x.kirim), 'Operator: ' + x.nama, x.meter + ': ' + x.hm, '', 'Temuan:', ...(x.temuan ? temuan.map(y => '- ' + y) : ['- ' + (T.awal || x.catatan || 'Lihat keterangan mandor')]), '', 'Mandor: ' + sesi.nama].join('\n');
+    return el('div', { class: 'kartu' }, el('div', { class: 'baris', style: 'border:0;padding:0' }, el('h2', { style: 'margin:0' }, x.unit + (x.implement ? ' + ' + x.implement : '')), cap(lamaTahan(x.kirim), 'm')), el('p', { class: 'redup' }, 'Dilaporkan ' + x.nama + ', ' + tgl(x.tanggal) + ' pukul ' + jamAja(x.kirim) + ' · ' + x.meter + ' ' + x.hm),
+      alur(['Ditahan', 'Dikerjakan', 'Cek ulang', 'Boleh jalan'], T.tahap), x.temuan ? el('div', { class: 'info m' }, temuan.map(y => el('div', {}, y))) : el('p', {}, 'Tidak ada temuan operator. Unit ditahan mandor.'), fotoTemuan(x.id, x.foto), T.tahap === 0 && T.awal && el('p', {}, 'Catatan: ' + T.awal),
+      T.tahap > 0 && el('div', { style: 'margin-bottom:12px' }, barisJam('Teknisi', T.teknisi), barisJam('Mulai', T.mulai), T.selesai && barisJam('Selesai', T.selesai), el('p', { style: 'margin:8px 0 0' }, T.kerja)),
+      T.tahap === 0 && [pesanWA('Kirim ke workshop lewat WA', wa), el('div', { style: 'height:12px' }), input('pt' + i, 'Nama teknisi', { maxlength: 40 }), input('pk' + i, 'Rencana perbaikan', { maxlength: 120, placeholder: 'Contoh: ganti selang hidrolik' }), tombol('Mulai dikerjakan', () => { const n = bersih('pt' + i, 'nama teknisi', 3).replace(/,/g, ' '), k = bersih('pk' + i, 'rencana perbaikan', 5); return simpanT(x, 'Dikerjakan ' + n + ', mulai ' + kiniHP() + ': ' + k, false, 'Perbaikan ' + x.unit + ' dimulai.'); }, 'utama penuh')],
+      T.tahap === 1 && [input('pk' + i, 'Yang sudah dikerjakan dan part yang diganti', { maxlength: 120, value: T.kerja }), tombol('Perbaikan selesai', () => simpanT(x, 'Selesai diperbaiki ' + T.teknisi + ', ' + T.mulai + ' sampai ' + kiniHP() + ': ' + bersih('pk' + i, 'pekerjaan yang dilakukan', 5), false, 'Lanjutkan dengan cek ulang.'), 'utama penuh')],
+      T.tahap === 2 && [el('b', {}, 'Cek ulang di unit'), uji.map((y, n) => el('label', { class: 'cek' }, el('input', { type: 'checkbox', id: 'pu' + i + '_' + n }), y)), tombol('Boleh jalan', () => { if (uji.some((y, n) => !$('pu' + i + '_' + n).checked)) throw new Error('Centang semua setelah diperiksa. Kalau belum baik, tekan Belum baik.'); return simpanT(x, 'Boleh jalan ' + kiniHP() + ' setelah cek ulang. Diperbaiki ' + T.teknisi + ', ' + T.mulai + ' sampai ' + T.selesai + ': ' + T.kerja, true, x.unit + ' boleh beroperasi lagi.'); }, 'utama penuh'), el('div', { style: 'height:8px' }), tombol('Belum baik, kerjakan lagi', () => simpanT(x, 'Dikerjakan ' + T.teknisi + ', mulai ' + T.mulai + ': ' + T.kerja, false, 'Dikembalikan ke perbaikan.'), 'bahaya penuh')]);
+  };
+  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Perbaikan'), segP2H('perbaikan', d.length), el('p', { class: 'redup' }, d.length ? d.length + ' unit ditahan. Yang paling lama ada di atas.' : 'Tidak ada unit yang ditahan'), d.map(kartu)));
+}
+
 async function periksaP2H() {
-  const d = await panggil('daftarP2H'); MENUM('p2h'); d.sort((a, b) => a.layak - b.layak);
-  const kirim = async (x, boleh, i) => { await panggil('periksaP2H', { id: x.id, dari: x.status, boleh, catatan: $('pc' + i).value }); pesan(boleh ? x.unit + ' boleh beroperasi.' : x.unit + ' ditahan.'); await periksaP2H(); };
-  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Periksa P2H'), el('p', { class: 'redup' }, d.length ? d.length + ' menunggu pemeriksaan' : 'Semua P2H sudah diperiksa'), d.map((x, i) => el('div', { class: 'kartu' }, el('h2', { style: 'margin:0' }, x.unit + (x.implement ? ' + ' + x.implement : '')), el('p', { class: 'redup' }, x.nama + ' · ' + tgl(x.tanggal) + ' · ' + x.meter + ' ' + x.hm, el('br'), 'Diperiksa ' + (x.mulai ? jamAja(x.mulai) + ' sampai ' + jamAja(x.kirim) + ' (' + lamaMenit(x.mulai, x.kirim) + ' menit)' : 'pukul ' + jamAja(x.kirim))),
+  const semua = await panggil('daftarP2H'), d = semua.filter(x => x.status !== 'Ditahan'), rusak = semua.length - d.length; MENUM('p2h'); d.sort((a, b) => a.layak - b.layak);
+  const kirim = async (x, boleh, i) => { await panggil('periksaP2H', { id: x.id, dari: x.status, boleh, catatan: $('pc' + i).value }); pesan(boleh ? x.unit + ' boleh beroperasi.' : x.unit + ' ditahan.'); await (boleh ? periksaP2H() : perbaikan()); };
+  tampil(el('div', { class: 'sempit' }, el('h1', {}, 'Periksa P2H'), segP2H('periksa', rusak), el('p', { class: 'redup' }, d.length ? d.length + ' menunggu pemeriksaan' : 'Semua P2H sudah diperiksa'), d.map((x, i) => el('div', { class: 'kartu' }, el('h2', { style: 'margin:0' }, x.unit + (x.implement ? ' + ' + x.implement : '')), el('p', { class: 'redup' }, x.nama + ' · ' + tgl(x.tanggal) + ' · ' + x.meter + ' ' + x.hm, el('br'), 'Diperiksa ' + (x.mulai ? jamAja(x.mulai) + ' sampai ' + jamAja(x.kirim) + ' (' + lamaMenit(x.mulai, x.kirim) + ' menit)' : 'pukul ' + jamAja(x.kirim))),
     el('p', {}, cap('Unit: ' + x.keputusan, /^Layak/.test(x.keputusan) ? '' : 'm'), x.keputusanImp && cap('Implement: ' + x.keputusanImp, /^Layak/.test(x.keputusanImp) ? '' : 'm'), x.status === 'Ditahan' && cap('Ditahan', 'm')), x.temuan ? el('div', { class: 'info' }, x.temuan.split('; ').map(y => el('div', {}, y))) : el('p', {}, 'Tidak ada temuan.'), fotoTemuan(x.id, x.foto),
     el('p', { class: 'redup' }, 'Greasing: ' + x.greasing + (Number(x.total) ? ', ' + x.sudah + ' dari ' + x.total + ' titik' : '') + (x.catatanGreasing ? '. ' + x.catatanGreasing : '')), x.catatan && el('p', {}, 'Catatan operator: ' + x.catatan), x.catatanPemeriksa && el('p', {}, 'Catatan sebelumnya: ' + x.catatanPemeriksa),
     input('pc' + i, 'Catatan pemeriksaan' + (x.layak && x.status !== 'Ditahan' ? '' : ' (wajib)'), { maxlength: 300 }), el('div', { class: 'dua' }, tombol('Tahan unit', () => kirim(x, false, i), 'bahaya'), tombol('Boleh operasi', () => kirim(x, true, i), 'utama'))))));
@@ -1113,5 +1257,9 @@ window.GPASetuju = {
 const bukaHalaman = h => { HAL_INI = h; if (sesi && laman().peran.includes(sesi.peran)) return masukkan(sesi); sesi = null; return mulai(); };
 window.GPA = { mulai, buka: bukaHalaman, atur: h => { HAL_INI = h; }, masukkan: s => { pesan(''); return masukkan(s).catch(e => pesan(e.message, true)); }, tabelUnduh, formResmi };
 if (window.self !== window.top && !window.DEMO) document.body.classList.add('sisip');
-if (!window.DEMO) mulai();
+if (OPERATOR()) {
+  addEventListener('online', () => kirimAntre()); document.addEventListener('visibilitychange', () => { if (!document.hidden) kirimAntre(); });
+  setInterval(() => { if (A.daftar.some(x => !x.galat) && !document.hidden) kirimAntre(); }, 60000);
+}
+if (!window.DEMO) { if (OPERATOR()) A.siap.then(() => { tampilAntre(); mulai(); setTimeout(kirimAntre, 3000); }); else mulai(); }
 })();
