@@ -175,5 +175,6 @@ if (window.self !== window.top) document.body.classList.add('sisip');
 const awal = location.hash.slice(1); if (HAL[awal]) hal = awal; else if (awal === 'lapor') hal = 'workshop'; addEventListener('hashchange', () => { const h = location.hash.slice(1); if (HAL[h]) buka(h); else if (h === 'lapor' && D) { buka('workshop'); lapor(); } });
 // Laporan baru muncul sendiri selama halaman dibuka.
 setInterval(async () => { if (CONTOH || !D || document.hidden || dlg.open || !['putusan', 'workshop', 'laporan'].includes(hal)) return; try { const b = await panggil('muat'); if (dlg.open) return; D = b; const y = scrollY; gambar(); scrollTo(0, y); } catch (e) {} }, 90000);
+dlg.addEventListener('input', () => { if ($('galat')) $('galat').textContent = ''; });
 mulai();
 })();
