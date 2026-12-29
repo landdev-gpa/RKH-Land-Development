@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="ikon/gpa-180.png">
+<link rel="icon" href="ikon/gpa-192.png">
+<meta name="apple-mobile-web-app-title" content="GPA LD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>GPA | Integrated Land Development · Database Utama</title>
 <style>
 :root{--ink:#15382a;--mut:#638072;--line:#d7e6dc;--green:#147c54;--nav:#103c2c;--side:#d8eee0;--paper:#f4f9f5}
@@ -214,6 +220,6 @@ by("setujuBuka").onclick=()=>{kabarSetuju();by("setujuIsi").replaceChildren();by
 setTimeout(()=>{hitungSetuju();setInterval(hitungSetuju,5000)},4000);document.addEventListener("visibilitychange",()=>hitungSetuju());
 setInterval(sync,300);
 </script>
-<script src="app-bar.js?v=1"></script>
+<script src="app-bar.js?v=2"></script>
 </body>
 </html>

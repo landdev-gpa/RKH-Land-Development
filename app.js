@@ -38,7 +38,7 @@ async function masuk(kode) {
 }
 function keluar() {
   if ((baca('rkh-gpa-antre') || []).length) return kabar('Belum bisa keluar. Ada RKH di HP ini yang belum terkirim.', true);
-  if (!confirm('Keluar dari LD GPA di HP ini?')) return;
+  if (!confirm('Keluar dari ' + C.nama + ' di HP ini?')) return;
   ['gpa_app_akun', 'gpa_app_peran', 'gpa_app_tunggu', 'gpa_kode_operator', 'gpa_kode_mandor', 'gpa_kode_staf', 'gpa_kode_kelola', 'gpa_kode_tamu', 'gpa_akunku', 'gpa_peran', 'gpa_sl_sesi', 'rkh-gpa-kode', 'rkh-gpa-cache'].forEach(k => simpan(k, null)); try { ['operator', 'mandor', 'staf', 'tamu'].forEach(k => sessionStorage.removeItem('gpa_sesi_' + k)); } catch (e) {} gambar();
 }
 
@@ -47,6 +47,7 @@ const sudah = navigator.standalone || matchMedia('(display-mode: standalone)').m
 let ajakan = null, atur = false; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ajakan = e; const p = $('pasang'); if (p) p.replaceWith(pasang()); }); addEventListener('appinstalled', () => { ajakan = null; $('pasang')?.remove(); });
 function pasang() {
   if (sudah) return null;
+  if (window.PasangGPA) return el('section', { class: 'k', id: 'pasang' }, el('h2', {}, 'Unduh aplikasi'), el('p', {}, 'Pasang ikon ' + C.nama + ' di layar utama. Buka sekali ketuk, juga saat sinyal lemah.' + (apel ? '' : ' Tekan lama ikonnya untuk pintasan.')), el('button', { type: 'button', class: 'u', onclick: () => window.PasangGPA.buka() }, 'Unduh aplikasi ' + C.nama));
   const L = apel ? ['Buka halaman ini di Safari.', 'Tekan tombol Bagikan (kotak dengan panah ke atas).', 'Pilih Tambah ke Layar Utama, lalu Tambah.'] : ['Buka halaman ini di Chrome.', 'Tekan titik tiga di kanan atas.', 'Pilih Instal aplikasi atau Tambahkan ke layar utama.'];
   return el('section', { class: 'k', id: 'pasang' }, el('h2', {}, 'Pasang di HP'), el('p', {}, 'Buka sekali ketuk dari layar utama, juga saat sinyal lemah.' + (apel ? '' : ' Setelah terpasang, tekan lama ikonnya untuk pintasan.')), ajakan ? tombol('Pasang aplikasi ' + C.nama, async () => { const a = ajakan; ajakan = null; await a.prompt(); gambar(); }, 'u') : el('ol', {}, L.map(x => el('li', {}, x))));
 }
@@ -68,7 +69,7 @@ function layarMasuk(catatan) {
 let jamCek;
 function layarTunggu(T) {
   const akhir = T.kode.slice(-4), jab = (JABATAN.find(j => j[0] === T.peran) || [, T.peran])[1], cek = async diam => { try { await masuk(T.kode); gambar(); } catch (e) { if (!diam) kabar(e.jaringan ? e.message : 'Belum diaktifkan. Hubungi pengelola.', true); } };
-  isi.replaceChildren(...[el('div', { class: 'k' }, el('h1', {}, 'Menunggu persetujuan'), el('p', {}, T.nama + ', ' + jab), el('div', { class: 'kd' }, el('span', {}, 'Kode masuk Anda'), el('b', {}, T.kode), el('span', {}, 'Catat dan jangan dibagikan.')), el('p', {}, 'Sebutkan hanya 4 angka terakhirnya, ', el('b', {}, akhir), ', kepada pengelola supaya akun diaktifkan.'), el('a', { class: 'u', href: 'https://wa.me/?text=' + encodeURIComponent('Mohon aktifkan akun LD GPA saya.\nNama: ' + T.nama + '\nJabatan: ' + jab + '\n4 angka terakhir kode: ' + akhir), target: '_blank', rel: 'noopener' }, 'Minta lewat WhatsApp'), tombol('Periksa sekarang', () => cek(), 's'), el('p', { id: 'kabar', role: 'alert' }), el('button', { type: 'button', class: 'polos', onclick: () => { if (confirm('Batalkan dan kembali ke halaman masuk? Pastikan kodenya sudah dicatat.')) { simpan('gpa_app_tunggu', null); layarMasuk(); } } }, 'Kembali ke halaman masuk')), pasang()].filter(Boolean));
+  isi.replaceChildren(...[el('div', { class: 'k' }, el('h1', {}, 'Menunggu persetujuan'), el('p', {}, T.nama + ', ' + jab), el('div', { class: 'kd' }, el('span', {}, 'Kode masuk Anda'), el('b', {}, T.kode), el('span', {}, 'Catat dan jangan dibagikan.')), el('p', {}, 'Sebutkan hanya 4 angka terakhirnya, ', el('b', {}, akhir), ', kepada pengelola supaya akun diaktifkan.'), el('a', { class: 'u', href: 'https://wa.me/?text=' + encodeURIComponent('Mohon aktifkan akun ' + C.nama + ' saya.\nNama: ' + T.nama + '\nJabatan: ' + jab + '\n4 angka terakhir kode: ' + akhir), target: '_blank', rel: 'noopener' }, 'Minta lewat WhatsApp'), tombol('Periksa sekarang', () => cek(), 's'), el('p', { id: 'kabar', role: 'alert' }), el('button', { type: 'button', class: 'polos', onclick: () => { if (confirm('Batalkan dan kembali ke halaman masuk? Pastikan kodenya sudah dicatat.')) { simpan('gpa_app_tunggu', null); layarMasuk(); } } }, 'Kembali ke halaman masuk')), pasang()].filter(Boolean));
   clearInterval(jamCek); jamCek = setInterval(() => { if (!baca('gpa_app_tunggu')) return clearInterval(jamCek); if (!document.hidden && navigator.onLine) cek(true); }, 45000);
 }
 function menuku(A) { return (PERAN[A.peran] || PERAN.RKH).filter(k => KEL || !['lapor', 'ws', 'servis', 'pr'].includes(k)).concat(C.uji ? ['hasil'] : []); }
