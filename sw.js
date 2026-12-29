@@ -1,5 +1,5 @@
 /* Membuat aplikasi LD GPA tetap terbuka tanpa sinyal. Kalau ada sinyal, selalu ambil yang terbaru. */
-const NAMA = 'ld-gpa-1';
+const NAMA = 'ld-gpa-2';
 const INTI = ['app.html', 'app.webmanifest', 'p2h.html', 'timesheet.html', 'mandor.html', 'gambar/lahan.webp', 'ikon/ld-192.png', 'operator-config.js?v=2', 'app-bar.js?v=1', 'operator-app.js?v=18', 'operator.css?v=13', 'unduhan.js?v=3'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAMA).then(c => c.addAll(INTI.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('ld-gpa-') && n !== NAMA).map(n => caches.delete(n)))).then(() => self.clients.claim())));
