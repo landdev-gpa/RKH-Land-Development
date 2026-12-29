@@ -47,7 +47,7 @@ html[data-w] body{background:var(--paper)}html[data-w] #rail,html[data-w] #mobil
  #mobileSwitch{display:flex;gap:4px;background:#e4eee5;border:1px solid #d1e1d4;border-radius:9px;padding:3px;flex:1}
  #mobileSwitch button{border:0;background:none;font-size:11px;padding:7px 6px;color:#50705b;border-radius:7px;flex:1;font-weight:700;white-space:nowrap}
  #mobileSwitch button.active{background:#fff;color:#145b3c;box-shadow:0 2px 5px #153e2412}
- #tombolWarna span{display:none}#mobileSwitch button{font-size:12.5px;min-height:40px}#tombolWarna{padding:0;width:44px;justify-content:center}
+ #tombolWarna span{display:none}#mobileSwitch button{font-size:12px;min-height:40px;padding:7px 3px}#tombolWarna{padding:0;width:44px;justify-content:center}
  #mobileNav{display:flex;gap:1px;align-items:stretch;justify-content:space-around;background:#103c2c;color:#cee1d4;padding:5px 3px calc(5px + env(safe-area-inset-bottom));border-radius:13px 13px 0 0;box-shadow:0 -3px 15px #14422c31;overflow-x:auto;flex-shrink:0}
  #mobileNav .navbtn{min-width:43px;max-width:84px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:51px;padding:5px 2px;font-size:clamp(9px,2.28vw,11px);text-align:center}
  #mobileNav .navbtn{min-width:70px;font-size:12px}#mobileNav{justify-content:flex-start;scrollbar-width:none}#mobileNav .navbtn svg{width:19px;height:19px}
@@ -64,12 +64,13 @@ html[data-w] body{background:var(--paper)}html[data-w] #rail,html[data-w] #mobil
   <div class="navlabel">Pantau</div><div class="navlist" id="monitorNav"></div>
   <div class="navlabel">Laporan</div><div class="navlist" id="laporanNav"></div>
   <div class="navlabel">Lapangan</div><div class="navlist" id="operatorNav"></div>
+  <div class="navlabel">Kelola</div><div class="navlist" id="kelolaNav"></div>
   <div class="navlabel">Data</div><div class="navlist" id="manageNav"></div>
  </aside>
  <main id="main">
   <header id="sourcebar">
    <strong>Monitoring Land Development</strong>
-   <div id="mobileSwitch" aria-label="Pilih modul"><button type="button" id="switchMonitor">Pantau</button><button type="button" id="switchLaporan">Laporan</button><button type="button" id="switchOperator">Operator</button><button type="button" id="switchManage">Data</button></div>
+   <div id="mobileSwitch" aria-label="Pilih modul"><button type="button" id="switchMonitor">Pantau</button><button type="button" id="switchLaporan">Laporan</button><button type="button" id="switchOperator">Operator</button><button type="button" id="switchKelola">Kelola</button><button type="button" id="switchManage">Data</button></div>
    <span class="source" id="sourceName">Sumber: RKH Land Development</span><div id="wadahWarna"><button type="button" id="tombolWarna" aria-haspopup="true" aria-expanded="false"><i></i><span>Warna</span></button><div id="pilihWarna" hidden role="group" aria-label="Warna tampilan"></div></div>
   </header>
   <div id="setujuBar" role="status" hidden><b id="setujuJumlah"></b><span>menunggu persetujuan</span><button type="button" id="setujuBuka">Approve</button></div>
@@ -84,6 +85,7 @@ const modules={
 monitor:{source:"RKH Land Development",short:"Monitoring",label:"Monitoring",active:"ringkas",items:[
  ["ringkas","Ringkasan","home"],["asisten","Asisten","people"],["paddock","Paddock","map"],["kerja","Pekerjaan","chart"],["unit","Unit & Implement","tractor"],["gps","Unit JD Ops","pin"],["rkh","RKH & Realisasi","doc"],["cuaca","Cuaca","awan"],["sehat","Kesehatan Unit","alat"],["laporan","Unduh & Cetak","cetak"]]},
 operator:{source:"Absensi, P2H, dan timesheet operator",short:"Operator",label:"Operator Monitoring",active:"operator",src:"operator-monitoring.html",items:[["operator","Operator Monitoring","people"]]},
+kelola:{source:"Workshop, servis, BAST, dan permintaan barang",short:"Kelola",label:"Kelola",active:"putusan",src:"kelola.html",items:[["putusan","Kotak Keputusan","doc"],["workshop","Workshop","alat"],["servis","Jadwal Servis","tractor"],["part","Suku Cadang","db"],["bast","BAST","doc"],["pr","Permintaan Barang","doc"],["biaya","Biaya","chart"],["riwayat","Riwayat","doc"],["atur","Pengaturan","db"]]},
 auto:{source:"Database utama LD · RKH aktif",short:"Data",label:"Data",active:"Opr Code",items:[["isi","Isi RKH","doc"],["Opr Code","Daftar Opr Code","chart"],["Unit Master","Daftar Unit","tractor"],["Ameliorant","Ameliorant","leaf"],["Master Data","Master Data","db"],["bkm","BKM","people"]]},
 bkm:{source:"Google Sheets BKM (akses privat)",short:"Data",label:"BKM",active:"Dashboard BKM",items:[["Dashboard BKM","BKM","people"]]}
 };
@@ -113,7 +115,7 @@ function makeButton(m,item){
 function updateNavigation(){
  for(const b of document.querySelectorAll(".navbtn")){const a=(b.dataset.module===selected&&b.dataset.key===modules[selected].active)||(selected==="bkm"&&b.dataset.key==="bkm");b.classList.toggle("active",a);if(a)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
  const lap=selected==="monitor"&&modules.monitor.active==="laporan";by("switchMonitor").classList.toggle("active",selected==="monitor"&&!lap);by("switchLaporan").classList.toggle("active",lap);
- by("switchOperator").classList.toggle("active",selected==="operator");
+ by("switchOperator").classList.toggle("active",selected==="operator");by("switchKelola").classList.toggle("active",selected==="kelola");
  by("switchManage").classList.toggle("active",["manage","auto","bkm"].includes(selected));
  by("sourceName").textContent="Sumber: "+modules[selected].source;
 }
@@ -128,7 +130,7 @@ function selectedButton(m,d,key){
  return Array.from(d.querySelectorAll("#nav button")).find(x=>x.textContent.trim()===key);
 }
 function sync(){
- if(selected==="auto"||selected==="operator")return;const d=moduleDocument(selected);if(!d)return;
+ if(selected==="auto"||selected==="operator"||selected==="kelola")return;const d=moduleDocument(selected);if(!d)return;
  const app=d.getElementById("app");
  if(!app||app.hidden||app.classList.contains("hide"))return;
  const next=pending[selected];
@@ -144,18 +146,19 @@ function ensureFrame(m){
  if(frames[m])return frames[m];
  const f=document.createElement("iframe");
  f.className="moduleFrame";f.setAttribute("title",modules[m].label+" — GPA");f.setAttribute("allowfullscreen","");f.setAttribute("allow","fullscreen; web-share; clipboard-write");
- f.hidden=true;frames[m]=f;f.addEventListener("load",()=>{by("loading").hidden=true;pasangWarna(m);sync();if(m==="auto")try{f.contentWindow.gpaAutoView?.(modules.auto.active)}catch(e){}});
+ f.hidden=true;frames[m]=f;f.addEventListener("load",()=>{by("loading").hidden=true;pasangWarna(m);if(m==="kelola")try{f.contentWindow.KelolaBuka?.(modules.kelola.active)}catch(e){}sync();if(m==="auto")try{f.contentWindow.gpaAutoView?.(modules.auto.active)}catch(e){}});
  if(modules[m].src)f.src=modules[m].src;else f.srcdoc=decode(payloads[m]);by("frameArea").appendChild(f);return f;
 }
 function activate(m,key){
  if(!modules[m])return;selected=m;modules[m].active=key||modules[m].active;pending[m]=modules[m].active;
  for(const name in frames)frames[name].hidden=name!==m;
- const f=ensureFrame(m);f.hidden=false;mobileButtons();sync();if(m==="monitor")setTimeout(()=>{try{f.contentWindow.gpaSegar?.()}catch(e){}},60);if(m==="auto")try{f.contentWindow.gpaAutoView?.(modules.auto.active)}catch(e){}
+ const f=ensureFrame(m);f.hidden=false;mobileButtons();sync();if(m==="monitor")setTimeout(()=>{try{f.contentWindow.gpaSegar?.()}catch(e){}},60);if(m==="auto")try{f.contentWindow.gpaAutoView?.(modules.auto.active)}catch(e){}if(m==="kelola")try{f.contentWindow.KelolaBuka?.(modules.kelola.active)}catch(e){}
 }
 modules.monitor.items.forEach(i=>by(i[0]==="laporan"?"laporanNav":"monitorNav").appendChild(makeButton("monitor",i)));
 modules.auto.items.forEach(i=>by("manageNav").appendChild(makeButton("auto",i)));
 
 modules.operator.items.forEach(i=>by("operatorNav").appendChild(makeButton("operator",i)));
+modules.kelola.items.forEach(i=>by("kelolaNav").appendChild(makeButton("kelola",i)));by("switchKelola").onclick=()=>activate("kelola");window.gpaKelola=k=>{modules.kelola.active=k;if(selected==="kelola")mobileButtons()};
 by("switchOperator").onclick=()=>activate("operator");
 by("switchMonitor").onclick=()=>activate("monitor",modules.monitor.active==="laporan"?"ringkas":undefined);
 by("switchLaporan").onclick=()=>activate("monitor","laporan");
@@ -180,7 +183,7 @@ operator:v=>`:root{color-scheme:${["gelap","kaca","hutan"].includes(warna)?"dark
 auto:v=>`:root{${varian(v)}}html,body{background:transparent;color:var(--ink)}.card,.metric,table,button,input,select,a.linkbtn,.sheetlinks a,.assetbox{background:var(--kartu)!important;color:var(--ink)!important;border-color:var(--line)!important}button.primary{background:var(--green)!important;color:var(--diatas)!important}td,.tablewrap{border-color:var(--line)!important}th,.state{background:var(--lunak)!important;color:var(--ink)!important}.mut,.metric small,.sheetlinks small,.notice,.empty,.assetbox small{color:var(--mut)!important}`,
 bkm:v=>`:root{${varian(v)}}html,body{background:transparent!important}.card,a.btn,button.btn,.sheet,.linkform input{background:var(--kartu)!important;color:var(--ink)!important;border-color:var(--line)!important}.btn.primary{background:var(--green)!important;color:var(--diatas)!important}th,.sheet .symbol,.notice{background:var(--lunak)!important;color:var(--ink)!important;border-color:var(--line)!important}`};
 function pasangWarna(m){const d=moduleDocument(m);if(!d||!d.head)return;if(m==="monitor"){try{frames[m].contentWindow.gpaWarna?.(warna)}catch(e){}return}
- let g=d.getElementById("gpa-warna");if(!g){g=d.createElement("style");g.id="gpa-warna";d.head.appendChild(g)}g.textContent=warna==="terang"?"":TIMPA[m](WARNA[warna][2])}
+ let g=d.getElementById("gpa-warna");if(!g){g=d.createElement("style");g.id="gpa-warna";d.head.appendChild(g)}g.textContent=warna==="terang"?"":TIMPA[m==="kelola"?"operator":m](WARNA[warna][2])}
 function aturWarna(w){warna=w;try{localStorage.setItem("rkh-gpa-tema2",JSON.stringify(w))}catch(e){}const r=document.documentElement;r.removeAttribute("style");for(const[k,x]of Object.entries(WARNA[w][2]))r.style.setProperty("--"+k,x);if(w==="terang")r.removeAttribute("data-w");else r.dataset.w=w;
  for(const b of by("pilihWarna").children)b.setAttribute("aria-pressed",b.dataset.w===w);for(const m in frames)pasangWarna(m)}
 by("pilihWarna").append(...Object.entries(WARNA).map(([k,[n,t,v]])=>{const b=document.createElement("button");b.type="button";b.dataset.w=k;b.innerHTML=`<i style="--w1:${v.w1};--w2:${v.w2}"></i><span>${n}<small>${t}</small></span>`;b.onclick=()=>{aturWarna(k);tutupWarna()};return b}));
