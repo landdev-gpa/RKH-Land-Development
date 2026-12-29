@@ -1,6 +1,8 @@
 /* Tombol kembali ke Beranda. Hanya tampil kalau halaman dibuka dari aplikasi LD GPA. */
 (() => {
   if (window.self !== window.top) return;
+  // Menyimpan halaman di HP supaya tetap terbuka saat sinyal lemah.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   let app = false; try { app = sessionStorage.getItem('gpa_app') === '1'; } catch (e) {}
   if (!app && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches) return;
   const g = document.createElement('style');

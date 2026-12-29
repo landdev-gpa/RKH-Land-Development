@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
-<head><script>(function(){if(window.__uji)return;window.__uji=1;var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,A='uji_';S.getItem=function(k){return g.call(this,A+k)};S.setItem=function(k,v){return s.call(this,A+k,v)};S.removeItem=function(k){return r.call(this,A+k)}})()</script><meta name="robots" content="noindex">
+<head><script>(function(){if(window.__uji)return;window.__uji=1;var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,A='uji_';S.getItem=function(k){return g.call(this,A+k)};S.setItem=function(k,v){return s.call(this,A+k,v)};S.removeItem=function(k){return r.call(this,A+k)}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -13,73 +13,15 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="ikon/ld-uji-180.png">
 <link rel="icon" href="ikon/ld-uji-192.png">
-<style>
-:root{--tua:#12372a;--hijau:#17573d;--muda:#d9f0e0;--latar:#f4f8f5;--kartu:#fff;--garis:#d5e2d9;--teks:#12372a;--redup:#4a6156}
-@media(prefers-color-scheme:dark){:root{--hijau:#9ad8b1;--muda:#234534;--latar:#0f1613;--kartu:#1a231e;--garis:#33423a;--teks:#eef5f0;--redup:#b3c4ba}}
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--latar);color:var(--teks);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
-header{background:var(--tua);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 18px}header>div{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:14px}header img{width:52px;height:52px;border-radius:13px}header b{font-size:21px;display:block}header small{font-size:15px;color:#cfe3d6}
-main{flex:1;width:100%;max-width:716px;margin:0 auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom))}h1{font-size:21px;margin:0 0 14px}
-a,button{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
-.br{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:var(--kartu);border:1px solid var(--garis);border-radius:18px;padding:13px 14px;margin:0 0 10px;min-height:72px}.br b,.kt b{font-size:17px;display:block}.br small,.kt small{font-size:15px;color:var(--redup);display:block;line-height:1.3}.br>svg{margin-left:auto;width:20px;flex:none}
-.ik{width:46px;height:46px;border-radius:14px;background:var(--muda);color:var(--hijau);display:grid;place-items:center;flex:none}svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ik svg{width:26px;height:26px}
-.kisi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.kt{position:relative;background:var(--kartu);border:1px solid var(--garis);border-radius:20px;padding:15px;text-decoration:none;min-height:146px}.kt b{margin:11px 0 3px}.kt em{position:absolute;right:13px;top:13px;min-width:28px;height:28px;padding:0 7px;border-radius:20px;background:#c62828;color:#fff;font:700 15px/28px system-ui,Arial;text-align:center}
-.pasang{background:var(--kartu);border:1px solid var(--garis);border-radius:18px;padding:16px;margin:20px 0 0}.pasang h2{font-size:18px;margin:0 0 8px}.pasang ol{margin:0;padding-left:22px}.pasang li{margin:5px 0}.utama{width:100%;min-height:50px;border:0;border-radius:14px;background:#17573d;color:#fff;font-weight:700}
-.polos{background:none;border:0;color:var(--hijau);text-decoration:underline;min-height:44px;padding:6px 0;margin-top:14px}p{margin:0 0 12px;color:var(--redup)}[hidden]{display:none!important}
-</style>
+<link rel="stylesheet" href="app.css?v=1">
 </head>
 <body>
 <header><div><img src="ikon/ld-uji-192.png" alt=""><div><b id="sapa">LD GPA UJI</b><small id="siapa">Land Development</small></div></div></header>
 <main id="isi"></main>
+<script>window.APP_LD = { nama: 'LD GPA UJI', uji: true, rkh: 'https://script.google.com/macros/s/AKfycbxAXjg9LzWZ0rckv4xPZpFVi-I15L_gM3TySoJpZ3LkT92WwFESopKQMA7_01OjkpHR/exec' };</script>
 <script src="operator-config.js?v=2"></script>
-<script>
-(() => {
-'use strict';
-const $ = i => document.getElementById(i), IK = { rkh: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5', ok: 'M9 4h6v3H9zM15 5h3v16H6V5h3M9 13l2 2 4-4', bbm: 'M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M8 7h4v4H8zM15 11h2a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9l-3-3', das: 'M4 4v16h16M8 16v-4M12 16V8M16 16v-6', his: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2', buk: 'M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14', org: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', trk: 'M7 20a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM18.500 20a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM11 17h5M7 12V5h6l2 6h5v4', p2h: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4', jam: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 3', mata: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', kanan: 'M9 5l7 7-7 7' };
-const M = 'operator-monitoring.html', RKH = ['rkh', 'RKH', 'Rencana dan realisasi', './'], BBM = ['bbm', 'Bon BBM', 'Minta dan pantau', M + '#bbm', 'bbm'], DAS = ['das', 'Dashboard', 'Laporan dan unduhan', 'dashboard-integrated.html'], HSL = ['ok', 'Catat hasil uji', 'Berhasil atau ada kekurangan', 'hasil.html'], PAN = ['buk', 'Cara pengisian', 'Panduan singkat', 'panduan.html'], HIS = ['his', 'Histori', 'Pekerjaan sebelumnya', M + '#histori'], KEG = ['org', 'Kegiatan', 'Siapa kerja di mana', M + '#monitoring'];
-const PERAN = {
-  operator: ['Operator', 'P2H dan timesheet', 'org', [['p2h', 'P2H', 'Periksa unit sebelum jalan', 'p2h.html'], ['jam', 'Timesheet', 'Jam, HM, BBM, dan hasil', 'timesheet.html'], PAN, HSL]],
-  mandor: ['Mandor', 'Absensi, tugas, dan periksa', 'ok', [['ok', 'Mandor', 'Absensi, tugas, P2H, dan timesheet', 'mandor.html'], PAN, HSL]],
-  staf: ['Staf', 'RKH, persetujuan, dan BBM', 'rkh', [RKH, ['ok', 'Persetujuan', 'Timesheet operator', M, 'setuju'], BBM, ['trk', 'Tugas', 'Unit dan paddock', M + '#tugas'], KEG, HIS, DAS, PAN, HSL]],
-  askep: ['Askep dan Pengelola', 'Persetujuan dan dashboard', 'trk', [['ok', 'Persetujuan', 'Rekap harian', M + '#setuju', 'setuju'], ['bbm', 'Permintaan BBM', 'Periksa dan setujui', M + '#bbm', 'bbm'], KEG, DAS, RKH, HIS, PAN, HSL]],
-  ktu: ['KTU dan Manager', 'Rekap harian dan dashboard', 'das', [['ok', 'Pengesahan', 'Rekap harian', M + '#setuju', 'setuju'], ['bbm', 'Bon BBM', 'Pantau permintaan', M + '#bbm'], KEG, DAS, HIS, PAN, HSL]],
-  tamu: ['Tamu', 'Hanya melihat', 'mata', [['mata', 'Lihat laporan', 'Rekap dan dashboard', 'tamu.html'], PAN, HSL]]
-};
-const simpan = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
-try { sessionStorage.setItem('gpa_app', '1'); } catch (e) {}
-const el = (t, p, ...a) => { const e = document.createElement(t); for (const [k, v] of Object.entries(p || {})) k === 'class' ? e.className = v : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); e.append(...a.filter(Boolean)); return e; };
-const ikon = k => { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IK[k]); s.append(p); return s; };
-const salam = () => { const j = (new Date().getUTCHours() + 9) % 24; return 'Selamat ' + (j < 11 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam'); };
-const sudah = navigator.standalone || matchMedia('(display-mode: standalone)').matches, apel = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let ajakan = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ajakan = e; gambar(); }); addEventListener('appinstalled', () => { ajakan = null; $('pasang')?.remove(); });
-function pasang() {
-  if (sudah) return null;
-  const L = apel ? ['Buka halaman ini di Safari.', 'Tekan tombol Bagikan (kotak dengan panah ke atas).', 'Pilih Tambah ke Layar Utama, lalu Tambah.'] : ['Buka halaman ini di Chrome.', 'Tekan titik tiga di kanan atas.', 'Pilih Instal aplikasi atau Tambahkan ke layar utama.'];
-  return el('section', { class: 'pasang', id: 'pasang' }, el('h2', {}, 'Pasang di HP'), ajakan ? el('button', { class: 'utama', type: 'button', onclick: async () => { const a = ajakan; ajakan = null; await a.prompt(); gambar(); } }, 'Pasang aplikasi LD GPA UJI') : el('ol', {}, ...L.map(x => el('li', {}, x))));
-}
-function gambar() {
-  const k = simpan('gpa_app_peran'), P = PERAN[k];
-  if (!P) {
-    $('sapa').textContent = 'LD GPA UJI'; $('siapa').textContent = 'Land Development';
-    $('isi').replaceChildren(el('h1', {}, 'Masuk sebagai'), ...Object.entries(PERAN).map(([id, x]) => el('button', { class: 'br', type: 'button', onclick: () => { simpan('gpa_app_peran', id); gambar(); scrollTo(0, 0); } }, el('span', { class: 'ik' }, ikon(x[2])), el('span', {}, el('b', {}, x[0]), el('small', {}, x[1])), ikon('kanan'))), ...[pasang()].filter(Boolean));
-    return;
-  }
-  let nama = ''; try { const hp = { operator: 'operator', mandor: 'mandor', tamu: 'tamu' }[k] || 'staf'; nama = (JSON.parse(sessionStorage.getItem('gpa_sesi_' + hp) || 'null') || {}).nama || ''; } catch (e) {}
-  $('sapa').textContent = salam(); $('siapa').textContent = nama || P[0];
-  $('isi').replaceChildren(el('h1', {}, 'Mau mengerjakan apa?'), el('div', { class: 'kisi' }, ...P[3].map(x => el('a', { class: 'kt', href: x[3], ...(x[4] ? { 'data-n': x[4] } : {}) }, el('span', { class: 'ik' }, ikon(x[0])), el('b', {}, x[1]), el('small', {}, x[2])))), el('button', { class: 'polos', type: 'button', onclick: () => { simpan('gpa_app_peran', null); gambar(); scrollTo(0, 0); } }, 'Ganti jabatan'), ...[pasang()].filter(Boolean));
-  angka(k);
-}
-// Angka yang menunggu. Hanya kalau Operator Monitoring sudah pernah dibuka di sesi ini.
-async function angka(k) {
-  if (!['staf', 'askep', 'ktu'].includes(k) || !window.OPERATOR_API) return;
-  let s; try { s = JSON.parse(sessionStorage.getItem('gpa_sesi_staf') || 'null'); } catch (e) {} if (!s || !s.token) return;
-  const minta = async aksi => { try { const r = await (await fetch(window.OPERATOR_API, { method: 'POST', body: JSON.stringify({ aksi, data: {}, token: s.token }) })).json(); return r.ok ? r.data : null; } catch (e) { return null; } };
-  const [t, b] = await Promise.all([minta('tunggu'), minta('cekBBM')]);
-  [['setuju', t && t.jumlah], ['bbm', b && b.jumlah]].forEach(([n, v]) => { const e = document.querySelector('[data-n=' + n + ']'); if (e && v > 0 && !e.querySelector('em')) e.append(el('em', { 'aria-label': v + ' menunggu' }, String(v))); });
-}
-addEventListener('pageshow', e => { if (e.persisted) gambar(); });
-window.GPAApp = { gambar }; gambar();
-})();
-</script>
+<script src="kelola-config.js?v=1"></script>
+<script src="app.js?v=1"></script>
 <script src="uji.js?v=1"></script>
 </body>
 </html>

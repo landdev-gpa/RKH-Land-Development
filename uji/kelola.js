@@ -1,7 +1,7 @@
 /* Halaman Kelola LD: kotak keputusan, workshop, servis, suku cadang, BAST, permintaan barang, biaya, dan riwayat. */
 (() => {
 'use strict';
-const K = KelolaInti, $ = i => document.getElementById(i), isi = $('isi'), dlg = $('dlg'), CONTOH = !window.KELOLA_API;
+const K = KelolaInti, $ = i => document.getElementById(i), isi = $('isi'), dlg = $('dlg'), KOSONG = !window.KELOLA_API && !!window.KELOLA_TANPA_CONTOH, CONTOH = !window.KELOLA_API && !KOSONG;
 const el = (t, p, ...a) => { const e = document.createElement(t); for (const [k, v] of Object.entries(p || {})) { if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (k === 'value') e.value = v; else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v); } e.append(...a.flat(Infinity).filter(x => x != null && x !== false && x !== '')); return e; };
 const nf = (n, d = 2) => n === '' || n == null ? '-' : Number(n).toLocaleString('id-ID', { maximumFractionDigits: d }), rp = n => 'Rp ' + nf(Math.round(n), 0), tgl = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : '-', jam = s => String(s).slice(11, 16).replace(':', '.');
 const acak = () => [...crypto.getRandomValues(new Uint8Array(10))].map(x => x.toString(16).padStart(2, '0')).join(''), cap = (t, k) => el('span', { class: 'cap ' + (k || '') }, t), lama = h => h < 1 ? 'baru saja' : h < 48 ? Math.floor(h) + ' jam' : Math.floor(h / 24) + ' hari';
@@ -141,15 +141,16 @@ function gambar() {
 function buka(k) { if (dlg.open) dlg.close(); hal = k; try { if (window.parent !== window && parent.gpaKelola) parent.gpaKelola(k); } catch (e) {} if (D) { gambar(); scrollTo(0, 0); } }
 window.KelolaBuka = buka;
 async function mulai() {
+  if (KOSONG) return isi.replaceChildren(el('div', { class: 'kartu', style: 'max-width:620px;margin:0 auto' }, el('h1', {}, 'Modul ini belum aktif'), el('p', {}, 'Workshop, servis, suku cadang, BAST, permintaan barang, dan biaya sudah terpasang, tetapi servernya belum disambungkan. Supaya tidak ada laporan yang hilang, isian belum dibuka.'), el('div', { class: 'aksi' }, el('a', { class: 'tautan utama', href: 'uji/kelola.html', target: '_blank' }, 'Coba versi contoh'), el('a', { class: 'tautan', href: 'pasang-kelola.html', target: '_blank' }, 'Pasang server (pengelola)'))));
   try {
     if (CONTOH) { contoh.siap(); saya = saya || { nama: 'Pengelola Contoh', peran: 'Admin', jabatan: 'Pengelola' }; }
     else if (!saya) { const L = [...new Set(kode())]; let g = null; for (const k of L) { try { await masuk(k); break; } catch (e) { g = e; } } if (!saya) return formMasuk(g && g.message); }
-    $('siapa').textContent = saya.nama + ' · ' + saya.jabatan; $('keluar').hidden = CONTOH; D = await panggil('muat'); gambar(); ambilOp().then(() => { if (!dlg.open && !document.activeElement.matches('input,textarea,select')) gambar(); });
+    $('siapa').textContent = saya.nama + ' · ' + saya.jabatan; $('keluar').hidden = CONTOH; D = await panggil('muat'); gambar(); if (awal === 'lapor' && boleh(K.ISI)) lapor(); ambilOp().then(() => { if (!dlg.open && !document.activeElement.matches('input,textarea,select')) gambar(); });
   } catch (e) { isi.replaceChildren(el('div', { class: 'kartu' }, el('p', {}, e.message), tombol('Coba lagi', mulai, 'utama'))); }
 }
 function formMasuk(t) { $('kmenu').replaceChildren(); isi.replaceChildren(el('div', { class: 'kartu', style: 'max-width:460px;margin:0 auto' }, el('h1', {}, 'Masuk'), el('p', { class: 'redup' }, 'Pakai kode Operator Monitoring, Mandor, atau RKH.'), masukan('mk', 'Kode masuk', { placeholder: 'ABCD-1234', autocapitalize: 'characters', autocomplete: 'off' }), el('p', { id: 'galat' }, t || ''), tombol('Masuk', async () => { try { await masuk(v('mk').toUpperCase()); } catch (e) { $('galat').textContent = e.message; return; } await mulai(); }, 'utama penuh'))); }
 $('keluar').onclick = () => { ls.h('gpa_kode_kelola'); token = ''; saya = null; D = null; formMasuk(); };
 if (window.self !== window.top) document.body.classList.add('sisip');
-const awal = location.hash.slice(1); if (HAL[awal]) hal = awal; addEventListener('hashchange', () => { const h = location.hash.slice(1); if (HAL[h]) buka(h); });
+const awal = location.hash.slice(1); if (HAL[awal]) hal = awal; else if (awal === 'lapor') hal = 'workshop'; addEventListener('hashchange', () => { const h = location.hash.slice(1); if (HAL[h]) buka(h); else if (h === 'lapor' && D) { buka('workshop'); lapor(); } });
 mulai();
 })();
