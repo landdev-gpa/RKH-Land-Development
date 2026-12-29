@@ -1,0 +1,40 @@
+const t=(label)=>({label,type:'text'}),n=(label)=>({label,type:'number'}),s=(label,options)=>({label,options}),d=(label)=>({label,type:'date'});
+const f=(label,group,icon,fields,extra={})=>({label,group,icon,fields,...extra});
+export const MODULES={
+ rkh:f('RKH & Realisasi','Operation','calendar',{}, {link:'../index.html'}),
+ rkb:f('RKB','Operation','calendar',{month:t('Bulan rencana'),activity:t('Pekerjaan'),plan:n('Target ha'),location:t('Paddock')}),
+ rkt:f('RKT','Operation','calendar',{year:n('Tahun'),activity:t('Pekerjaan'),plan:n('Target ha'),location:t('Divisi / blok')}),
+ bkm:f('BKM & COA','Cost Control','file',{coa:t('Opr Code / COA'),activity:t('Pekerjaan'),hm:n('HM'),cost:n('Biaya (Rp)')},{link:'../dashboard-integrated.html'}),
+ p2h:f('P2H Monitoring','Operator','check',{engine_oil:s('Oli mesin',['Baik','Rusak']),coolant:s('Coolant',['Baik','Rusak']),tires:s('Ban',['Baik','Rusak']),brakes:s('Rem',['Baik','Rusak']),steering:s('Kemudi / tie rod',['Baik','Rusak']),fuel_filter:s('Filter solar',['Baik','Bocor']),pto:s('PTO',['Baik','Rusak','Belum digunakan']),scv:s('SCV',['Baik','Rusak','Belum digunakan']),greasing:s('Greasing',['Selesai','Belum','Bukan jadwal']),result:s('Hasil pemeriksaan',['Layak','Jangan operasikan - lapor mandor'])},{live:true,link:'../p2h.html'}),
+ timesheet:f('Timesheet','Operator','clock',{hm_start:n('HM awal'),hm_end:n('HM akhir'),area:n('Hasil (ha)'),implement:t('Kode implement'),activity:t('Pekerjaan'),paddock:t('Paddock'),effective:n('Jam efektif'),standby:n('Jam standby')},{live:true,link:'../timesheet.html'}),
+ attendance:f('Absensi Mandor','Operator','users',{operator:t('Kode operator'),presence:s('Kehadiran',['Hadir','Mangkir','Izin','P1','Sakit']),assignment:t('Penugasan')},{live:true,roles:['mandor','assistant','manager','admin'],link:'../mandor.html'}),
+ assignment:f('Penugasan','Operator','users',{operator:t('Kode operator'),activity:t('Pekerjaan'),location:t('Paddock'),implement:t('Implement')},{link:'../mandor.html'}),
+ units:f('Master Unit','Fleet','tractor',{code:t('Kode unit'),model:t('Merk / model'),condition:s('Status',['Operasional','Standby','Breakdown']),location:t('Lokasi')}),
+ implements:f('Master Implement','Fleet','tool',{code:t('Kode implement'),type:t('Jenis'),condition:s('Kondisi',['Baik','Rusak','Perlu sparepart']),location:t('Lokasi')}),
+ matching:f('Unit Matching','Fleet','tractor',{unit:t('Kode unit'),implement:t('Kode implement'),operator:t('Operator'),activity:t('Pekerjaan')}),
+ license:f('Lisensi & Inspeksi','Fleet','check',{operator:t('Nama / kode'),license:t('Jenis lisensi'),expiry:d('Berlaku sampai'),condition:s('Status',['Valid','Perlu perpanjangan'])}),
+ breakdown:f('Unit Breakdown','Workshop','tool',{component:t('Komponen'),severity:s('Kondisi',['Rusak','Bisa digunakan tetapi butuh sparepart','Baik bisa digunakan']),description:t('Kerusakan'),hm:n('HM kejadian'),location:t('Lokasi')},{live:true}),
+ maintenance:f('Maintenance','Workshop','check',{service:t('Pekerjaan maintenance'),hm:n('HM'),next_hm:n('HM service selanjutnya'),condition:s('Status',['Selesai','Belum selesai','Menunggu part'])},{live:true,roles:['mandor','assistant','manager','admin']}),
+ backlog:f('Backlog Workshop','Workshop','tool',{job:t('Pekerjaan'),priority:s('Prioritas',['Normal','Tinggi','Kritis']),due:d('Target selesai'),status:s('Status',['Terbuka','Dalam proses','Selesai'])}),
+ spare:f('Spare Parts','Workshop','box',{part:t('Part number'),description:t('Nama part'),qty:n('Jumlah'),location:t('Gudang')}),
+ tickets:f('Tiket Perbaikan','Workshop','tool',{issue:t('Temuan'),priority:s('Prioritas',['Normal','Tinggi','Kritis']),pic:t('PIC'),status:s('Status',['Terbuka','Dalam proses','Selesai'])}),
+ fuel:f('Fuel Monitoring','Cost Control','fuel',{liters:n('BBM (liter)'),hm:n('HM'),activity:t('Kegiatan'),location:t('Lokasi')},{live:true}),
+ cost:f('Cost Control','Cost Control','file',{cost:n('Total biaya (Rp)'),ha:n('Hasil ha'),hm:n('HM'),coa:t('COA')}),
+ paddock:f('GIS & Paddock','GIS','map',{code:t('Kode paddock / blok LC'),area:n('Luas baku (ha)'),done:n('Luas dikerjakan (ha)'),activity:t('Pekerjaan')}),
+ warehouse:f('Warehouse','Administration','box',{item:t('Barang'),movement:s('Mutasi',['Masuk','Keluar']),qty:n('Jumlah'),reference:t('Referensi')}),
+ bast:f('BAST','Administration','file',{number:t('Nomor dokumen'),item:t('Barang / unit'),from:t('Diserahkan oleh'),to:t('Penerima')}),
+ purchase:f('Purchase Request','Administration','file',{item:t('Barang'),qty:n('Jumlah'),priority:s('Prioritas',['Normal','Mendesak']),reason:t('Alasan')}),
+ jobs:f('Projects & Jobs','Operation','calendar',{job:t('Pekerjaan / proyek'),location:t('Lokasi'),plan:n('Target ha'),actual:n('Hasil ha')}),
+ radio:f('Trafik Radio HT','Operation','users',{channel:t('Channel'),time:t('Jam'),sender:t('Pengirim'),message:t('Isi pesan')}),
+ learning:f('Learning Center','Learning','book',{title:t('Judul materi'),category:s('Jenis',['SOP','Manual book','Part catalogue','Training']),note:t('Keterangan')},{}),
+ models:f('Katalog & 3D Models','Learning','box',{title:t('Nama model'),unit:t('Model unit'),note:t('Keterangan')}),
+ reports:f('Reports','Management','file',{}, {special:'reports'}),
+ approval:f('Approval Center','Administration','check',{}, {special:'approval'}),
+ users:f('User Management','Administration','users',{}, {special:'users'}),
+ backup:f('Database & Backup','System','db',{}, {special:'backup'}),
+ pdf:f('PDF & Dokumen','Learning','file',{}, {}),
+ audit:f('Audit Log','System','clock',{}, {special:'audit'}),
+ kpi:f('Management KPI','Management','chart',{}, {special:'kpi'})
+};
+export const GROUPS=['Semua','Operation','Operator','Fleet','Workshop','Cost Control','GIS','Administration','Learning','Management','System'];
+export const DEMO_UNITS=Array.from({length:52},(_,i)=>({code:'SIM-TR'+String(i+1).padStart(3,'0'),model:i<40?'Tractor 230 HP':'Tractor',condition:i<40?'Operasional':i<47?'Standby':'Breakdown'}));
