@@ -7,10 +7,10 @@ const M = 'operator-monitoring.html', KEL = !!window.KELOLA_API || !window.KELOL
 const MENU = {
   p2h: ['p2h', 'P2H', 'Periksa unit sebelum jalan', 'p2h.html'], ts: ['jam', 'Timesheet', 'Jam, HM, BBM, dan hasil', 'timesheet.html'], mandor: ['ok', 'Mandor', 'Absensi, tugas, dan timesheet', 'mandor.html'],
   rkh: ['rkh', 'RKH', 'Rencana dan realisasi', './'], setuju: ['ok', 'Persetujuan', 'Yang menunggu Anda', M + '#setuju', 'setuju'], bbm: ['bbm', 'Bon BBM', 'Minta, periksa, dan pantau', M + '#bbm', 'bbm'], tugas: ['trk', 'Tugas', 'Unit dan paddock', M + '#tugas'], keg: ['org', 'Kegiatan', 'Siapa kerja di mana', M + '#monitoring'], his: ['his', 'Histori', 'Pekerjaan sebelumnya', M + '#histori'],
-  das: ['das', 'Dashboard', 'Laporan, cuaca, dan unduhan', 'dashboard-integrated.html'], lapor: ['alat', 'Lapor kerusakan', 'Kirim foto ke workshop', 'kelola.html#lapor'], ws: ['alat', 'Workshop', 'Pantau perbaikan unit', 'kelola.html#workshop'], servis: ['jam', 'Jadwal servis', 'Sisa HM tiap unit', 'kelola.html#servis'], pr: ['dus', 'Permintaan barang', 'Ajukan dan setujui', 'kelola.html#pr'],
+  das: ['das', 'Dashboard', 'Laporan, cuaca, dan unduhan', 'dashboard-integrated.html'], lapor: ['alat', 'Lapor breakdown', 'Jam, kerusakan, dan foto', 'kelola.html#lapor'], ws: ['alat', 'Workshop', 'Pantau perbaikan unit', 'kelola.html#workshop', 'ws'], servis: ['jam', 'Jadwal servis', 'Sisa HM tiap unit', 'kelola.html#servis'], pr: ['dus', 'Permintaan barang', 'Ajukan dan setujui', 'kelola.html#pr'],
   pan: ['buk', 'Cara pengisian', 'Panduan singkat', 'panduan.html'], lihat: ['mata', 'Lihat laporan', 'Rekap dan dashboard', 'tamu.html'], hasil: ['uji', 'Catat hasil uji', 'Berhasil atau ada kekurangan', 'hasil.html']
 };
-const PERAN = { Operator: ['p2h', 'ts', 'pan'], Mandor: ['mandor', 'lapor', 'ws', 'servis', 'pan'], Asisten: ['rkh', 'setuju', 'bbm', 'das', 'tugas', 'keg', 'his', 'lapor', 'ws', 'servis', 'pr', 'pan'], Kepala: ['setuju', 'bbm', 'das', 'rkh', 'keg', 'his', 'ws', 'servis', 'pr', 'pan'], KTU: ['setuju', 'das', 'bbm', 'pr', 'keg', 'his', 'pan'], Manager: ['setuju', 'das', 'pr', 'keg', 'his', 'pan'], Admin: ['das', 'setuju', 'bbm', 'rkh', 'keg', 'his', 'lapor', 'ws', 'servis', 'pr', 'pan'], Tamu: ['lihat', 'pan'], RKH: ['rkh', 'das', 'pan'] };
+const PERAN = { Operator: ['p2h', 'ts', 'lapor', 'pan'], Mandor: ['mandor', 'lapor', 'ws', 'servis', 'pan'], Asisten: ['rkh', 'setuju', 'bbm', 'das', 'tugas', 'keg', 'his', 'lapor', 'ws', 'servis', 'pr', 'pan'], Kepala: ['setuju', 'bbm', 'das', 'rkh', 'keg', 'his', 'ws', 'servis', 'pr', 'pan'], KTU: ['setuju', 'das', 'bbm', 'pr', 'keg', 'his', 'pan'], Manager: ['setuju', 'das', 'pr', 'keg', 'his', 'pan'], Admin: ['das', 'setuju', 'bbm', 'rkh', 'keg', 'his', 'lapor', 'ws', 'servis', 'pr', 'pan'], Tamu: ['lihat', 'pan'], RKH: ['rkh', 'das', 'pan'] };
 const JABATAN = [['Operator', 'Operator'], ['Mandor', 'Mandor'], ['Asisten', 'Staf (asisten lapangan)'], ['Kepala', 'Askep'], ['KTU', 'KTU'], ['Manager', 'Manager']], HP = p => ({ Operator: 'operator', Mandor: 'mandor', Tamu: 'tamu', Rekan: 'rekan' }[p] || 'staf'), NAMAJ = s => s.jenis || { Admin: 'Pengelola', Asisten: 'Staf', Kepala: 'Askep', RKH: 'Staf RKH' }[s.peran] || s.peran;
 const simpan = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } }, baca = k => { try { return JSON.parse(simpan(k) || 'null'); } catch (e) { return null; } };
 try { sessionStorage.setItem('gpa_app', '1'); } catch (e) {}
@@ -39,7 +39,7 @@ async function masuk(kode) {
 function keluar() {
   if ((baca('rkh-gpa-antre') || []).length) return kabar('Belum bisa keluar. Ada RKH di HP ini yang belum terkirim.', true);
   if (!confirm('Keluar dari ' + C.nama + ' di HP ini?')) return;
-  ['gpa_app_akun', 'gpa_app_peran', 'gpa_app_tunggu', 'gpa_kode_operator', 'gpa_kode_mandor', 'gpa_kode_staf', 'gpa_kode_kelola', 'gpa_kode_tamu', 'gpa_akunku', 'gpa_peran', 'gpa_sl_sesi', 'rkh-gpa-kode', 'rkh-gpa-cache'].forEach(k => simpan(k, null)); try { ['operator', 'mandor', 'staf', 'tamu'].forEach(k => sessionStorage.removeItem('gpa_sesi_' + k)); } catch (e) {} gambar();
+  ['gpa_app_akun', 'gpa_app_peran', 'gpa_app_tunggu', 'gpa_kode_operator', 'gpa_kode_mandor', 'gpa_kode_staf', 'gpa_kode_kelola', 'gpa_kode_tamu', 'gpa_akunku', 'gpa_peran', 'gpa_sl_sesi', 'rkh-gpa-kode', 'rkh-gpa-cache'].forEach(k => simpan(k, null)); try { ['operator', 'mandor', 'staf', 'tamu', 'kelola'].forEach(k => sessionStorage.removeItem('gpa_sesi_' + k)); } catch (e) {} gambar();
 }
 
 /* ---------- pasang di HP ---------- */
@@ -85,8 +85,10 @@ function beranda(A) {
     perluRKH && el('details', { class: 'k' }, el('summary', {}, 'Sambungkan kode RKH'), el('p', {}, 'Cukup sekali, supaya RKH dan dashboard terbuka tanpa masuk lagi.'), masukan('krkh', 'Kode RKH', { autocapitalize: 'characters', autocomplete: 'off', placeholder: 'ABCD-1234' }), tombol('Sambungkan', async () => { const k = $('krkh').value.trim().toUpperCase(); if (!k) throw new Error('Isi kode RKH dulu.'); const j = await kirim(C.rkh, { aksi: 'baca', kode: k, hash: '' }); if (!j || !j.ok) throw new Error(j && j.pesan || 'Kode RKH tidak dikenal.'); simpan('rkh-gpa-kode', JSON.stringify(k)); beranda(A); }, 'u'), el('p', { id: 'kabar', role: 'alert' })),
     !atur && L.some(k => !P.includes(k)) && [el('h1', {}, 'Menu lain'), el('div', { class: 'kisi' }, L.filter(k => !P.includes(k)).map(k => ubin(k)))],
     pasang(), el('button', { type: 'button', class: 'polos', onclick: keluar }, 'Keluar atau ganti akun'), !$('kabar') && !atur && !perluRKH && el('p', { id: 'kabar', role: 'alert' })].flat().filter(Boolean));
-  angka(A);
+  angka(A); lencana(); window.GPABreakdown && window.GPABreakdown.segar();
 }
+// Breakdown yang belum ditangani, dikirim oleh breakdown.js.
+let bd = 0; const lencana = () => { const e = document.querySelector('[data-n=ws]'), m = e && e.querySelector('em'); if (m) m.remove(); if (e && bd) e.append(el('em', { 'aria-label': bd + ' breakdown belum ditangani' }, String(bd))); }; addEventListener('gpa-breakdown', e => { bd = e.detail.baru; lencana(); });
 // Angka yang menunggu, juga di ikon aplikasi kalau HP mendukung.
 async function angka(A) {
   if (HP(A.peran) !== 'staf' || A.peran === 'RKH' || !API) return; let s; try { s = JSON.parse(sessionStorage.getItem('gpa_sesi_staf') || 'null'); } catch (e) {}

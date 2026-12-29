@@ -3,7 +3,7 @@
 var KelolaInti = (function () {
   'use strict';
   var TAB = {
-    Tiket: ['id', 'nomor', 'tanggal', 'unit', 'keluhan', 'prioritas', 'status', 'sumber', 'hm', 'teknisi', 'mulai', 'selesai', 'pekerjaan', 'cekOleh', 'cekPada', 'fotoSebelum', 'fotoSesudah', 'dibuat', 'oleh', 'versi'],
+    Tiket: ['id', 'nomor', 'tanggal', 'unit', 'keluhan', 'prioritas', 'status', 'sumber', 'hm', 'teknisi', 'mulai', 'selesai', 'pekerjaan', 'cekOleh', 'cekPada', 'fotoSebelum', 'fotoSesudah', 'dibuat', 'oleh', 'versi', 'jamRusak', 'jenis', 'lokasi'],
     Servis: ['id', 'unit', 'nama', 'interval', 'hmTerakhir', 'tglTerakhir', 'aktif', 'catatan', 'dibuat', 'oleh', 'versi'],
     HM: ['id', 'hm', 'tanggal'],
     Part: ['id', 'kode', 'nama', 'satuan', 'stok', 'minimum', 'harga', 'lokasi', 'aktif', 'dibuat', 'oleh', 'versi'],
@@ -13,7 +13,8 @@ var KelolaInti = (function () {
     Atur: ['id', 'nilai'],
     Riwayat: ['waktu', 'oleh', 'peran', 'aksi', 'tabel', 'data', 'kolom', 'lama', 'baru']
   };
-  var STAF = ['Admin', 'Kepala', 'Asisten', 'KTU', 'Manager'], ISI = ['Admin', 'Kepala', 'Asisten', 'Mandor'], URUS = ['Admin', 'Kepala', 'Asisten', 'KTU'], INDUK = ['Admin', 'Kepala'];
+  var STAF = ['Admin', 'Kepala', 'Asisten', 'KTU', 'Manager'], ISI = ['Admin', 'Kepala', 'Asisten', 'Mandor'], URUS = ['Admin', 'Kepala', 'Asisten', 'KTU'], INDUK = ['Admin', 'Kepala'], LAPOR = ISI.concat('Operator');
+  var JENIS = ['Mesin', 'Hidrolik', 'Kelistrikan', 'Transmisi atau PTO', 'Ban atau roda', 'Rem atau kemudi', 'Implement', 'Lainnya'];
   var TAHAP = { 'Menunggu Askep': ['Kepala', 'Menunggu KTU'], 'Menunggu KTU': ['KTU', 'Menunggu Manager'], 'Menunggu Manager': ['Manager', 'Disetujui'] };
   var BAWAAN = { batasTinggi: 4, batasSedang: 24, batasRendah: 72, ingatServis: 10, hargaBBM: '', upahHK: '', email: '' };
   var ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -25,6 +26,7 @@ var KelolaInti = (function () {
     var n = Number(s); if (!s || !isFinite(n) || n < 0 || (!boleh0 && !n)) salah('Isi ' + nama + ' dengan angka yang benar.'); return Math.round(n * 100) / 100;
   }
   function tgl(v, nama) { v = String(v || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(Date.parse(v))) salah('Isi ' + nama + '.'); return v; }
+  function waktu(v, kini, wajib) { v = String(v || '').replace('T', ' ').slice(0, 16); if (!v && !wajib) return kini; if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(v)) salah('Isi tanggal dan jam breakdown.'); if (v > kini) salah('Jam breakdown tidak boleh lewat dari sekarang.'); if (v < mundur(kini.slice(0, 10), 7)) salah('Jam breakdown paling lama 7 hari yang lalu.'); return v; }
   function urai(v) { try { return JSON.parse(v) || []; } catch (e) { return []; } }
 
   function buat(db, saya, kini) { // kini: 'yyyy-MM-dd HH:mm' waktu WIT
@@ -47,7 +49,9 @@ var KelolaInti = (function () {
       ubah('Part', p, { stok: stok }, jenis === 'Masuk' ? 'Barang masuk' : 'Barang keluar'); return p;
     }
     var A = {
+      breakdown: function () { izin(STAF.concat('Mandor', 'Operator')); return { kini: kini, baris: db.semua('Tiket').filter(function (x) { return x.status !== 'Selesai' && (saya.peran !== 'Operator' || x.oleh === saya.nama); }).map(function (x) { return { id: x.id, nomor: x.nomor, unit: x.unit, keluhan: x.keluhan, jenis: x.jenis, lokasi: x.lokasi, prioritas: x.prioritas, status: x.status, jamRusak: x.jamRusak || x.dibuat, oleh: x.oleh }; }) }; },
       muat: function () {
+        if (saya.peran === 'Operator') { var b = atur(); return { hari: hari, kini: kini, atur: { batasTinggi: b.batasTinggi, batasSedang: b.batasSedang, batasRendah: b.batasRendah, ingatServis: b.ingatServis }, Tiket: db.semua('Tiket').filter(function (x) { return x.oleh === saya.nama && String(x.dibuat) >= mundur(hari, 90); }), HM: db.semua('HM'), Servis: [], Part: [], Gerak: [], BAST: [], PR: [] }; }
         izin(STAF.concat('Mandor')); var uang = STAF.indexOf(saya.peran) >= 0, d = { hari: hari, kini: kini, atur: atur() };
         ['Tiket', 'Servis', 'HM', 'Part', 'Gerak', 'BAST', 'PR'].forEach(function (t) { d[t] = db.semua(t); });
         d.Tiket = d.Tiket.filter(function (x) { return x.status !== 'Selesai' || String(x.cekPada).slice(0, 10) >= mundur(hari, 90); });
@@ -57,8 +61,8 @@ var KelolaInti = (function () {
       },
       riwayat: function (q) { izin(STAF); var c = String(q.cari || '').toLowerCase(), L = db.semua('Riwayat').filter(function (x) { return (!q.tabel || x.tabel === q.tabel) && (!c || [x.oleh, x.data, x.kolom, x.lama, x.baru, x.aksi].join(' ').toLowerCase().indexOf(c) >= 0); }); return { jumlah: L.length, baris: L.slice(-300).reverse() }; },
       buatTiket: function (q) {
-        izin(ISI); var k = kunci('Tiket', q.kunci); if (k.ada) return k.ada; if (['Tinggi', 'Sedang', 'Rendah'].indexOf(q.prioritas) < 0) salah('Pilih prioritas.');
-        return baru('Tiket', { id: k.id, nomor: nomor('Tiket', 'WS'), tanggal: hari, unit: teks(q.unit, 'unit', 2, 40).toUpperCase(), keluhan: teks(q.keluhan, 'kerusakan', 5, 500), prioritas: q.prioritas, status: 'Baru', sumber: teks(q.sumber, 'sumber', 0, 60) || 'Laporan langsung', hm: angka(q.hm, 'HM', true, true), teknisi: '', mulai: '', selesai: '', pekerjaan: '', cekOleh: '', cekPada: '', fotoSebelum: teks(q.foto, 'foto', 0, 80), fotoSesudah: '' }, q.keluhan);
+        izin(LAPOR); var k = kunci('Tiket', q.kunci); if (k.ada) return k.ada; if (saya.peran === 'Operator' && !q.foto) salah('Ambil foto kerusakannya dulu.'); if (['Tinggi', 'Sedang', 'Rendah'].indexOf(q.prioritas) < 0) salah('Pilih prioritas.');
+        return baru('Tiket', { id: k.id, nomor: nomor('Tiket', 'WS'), tanggal: hari, unit: teks(q.unit, 'unit', 2, 40).toUpperCase(), keluhan: teks(q.keluhan, 'kerusakan', 5, 500), prioritas: q.prioritas, status: 'Baru', sumber: teks(q.sumber, 'sumber', 0, 60) || 'Laporan langsung', hm: angka(q.hm, 'HM', true, true), teknisi: '', mulai: '', selesai: '', pekerjaan: '', cekOleh: '', cekPada: '', fotoSebelum: teks(q.foto, 'foto', 0, 80), fotoSesudah: '', jamRusak: waktu(q.jamRusak, kini, saya.peran === 'Operator'), jenis: JENIS.indexOf(q.jenis) < 0 ? '' : q.jenis, lokasi: teks(q.lokasi, 'lokasi', 0, 80) }, q.keluhan);
       },
       majuTiket: function (q) {
         izin(ISI); var a = cari('Tiket', q.id, 'Tiket'); cocok(a, q.versi); var s = a.status;
@@ -99,11 +103,11 @@ var KelolaInti = (function () {
   function sisaServis(s, hm, at) { if (!hm) return { k: '', t: 'HM belum ada' }; var r = Math.round((Number(s.hmTerakhir) + Number(s.interval) - Number(hm.hm)) * 10) / 10; return { r: r, k: r <= 0 ? 'm' : r <= Number(s.interval) * Number(at.ingatServis) / 100 ? 'k' : 'ok' }; }
   function putusan(d, peran) {
     var L = [], H = {}; d.HM.forEach(function (x) { H[x.id] = x; });
-    d.Tiket.forEach(function (x) { if (x.status === 'Selesai') return; var j = jamLewat(x.dibuat, d.kini), b = Number(d.atur['batas' + x.prioritas]), lewat = j > b; if (x.status === 'Cek ulang') L.push({ h: 'workshop', k: 'k', j: x.unit + ' siap dicek ulang', d: x.nomor + ', dikerjakan ' + x.teknisi, id: x.id }); else if (x.status === 'Baru' || lewat) L.push({ h: 'workshop', k: lewat || x.prioritas === 'Tinggi' ? 'm' : 'k', j: x.unit + (x.status === 'Baru' ? ' belum ditangani' : ' belum selesai'), d: x.keluhan + (lewat ? '. Lewat batas ' + b + ' jam' : ''), id: x.id }); });
+    d.Tiket.forEach(function (x) { if (x.status === 'Selesai') return; var j = jamLewat(x.dibuat, d.kini), b = Number(d.atur['batas' + x.prioritas]), lewat = j > b; if (x.status === 'Cek ulang') L.push({ h: 'workshop', k: 'k', j: x.unit + ' siap dicek ulang', d: x.nomor + ', dikerjakan ' + x.teknisi, id: x.id }); else if (x.status === 'Baru' || lewat) L.push({ h: 'workshop', k: lewat || x.prioritas === 'Tinggi' ? 'm' : 'k', j: x.unit + (x.status === 'Baru' ? ' belum ditangani' : ' belum selesai'), d: x.keluhan + ', breakdown pukul ' + String(x.jamRusak || x.dibuat).slice(11, 16).replace(':', '.') + (lewat ? '. Lewat batas ' + b + ' jam' : ''), id: x.id }); });
     d.Servis.forEach(function (s) { if (s.aktif === 'Tidak') return; var z = sisaServis(s, H[s.unit], d.atur); if (z.k === 'm' || z.k === 'k') L.push({ h: 'servis', k: z.k, j: s.unit + ', ' + s.nama, d: z.r <= 0 ? 'Lewat ' + String(-z.r).replace('.', ',') + ' HM' : 'Sisa ' + String(z.r).replace('.', ',') + ' HM', id: s.id }); });
     d.Part.forEach(function (p) { if (Number(p.minimum) > 0 && Number(p.stok) <= Number(p.minimum)) L.push({ h: 'part', k: Number(p.stok) > 0 ? 'k' : 'm', j: p.nama + (Number(p.stok) > 0 ? ' hampir habis' : ' habis'), d: 'Stok ' + String(p.stok).replace('.', ',') + ' ' + p.satuan + ', minimum ' + String(p.minimum).replace('.', ','), id: p.id }); });
     d.PR.forEach(function (p) { var t = TAHAP[p.status]; if (t && (!peran || t[0] === peran)) L.push({ h: 'pr', k: p.jenis === 'Mendesak' ? 'm' : 'k', j: 'Permintaan barang: ' + p.judul, d: p.nomor + ', ' + p.status.toLowerCase(), id: p.id }); });
     return L.sort(function (a, b) { return a.k === b.k ? 0 : a.k === 'm' ? -1 : 1; });
   }
-  return { TAB: TAB, buat: buat, putusan: putusan, sisaServis: sisaServis, urai: urai, TAHAP: TAHAP, mundur: mundur, jamLewat: jamLewat, STAF: STAF, ISI: ISI, URUS: URUS, INDUK: INDUK, BAWAAN: BAWAAN };
+  return { TAB: TAB, buat: buat, putusan: putusan, sisaServis: sisaServis, urai: urai, TAHAP: TAHAP, mundur: mundur, jamLewat: jamLewat, STAF: STAF, ISI: ISI, URUS: URUS, INDUK: INDUK, LAPOR: LAPOR, JENIS: JENIS, BAWAAN: BAWAAN };
 })();
