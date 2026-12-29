@@ -19,3 +19,4 @@ html[data-t=ladang] .ban{background:var(--ban),url(gambar/lahan.webp) 75% 60%/co
 /* gambar kegiatan */
 #ld-galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));gap:1rem}#ld-galeri button{display:block;text-align:left;padding:0;overflow:hidden;background:var(--pan);border:1px solid var(--bd);border-radius:1.1rem;font-weight:500;min-height:0}#ld-galeri button[aria-pressed=true]{border:2px solid var(--ac)}#ld-galeri svg.gk1,#ld-galeri img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}#ld-galeri .is{padding:.7rem .9rem .9rem}#ld-galeri .is>b{display:block;line-height:1.25}#ld-galeri .is small{color:var(--mut);display:block}#ld-galeri .ang{display:flex;justify-content:space-between;gap:.5rem;margin:.5rem 0 .3rem;flex-wrap:wrap}
 .jd{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+#gate .ft{background:url(gambar/lahan.webp) 74% 70%/cover!important}
