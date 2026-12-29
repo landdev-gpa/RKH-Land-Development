@@ -70,13 +70,13 @@ html[data-w] body{background:var(--paper)}html[data-w] #rail,html[data-w] #mobil
   <div class="navlabel">Pantau</div><div class="navlist" id="monitorNav"></div>
   <div class="navlabel">Laporan</div><div class="navlist" id="laporanNav"></div>
   <div class="navlabel">Lapangan</div><div class="navlist" id="operatorNav"></div>
-  <div class="navlabel">Kelola</div><div class="navlist" id="kelolaNav"></div>
+  <div class="navlabel" style="display:none">Kelola</div><div class="navlist" id="kelolaNav" style="display:none"></div>
   <div class="navlabel">Data</div><div class="navlist" id="manageNav"></div>
  </aside>
  <main id="main">
   <header id="sourcebar">
    <strong>Monitoring Land Development</strong>
-   <div id="mobileSwitch" aria-label="Pilih modul"><button type="button" id="switchMonitor">Pantau</button><button type="button" id="switchLaporan">Laporan</button><button type="button" id="switchOperator">Operator</button><button type="button" id="switchKelola">Kelola</button><button type="button" id="switchManage">Data</button></div>
+   <div id="mobileSwitch" aria-label="Pilih modul"><button type="button" id="switchMonitor">Pantau</button><button type="button" id="switchLaporan">Laporan</button><button type="button" id="switchOperator">Operator</button><button type="button" id="switchKelola" style="display:none">Kelola</button><button type="button" id="switchManage">Data</button></div>
    <span class="source" id="sourceName">Sumber: RKH Land Development</span><div id="wadahWarna"><button type="button" id="tombolWarna" aria-haspopup="true" aria-expanded="false"><i></i><span>Warna</span></button><div id="pilihWarna" hidden role="group" aria-label="Warna tampilan"></div></div>
   </header>
   <div id="setujuBar" role="status" hidden><b id="setujuJumlah"></b><span>menunggu persetujuan</span><button type="button" id="setujuBuka">Approve</button></div>
@@ -221,7 +221,7 @@ setTimeout(()=>{hitungSetuju();setInterval(hitungSetuju,5000)},4000);document.ad
 setInterval(sync,300);
 </script>
 <script src="kelola-config.js?v=2"></script>
-<script src="breakdown.js?v=1"></script>
+<!-- <script src="breakdown.js?v=1"></script> -->
 <script src="app-bar.js?v=2"></script>
 </body>
 </html>
