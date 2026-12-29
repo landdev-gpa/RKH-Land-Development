@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id" data-t="emerald">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPA | Dashboard Land Development v2</title>
+<style>
+:root,html[data-t="emerald"]{--bg:#0c2118;--sb:#081912;--st:#dceee4;--sa:#2ca36a;--sf:#153124;--sf2:#1d4432;--bd:rgba(134,214,171,.22);--tx:#edf7f1;--mt:#a6c4b5;--pr:#4ad28f;--ac:#7be05b;--ok:#1e4d37;--okt:#8ef0b8;--wn:#4a3c12;--wnt:#f8d873;--bdg:#4a1d1d;--bdt:#fca5a5}
+html[data-t="split"]{--bg:#141c17;--sb:#101713;--st:#d7e2db;--sa:#d9f036;--sf:#1d2821;--sf2:#25332a;--bd:#304236;--tx:#f0f5f2;--mt:#9ab0a2;--pr:#d9f036;--ac:#4ade80;--ok:#1d3b28;--okt:#86efac;--wn:#473d14;--wnt:#fde047;--bdg:#4a1f1f;--bdt:#fca5a5}
+html[data-t="frost"]{--bg:#e5efe7;--sb:#ffffff;--st:#22372c;--sa:#b9df28;--sf:#ffffff;--sf2:#eef5f0;--bd:#cfe0d4;--tx:#16261d;--mt:#4f6659;--pr:#1b5e3f;--ac:#3d9a50;--ok:#e4f5ea;--okt:#145a38;--wn:#fcf6d8;--wnt:#7a5c00;--bdg:#feeceb;--bdt:#b42318}
+html[data-t="exec"]{--bg:#f8f9f7;--sb:#ffffff;--st:#26332c;--sa:#4c6f38;--sf:#ffffff;--sf2:#f2f5ef;--bd:#dfe4dc;--tx:#1a211d;--mt:#5d6a62;--pr:#3b5a2a;--ac:#5e8a43;--ok:#eef4ea;--okt:#2e4d1f;--wn:#fdf6e2;--wnt:#7a5700;--bdg:#fceeee;--bdt:#9f2218}
+html[data-t="clean"]{--bg:#f3f6f4;--sb:#123e2a;--st:#e3f0e8;--sa:#2c8a5c;--sf:#ffffff;--sf2:#ebf3ee;--bd:#d5e0d9;--tx:#18231e;--mt:#56685f;--pr:#1b5e3f;--ac:#2c8a5c;--ok:#e5f5ec;--okt:#145a38;--wn:#fff7e0;--wnt:#825900;--bdg:#feeceb;--bdt:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.4}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.sb{background:var(--sb);color:var(--st);border-right:1px solid var(--bd);padding:14px 10px;display:flex;flex-direction:column;gap:8px}
+.br{padding:4px 8px 10px;border-bottom:1px solid var(--bd);font-weight:700}.br small{display:block;font-size:10px;opacity:.7;font-weight:500}
+.nb{width:100%;text-align:left;border:0;background:transparent;color:var(--st);padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer;text-decoration:none;display:block}
+.nb.on{background:var(--sa);color:#fff;font-weight:700}html[data-t="split"] .nb.on,html[data-t="frost"] .nb.on{color:#122016}
+.mn{padding:14px 16px 28px;min-width:0}
+.ban{background:var(--wn);color:var(--wnt);border:1px solid var(--bd);border-radius:9px;padding:7px 11px;font-size:12px;margin-bottom:10px}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.top h1{margin:0;font-size:19px}.top p{margin:2px 0 0;font-size:12px;color:var(--mt)}
+select,button.pl{border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:6px 10px;border-radius:8px;font-size:12.5px;cursor:pointer}
+.sh{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button.pl{border-radius:999px;color:var(--mt)}button.pl.on{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:700}
+html[data-t="emerald"] button.pl.on,html[data-t="split"] button.pl.on{color:#0e1d15}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:12px}
+.cd{background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:12px 14px;margin-bottom:11px}
+.kl{font-size:11.5px;color:var(--mt)}.kv{font-size:21px;font-weight:700;margin:2px 0}
+.g2{display:grid;grid-template-columns:1.4fr 1fr;gap:11px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.pr{margin-bottom:8px}.pm{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.tr{height:7px;background:var(--sf2);border-radius:999px;overflow:hidden}.fl{height:100%;background:var(--ac)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{font-size:10.5px;color:var(--mt);background:var(--sf2);text-transform:uppercase}
+.bg{padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600}
+.ok{background:var(--ok);color:var(--okt)}.wn{background:var(--wn);color:var(--wnt)}.er{background:var(--bdg);color:var(--bdt)}
+.hd{display:none}.mb{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}.mb{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--sb);color:var(--st);border-bottom:1px solid var(--bd)}.sb{display:none}.sb.op{display:flex}.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="mb"><b>GPA Land Development v2</b><button class="pl" onclick="sb.classList.toggle('op')">Menu</button></div>
+<div class="app">
+<aside class="sb" id="sb">
+<div class="br"><small>PT GLOBAL PAPUA ABADI</small>Land Development</div>
+<button class="nb on" data-v="ringkas">Ringkasan</button>
+<button class="nb" data-v="opunit">Operator vs Unit</button>
+<button class="nb" data-v="manas">Mandor &amp; RKH Asisten</button>
+<button class="nb" data-v="rekon">Rekonsiliasi 4 Shift</button>
+<button class="nb" data-v="links">9 Link Resmi</button>
+<div style="margin-top:auto;font-size:11px;opacity:.7;padding:8px">WIT (UTC+9) · Tanpa Workshop sementara</div>
+</aside>
+<main class="mn">
+<div class="ban"><b>Mode Pratinjau Online (Data Contoh)</b> — Link produksi <code>dashboard-integrated.html</code> tetap aman &amp; tidak diubah.</div>
+<div class="top">
+<div><h1 id="ti">Ringkasan Operasional</h1><p>Pengolahan lahan manual &amp; mekanis · 4 Shift &amp; 3 sumber</p></div>
+<select id="tm"><option value="emerald">Tema 1: Glass Hijau Tua</option><option value="split">Tema 2: Split Peta (Kuning/Hijau)</option><option value="frost">Tema 3: Frosted Light</option><option value="exec">Tema 4: Eksekutif Putih Bersih</option><option value="clean">Tema 5: Hijau Bersih</option></select>
+</div>
+<div class="sh">
+<button class="pl on" data-s="all">Semua Shift</button>
+<button class="pl" data-s="Shift 1">Shift 1 (S1)</button>
+<button class="pl" data-s="Shift 2">Shift 2 (S2)</button>
+<button class="pl" data-s="Shift 3">Shift 3 (Kond.)</button>
+<button class="pl" data-s="Non Shift">Non Shift (Kond.)</button>
+</div>
+<div id="v-ringkas">
+<div class="kg" id="kpi"></div>
+<div class="g2">
+<div class="cd"><b style="display:block;margin-bottom:8px">Capaian per Pekerjaan (Opr Code LD)</b><div id="prg"></div></div>
+<div class="cd"><b>Cuaca Sermayam Indah</b><div style="font-size:28px;font-weight:700;color:var(--pr);margin:4px 0">30°C</div><div style="font-size:12px;color:var(--mt)">Berawan · BMKG (93.01.06.2006) · Data contoh<br>Target cakupan 50 km² · Papua Selatan</div></div>
+</div>
+</div>
+<div id="v-opunit" class="hd"><div class="cd"><b>Aktivitas Operator vs Unit vs Pekerjaan</b><div class="tw" style="margin-top:8px"><table><thead><tr><th>Operator</th><th>Unit</th><th>Pekerjaan</th><th>Blok</th><th>Shift</th><th>Output</th><th>P2H</th></tr></thead><tbody id="tb1"></tbody></table></div></div></div>
+<div id="v-manas" class="hd"><div class="cd"><b>RKH Asisten per Orang</b><div class="pg" id="asg" style="margin-top:8px"></div></div><div class="cd"><b>Pekerjaan Mandor per Orang</b><div class="pg" id="mdg" style="margin-top:8px"></div></div></div>
+<div id="v-rekon" class="hd"><div class="cd"><b>Rekonsiliasi 3 Sumber (RKH · Mandor · Operator)</b><div class="tw" style="margin-top:8px"><table><thead><tr><th>Assignment</th><th>Shift</th><th>Blok / Kerja</th><th>Unit</th><th>RKH</th><th>Mandor</th><th>Operator</th><th>Status</th></tr></thead><tbody id="tb2"></tbody></table></div></div></div>
+<div id="v-links" class="hd"><div class="cd"><b>9 Link Operasional Resmi (Tidak Diubah)</b><div class="pg" id="lk" style="margin-top:8px"></div></div></div>
+</main>
+</div>
+<script>
+const SHOW_WORKSHOP_MODULES=false;
+const D=[
+{id:"ASG-S1-001",s:"Shift 1",b:"BLK-A12",p:"10306121 Harrowing",u:"TR104G",o:"Operator 1 (GPA-1041)",a:"Asisten A",m:"Mandor 1",ab:"8/8",r:25,mv:24.5,ov:24.5,p2:"Layak",c:"ok",st:"Sesuai"},
+{id:"ASG-S1-002",s:"Shift 1",b:"BLK-B04",p:"10306123 Ripping",u:"TR100G",o:"Operator 2 (GPA-1042)",a:"Asisten B",m:"Mandor 2",ab:"6/7",r:20,mv:11,ov:12.5,p2:"Breakdown",c:"er",st:"Verifikasi Kepala/KTU"},
+{id:"ASG-S2-003",s:"Shift 2",b:"BLK-C08",p:"Bed Forming",u:"TR108G",o:"Operator 3 (GPA-1055)",a:"Asisten C",m:"Mandor 3",ab:"5/5",r:18,mv:14,ov:16.5,p2:"Catatan",c:"wn",st:"Selisih Output"},
+{id:"ASG-S3-004",s:"Shift 3",b:"BLK-A15",p:"10306121 Harrowing",u:"TR110G",o:"Operator 4 (GPA-1062)",a:"Asisten A",m:"Mandor 1",ab:"4/4",r:15,mv:13.5,ov:13.5,p2:"Layak",c:"ok",st:"Sesuai (Kond.)"},
+{id:"ASG-NS-005",s:"Non Shift",b:"BLK-D02",p:"Manual Picking",u:"Manual",o:"Regu Manual 2",a:"Asisten B",m:"Mandor 2",ab:"7/7",r:12,mv:9,ov:9,p2:"Tanpa P2H",c:"ok",st:"Sesuai (Manual)"}
+];
+const L=[
+["1. RKH","https://landdev-gpa.github.io/RKH-Land-Development/"],
+["2. Dashboard Lama","https://landdev-gpa.github.io/RKH-Land-Development/dashboard-integrated.html"],
+["3. Operator Monitoring","https://landdev-gpa.github.io/RKH-Land-Development/operator-monitoring.html"],
+["4. Mandor","https://landdev-gpa.github.io/RKH-Land-Development/mandor.html"],
+["5. Form P2H","https://landdev-gpa.github.io/RKH-Land-Development/p2h.html"],
+["6. Timesheet","https://landdev-gpa.github.io/RKH-Land-Development/timesheet.html"],
+["7. Panduan Unit","https://landdev-gpa.github.io/RKH-Land-Development/panduan.html"],
+["8. Tamu","https://landdev-gpa.github.io/RKH-Land-Development/tamu.html"],
+["9. Sambungan Data","https://landdev-gpa.github.io/RKH-Land-Development/rekan.html"]
+];
+let cs="all";const sb=document.getElementById("sb");
+function R(){
+const x=D.filter(d=>cs==="all"||d.s===cs);
+const tr=x.reduce((a,b)=>a+b.r,0),tm=x.reduce((a,b)=>a+b.mv,0),to=x.reduce((a,b)=>a+b.ov,0),fl=x.filter(d=>d.c!=="ok").length;
+kpi.innerHTML=`<div class="cd"><div class="kl">Target RKH</div><div class="kv">${tr.toFixed(1)} Ha</div></div><div class="cd"><div class="kl">Capaian Mandor</div><div class="kv">${tm.toFixed(1)} Ha</div></div><div class="cd"><div class="kl">Laporan Operator</div><div class="kv">${to.toFixed(1)} Ha</div></div><div class="cd"><div class="kl">Perlu Verifikasi</div><div class="kv">${fl}</div></div>`;
+prg.innerHTML=x.map(d=>{const p=Math.min(100,Math.round(d.mv/d.r*100));return`<div class="pr"><div class="pm"><span>${d.p} · ${d.b} (${d.s})</span><span>${d.mv}/${d.r} Ha (${p}%)</span></div><div class="tr"><div class="fl" style="width:${p}%"></div></div></div>`}).join("");
+tb1.innerHTML=x.map(d=>`<tr><td>${d.o}</td><td>${d.u}</td><td>${d.p}</td><td>${d.b}</td><td>${d.s}</td><td>${d.ov} Ha</td><td><span class="bg ${d.c}">${d.p2}</span></td></tr>`).join("");
+tb2.innerHTML=x.map(d=>`<tr><td>${d.id}</td><td>${d.s}</td><td>${d.b} · ${d.p}</td><td>${d.u}</td><td>${d.r}</td><td>${d.mv}</td><td>${d.ov}</td><td><span class="bg ${d.c}">${d.st}</span></td></tr>`).join("");
+const am={},mm={};x.forEach(d=>{(am[d.a]=am[d.a]||{r:0,v:0}).r+=d.r;am[d.a].v+=d.mv;(mm[d.m]=mm[d.m]||{r:0,v:0,ab:d.ab}).r+=d.r;mm[d.m].v+=d.mv});
+asg.innerHTML=Object.entries(am).map(([k,v])=>`<div class="cd" style="background:var(--sf2);margin:0"><b>${k}</b><div style="margin:4px 0">${v.v.toFixed(1)} / ${v.r.toFixed(1)} Ha (${Math.round(v.v/v.r*100)}%)</div></div>`).join("");
+mdg.innerHTML=Object.entries(mm).map(([k,v])=>`<div class="cd" style="background:var(--sf2);margin:0"><b>${k}</b> <span class="bg ok">${v.ab}</span><div style="margin:4px 0">Hasil: ${v.v.toFixed(1)} / ${v.r.toFixed(1)} Ha</div></div>`).join("");
+}
+lk.innerHTML=L.map(([t,u])=>`<a class="cd" style="margin:0;text-decoration:none;color:inherit;background:var(--sf2)" href="${u}" target="_blank" rel="noopener"><b style="color:var(--pr)">${t}</b></a>`).join("");
+tm.onchange=e=>{document.documentElement.setAttribute("data-t",e.target.value);localStorage.setItem("gpa_t",e.target.value)};
+const sv=localStorage.getItem("gpa_t");if(sv){document.documentElement.setAttribute("data-t",sv);tm.value=sv}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-s]").forEach(p=>p.classList.remove("on"));b.classList.add("on");cs=b.dataset.s;R()});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-v]").forEach(p=>p.classList.remove("on"));b.classList.add("on");["ringkas","opunit","manas","rekon","links"].forEach(k=>document.getElementById("v-"+k).classList.toggle("hd",k!==b.dataset.v));ti.textContent=b.textContent;sb.classList.remove("op")});
+R();
+</script>
+</body>
+</html>
