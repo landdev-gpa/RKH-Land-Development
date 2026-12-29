@@ -170,6 +170,9 @@ const sesiTab = { k: () => 'gpa_sesi_' + laman().hp, baca() { try { return JSON.
 function masukkan(s) {
   sesi = s; if (!window.DEMO) sesiTab.tulis(s); setTimeout(cekBBM, 700); $('keluar').hidden = false; $('siapa').textContent = s.nama + ' · ' + jabatanKu(s); gantiAkun(); setTimeout(siapkan, 1500);
   if (location.hash === '#bbm' && PERANBBM.includes(s.peran)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} return bbm(); }
+  // Dibuka dari aplikasi LD GPA: langsung ke menunya.
+  const tuju = { '#histori': () => histori(), '#monitoring': () => mandoran(), '#setuju': () => s.peran === 'Asisten' ? setuju() : sah(), '#tugas': s.peran === 'Asisten' && (() => tugasStaf()) }[location.hash];
+  if (tuju && ['Asisten', 'Kepala', 'KTU', 'Manager', 'Admin'].includes(s.peran)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} return tuju(); }
   return ({ Operator: operator, Mandor: () => mandor('absensi'), Asisten: setuju, Kepala: () => sah(), KTU: () => sah(), Manager: () => sah(), Tamu: () => location.hash === '#komentar' ? komentar() : sah(), Rekan: rekan, Admin: () => mandoran() }[s.peran] || monitoring)();
 }
 $('keluar').onclick = async () => { const t = sesi && sesi.token, kk = simpan.baca(kunciKode()); if (HAL_INI === 'monitoring') simpan.tulis('gpa_akunku', JSON.stringify(AKUNKU().filter(x => x.kode !== kk))); sesi = null; SIMPANAN.clear(); tungguKini = null; tungguPada = 0; layarKe++; $('gantiAkun')?.remove(); simpan.hapus(kunciKode()); sesiTab.tulis(null); mulai.coba = true; try { await panggil('keluar', { token: t }); } catch (e) {} mulai(); };
