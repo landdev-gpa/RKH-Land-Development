@@ -36,7 +36,10 @@ var ALAT = {
 '10309137': function () { return truk(80, '<path d="M2 44h104v46H2z" fill="#2f8a4c"/>' + ulang(4, function (i) { return '<rect x="' + (9 + i * 24) + '" y="50" width="19" height="17" fill="#cfe9f0"/><circle cx="' + (18 + i * 24) + '" cy="62" r="5" fill="#a8714b"/>'; })); },
 '10309113': function () { return orang(70, '#d98a2b', '<path d="M9 70l18 12" stroke="#a8714b" stroke-width="5" stroke-linecap="round"/><path d="M24 74l12 20" stroke="#4c565c" stroke-width="5"/>') + traktor(140); }
 };
+/* Kode di spreadsheet bisa berbeda, jadi gambar juga dicari dari nama pekerjaannya. */
+var NAMA = [[/harrow/i, '10306121'], [/scoop/i, '10306122'], [/zonal/i, '10306127'], [/ripp/i, '10306123'], [/grub/i, '10306124'], [/mulch/i, '10306126'], [/bed\s*form/i, '10306128'], [/pick|kayu|akar|collect|kolekt/i, '10306125'], [/\bEC\b|soil\s*(map|sampl)/i, '10307129'], [/filter\s*cake|blotong/i, '10308132'], [/\bash\b|abu/i, '10308133'], [/(amel|kaptan|dolomit).*(transport|angkut)/i, '10309135'], [/manual.*(amel|kaptan|dolomit)/i, '10308130'], [/amel|kaptan|dolomit/i, '10308131'], [/load/i, '10309134'], [/workforce|antar\s*jemput/i, '10309137'], [/machin|lowbed|transport|angkut/i, '10309136']];
 function gambar(kode, nama) {
+  if (!ALAT[kode]) NAMA.some(function (n) { if (n[0].test(nama)) { kode = n[1]; return true; } });
   if (FOTO[kode]) return '<img src="gambar/' + kode + '.webp" alt="Foto ' + M.E(nama) + '" loading="lazy">';
   var f = ALAT[kode] || ALAT['10309113'];
   return '<svg class="gk1" viewBox="0 0 280 140" role="img" aria-label="Ilustrasi ' + M.E(nama) + '"><rect width="280" height="140" fill="#a9d3dc"/><path d="M0 74q46-26 96-10t96-6 88 8v40H0z" fill="#5d8f5a"/><path d="M0 100h280v40H0z" fill="#6b4630"/><path d="M0 114h280M0 126h280M0 136h280" stroke="#553625" stroke-width="3"/><g transform="' + (/^1030913[46]$/.test(kode) ? 'translate(2 15) scale(.88)' : 'translate(6 0)') + '">' + f() + '</g></svg>';
