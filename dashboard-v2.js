@@ -168,6 +168,7 @@ function pekerjaanOp(x){return String(x.pekerjaan||x.manual||'').split(' · ')[0
 /* ===== pemberitahuan: dihitung dari data, menuju halaman yang tepat ===== */
 function tunda(){var o=H,T=[],nm=function(L,f){return L.slice(0,3).map(f).join(', ')+(L.length>3?' dan '+(L.length-3)+' lainnya':'')},k=jmlU(o.K),A=function(a){return a.n};
  if(k[0]+k[1])T.push(['no','unit',(k[0]?k[0]+' unit':'')+(k[0]&&k[1]?' dan ':'')+(k[1]?k[1]+' implement':'')+' breakdown',nm(o.K,function(y){return[y.u,y.m].filter(Boolean).join(' + ')})]);
+ var lb=window.GPABreakdown?GPABreakdown.daftar():[];if(lb.length)T.push(['no','bd',lb.length+' laporan breakdown belum ditangani',nm(lb,function(x){return x.unit+' ('+x.keluhan+')'})]);
  var th=barisOp().filter(function(x){return x.p2h&&!x.p2h.boleh});if(th.length)T.push(['no','operator',th.length+' unit ditahan dari hasil P2H',nm(th,function(x){return x.unit})]);
  var blm=o.A.filter(function(a){return a.s==='tu'}),of=o.A.filter(function(a){return a.s==='of'}),le=o.G.filter(function(g){return g.s==='no'});
  if(geser<=0&&!shift&&of.length)T.push(['tu','asisten',of.length+' asisten belum mengisi RKH',nm(of,A)]);
@@ -264,7 +265,7 @@ $('tm').onclick=function(){tema(D.documentElement.dataset.t==='emas'?'terang':'e
 D.addEventListener('click',function(e){var x=e.target,b;if(!x.closest)return;
  if(x.id==='opU'){op.tolak='';return ambilOp(true)}
  if((b=x.closest('dialog'))&&(x===b||x.closest('[data-tutup]')))return b.close();
- if(b=x.closest('[data-v]'))return buka(b.dataset.v);if(b=x.closest('[data-pad]'))return buka('paddock',b.dataset.pad);
+ if(b=x.closest('[data-v]')){if(b.dataset.v==='bd'){$('ntf').close();return GPABreakdown.buka()}return buka(b.dataset.v)};if(b=x.closest('[data-pad]'))return buka('paddock',b.dataset.pad);
  if(b=x.closest('[data-job]')){pilJob=b.dataset.job;return gambar()}if(b=x.closest('[data-unduh]'))return unduhTabel(b.dataset.unduh);
  if(b=x.closest('[data-dn]')){jenisDenah=b.dataset.dn;return denah()}if(b=x.closest('[data-lk]')){tabLok=b.dataset.lk;return lokasi()}
  if(b=x.closest('[data-fu]')){$('fu').value=$('fu').value===b.dataset.fu?'':b.dataset.fu;return gambar()}
@@ -275,6 +276,7 @@ D.addEventListener('click',function(e){var x=e.target,b;if(!x.closest)return;
 function setTv(b){tv=b;D.body.classList.toggle('tv',b);if(b&&D.documentElement.requestFullscreen)D.documentElement.requestFullscreen().catch(function(){});if(!b&&D.fullscreenElement)D.exitFullscreen();if(b)buka('dashboard')}
 $('tv').onclick=function(){setTv(!tv)};D.addEventListener('fullscreenchange',function(){if(!D.fullscreenElement&&tv)setTv(false)});
 setInterval(function(){if(!tv)return;var e=D.scrollingElement;if(e.scrollTop+innerHeight>=e.scrollHeight-8)scrollTo({top:0});else scrollBy({top:innerHeight*.8,behavior:'smooth'})},12000);
+addEventListener('gpa-breakdown',function(){if(data&&H)gambarTunda()});
 addEventListener('popstate',function(){buka(location.hash.slice(1)||'dashboard')});
 var hr=iso(wit());function detik(){var d=wit();set('jam',p2(d.getUTCHours())+'.'+p2(d.getUTCMinutes())+' WIT');if(iso(d)!==hr){hr=iso(d);if(data)pindahT(0)}}
 detik();setInterval(detik,1000);
