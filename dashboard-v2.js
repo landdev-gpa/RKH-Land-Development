@@ -37,8 +37,8 @@ function coaOf(nm,r){if(r&&/^\d{8}$/.test(String(r.opr_code||'')))return [String
 function uJD(v){var m=/^(?:[A-Z]{2})?(TR\d+[A-Z]?)(?:_(\w+))?$/i.exec(String(v).trim());return m?{u:m[1].toUpperCase(),i:(m[2]||'').toUpperCase(),g:/^GG/i.test(v)||/^TR/i.test(v)}:{u:String(v),i:'',g:false}}
 function kJD(v){return String(v).replace(/^\s*Tillage:\s*/i,'').replace(/^\d+_/,'')}
 function sapa(){var j=wit().getUTCHours();return j<11?'Selamat pagi':j<15?'Selamat siang':j<18?'Selamat sore':'Selamat malam'}
-/* Ejaan nama asisten di RKH disamakan dengan master (Yody Bayhaqi = Yodi Baihaki). Hanya beda ejaan; nama yang memang berbeda dibiarkan. Data di spreadsheet tidak diubah. */
-function ejaan(n){return String(n||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/y/g,'i').replace(/q/g,'k').replace(/([dtbk])h/g,'$1').replace(/(.)\1+/g,'$1').replace(/\s+/g,' ').trim()}
+/* Ejaan nama asisten di RKH disamakan dengan master (Yody Bayhaqi = Yodi Baihaki). Alias Santo Manahan disamakan sesuai konfirmasi pengelola. Nama lain dibiarkan. Data di spreadsheet tidak diubah. */
+function ejaan(n){n=String(n||'').trim();if(/^santo\s+manahan\s+(?:sihombing|lumbantoruan)$/i.test(n))n='Santo Manahan';return n.toLowerCase().replace(/[^a-z ]/g,'').replace(/y/g,'i').replace(/q/g,'k').replace(/([dtbk])h/g,'$1').replace(/(.)\1+/g,'$1').replace(/\s+/g,' ').trim()}
 function satukan(d){var P={};((d.induk||{}).asl||[]).forEach(function(n){P[ejaan(n)]=n});(d.rkh||[]).forEach(function(x){x.asl=P[ejaan(x.asl)]||x.asl});return d}
 
 /* ===== keadaan halaman ===== */
