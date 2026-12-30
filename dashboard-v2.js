@@ -37,6 +37,10 @@ function coaOf(nm,r){if(r&&/^\d{8}$/.test(String(r.opr_code||'')))return [String
 function uJD(v){var m=/^(?:[A-Z]{2})?(TR\d+[A-Z]?)(?:_(\w+))?$/i.exec(String(v).trim());return m?{u:m[1].toUpperCase(),i:(m[2]||'').toUpperCase(),g:/^GG/i.test(v)||/^TR/i.test(v)}:{u:String(v),i:'',g:false}}
 function kJD(v){return String(v).replace(/^\s*Tillage:\s*/i,'').replace(/^\d+_/,'')}
 function sapa(){var j=wit().getUTCHours();return j<11?'Selamat pagi':j<15?'Selamat siang':j<18?'Selamat sore':'Selamat malam'}
+/* Ejaan nama asisten di RKH disamakan dengan master (Yody Bayhaqi = Yodi Baihaki). Hanya beda ejaan; nama yang memang berbeda dibiarkan. Data di spreadsheet tidak diubah. */
+function ejaan(n){return String(n||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/y/g,'i').replace(/q/g,'k').replace(/([dtbk])h/g,'$1').replace(/(.)\1+/g,'$1').replace(/\s+/g,' ').trim()}
+function satukan(d){var P={};((d.induk||{}).asl||[]).forEach(function(n){P[ejaan(n)]=n});(d.rkh||[]).forEach(function(x){x.asl=P[ejaan(x.asl)]||x.asl});return d}
+
 /* ===== keadaan halaman ===== */
 var RKH_API='https://script.google.com/macros/s/AKfycbzXsAaL9xZIcjlHrAlDpgof6oo5OiF7FltovYOT_nt85OaPpCNYIz5rGg2J3-qKALcd/exec',
     RKH_INTEGRASI='https://script.google.com/macros/s/AKfycbz42Hfjkq_MmlkR3CbNdzQnfkHZPWzXcrDQKWlInF23gqR_gUcbG6Wd7rW8cp8u9rUipg/exec';
@@ -199,11 +203,11 @@ var halGambar={
  unduh:function(){if(!halGambar.lp){halGambar.lp=1;GPALaporan.buka('',tgl())}else GPALaporan.gambar()},
  oprcode:function(){var q=$('qo').value,L=data.induk.opr||[];tabel('to',{judul:'Daftar Opr Code',kolom:[['Pekerjaan'],['Opr Code'],['Grup'],['Jenis']],baris:L.filter(function(a){return cocok(q,a.join(' '))}).map(function(a){return[{h:'<b>'+E(a[2])+'</b>',v:a[2]},a[1],a[0],a[3]]}),kosong:L.length?'Tidak ada kode yang cocok.':'Daftar Opr Code datang dari server integrasi, yang sekarang belum menjawab. Data RKH tetap tampil.'})},
  aset:function(){var q=$('qs').value;tabel('ta',{judul:'Daftar unit dan implement',kolom:[['Kode'],['Kelompok'],['Jenis'],['Model'],['Merek'],['Kondisi']],baris:(data.induk.unit||[]).filter(function(a){return cocok(q,a.join(' '))}).map(function(a){return[{h:'<b>'+E(a[0])+'</b>',v:a[0]},/^(I|Implement)$/i.test(a[1])?'Implement':'Unit',a[2],a[3],a[4],a[5]]}),kosong:'Tidak ada aset yang cocok.'})},
- master:function(){$('ms').innerHTML=SHEET.map(function(s){return'<section class="p"><h2>'+s[0]+'</h2><p class="mut">'+s[1]+'</p><div class="ln">'+s[3].map(function(a){var u='https://docs.google.com/spreadsheets/d/'+s[2];return'<div><b>'+a[0]+'</b><a class="b" target="_blank" rel="noopener" href="'+u+'/edit#gid='+a[1]+'">Buka</a><a class="b" target="_blank" rel="noopener" href="'+u+'/export?format=xlsx&gid='+a[1]+'">Unduh Excel</a></div>'}).join('')+'</div></section>'}).join('')},
+ master:function(){$('ms').innerHTML=SHEET.map(function(s){return'<section class="p"><h2>'+s[0]+'</h2><p class="mut">'+s[1]+'</p><div class="ln">'+s[3].map(function(a){var u='https://docs.google.com/spreadsheets/d/'+s[2];return'<div><b>'+a[0]+'</b><a class="b" target="_blank" rel="noopener" href="'+u+'/edit'+(a[1]===''?'':'#gid='+a[1])+'">Buka</a><a class="b" target="_blank" rel="noopener" href="'+u+'/export?format=xlsx'+(a[1]===''?'':'&gid='+a[1])+'">Unduh Excel</a></div>'}).join('')+'</div></section>'}).join('')},
  operator:function(){bingkai()}
 };
 /* Alamat sheet sama dengan menu Data di dashboard berjalan. Isinya tetap dijaga izin akun Google. */
-var SHEET=[['Database utama LD','Master aset, Opr Code, paddock, dan ameliorant','1EX3EaAKV7RpJjUpROteoXX0dn-lGcc0846x7xWj0Q6I',[['Unit dan implement',2124882999],['Opr Code',949990388],['Padanan Opr Code',190260103],['Paddock',141314220],['Pekerjaan',1625206374],['WO',377300751],['Ameliorant',1582032291],['Material Code',280631015],['Pasangan unit dan implement',190260104],['RKB dan RKT',551185192]]],['BKM','Buku kerja mandor, database terpisah','1QnkMI0Q7pOvc49yTm_aaKwvvkHJ98J-bmiq4yQndg7g',[['Dashboard BKM',1893856132],['BKM Mandor',180699772],['BKM Bahan',1762826943],['Rekap Absensi',1603858074]]]];
+var SHEET=[['Database utama LD','Satu sumber untuk RKH, absensi, tugas, P2H, timesheet, dan BBM','1EX3EaAKV7RpJjUpROteoXX0dn-lGcc0846x7xWj0Q6I',[['RKH',2090975728],['Unit dan implement',2124882999],['Opr Code',949990388],['Padanan Opr Code',190260103],['Paddock',141314220],['Pekerjaan',1625206374],['WO',377300751],['Ameliorant',1582032291],['Material Code',280631015],['Pasangan unit dan implement',190260104],['RKB dan RKT',551185192]]],['LD Kelola','Laporan breakdown, servis, suku cadang, BAST, dan permintaan barang','15HQuEWkutthmcB1x2Cs7EppN3lAsbgZH0xTnIpjLa7g',[['Semua tab','']]],['BKM','Buku kerja mandor, database terpisah','1QnkMI0Q7pOvc49yTm_aaKwvvkHJ98J-bmiq4yQndg7g',[['Dashboard BKM',1893856132],['BKM Mandor',180699772],['BKM Bahan',1762826943],['Rekap Absensi',1603858074]]]];
 function gps(){var G=data.gps,W={},IM={};if(G){(G.im||[]).forEach(function(a){IM[String(a[0]).toUpperCase()]=a[1]});(G.w||[]).forEach(function(r){var k=uJD(r[4]);if(!k.u)return;var c=W[k.u];if(!c||r[1]>c.t)c=W[k.u]={t:r[1],pad:r[2]||'',i:k.i,ha:0};if(r[1]===c.t)c.ha+=num(r[5])})}
  return(data.induk.unit||[]).filter(function(a){return a[1]==='U'&&/tr\d/i.test(a[0])}).map(function(a){var u=String(a[0]).toUpperCase(),jd=/deere/i.test(a[4]||''),w=jd?W[u]:null;return{k:a[0],b:[a[4],a[3]].filter(Boolean).join(' '),i:w?IM[w.i]||w.i:'',pad:w?pdk(w.pad):'',ha:w?w.ha:0,t:w?w.t:'',s:!jd?['of','Bukan John Deere']:w&&w.t===H.t?['ok','Bekerja']:w?['sb','Terakhir '+tglS(w.t)]:['of','Belum terekam']}}).sort(function(a,b){return b.t.localeCompare(a.t)||a.k.localeCompare(b.k)})}
 /* pembanding GPS untuk laporan "RKH dibanding GPS JD Ops" */
@@ -243,7 +247,7 @@ function ambil(baru){if(rkh.jalan||!kode)return;rkh.jalan=true;$('rl').disabled=
   if(!j||!j.ok){if(j&&(j.kode==='kode'||j.kode==='belum')){data=null;return gerbang(j.pesan)}rkh.galat=j?j.pesan||'Server RKH menolak permintaan.':'Tidak ada koneksi ke server RKH.';if(data)status();else set('gm',rkh.galat+' Coba lagi.');return}
   if(baru)ls(KK,kode);var n=wit();rkh.jam=p2(n.getUTCHours())+'.'+p2(n.getUTCMinutes());rkh.galat='';rkh.integrasi=!!j.integrasi;if(j.data){data=j.data;data.induk=data.induk||{};data.rkh=data.rkh||[];
    /* Simpanan ini dipakai bersama halaman RKH, jadi hanya diisi jawaban server RKH asli. */
-   if(!j.integrasi)ls(KC,{hash:j.hash||'',data:data})}
+   if(!j.integrasi)ls(KC,{hash:j.hash||'',data:data});satukan(data)}
   $('gate').hidden=true;$('app').hidden=false;gambar();if(baru||op.tgl!==tgl())ambilOp(baru)}
  function cadangan(){minta(RKH_API,{aksi:'baca',kode:kode,hash:''},60000,selesai)}
  if(Date.now()<rkh.coba)return cadangan();
@@ -287,6 +291,6 @@ var tr;addEventListener('resize',function(){clearTimeout(tr);tr=setTimeout(funct
 var MODUL={data:function(){return data},E:E,num:num,nf:nf,has:has,kn:kn,iso:iso,wit:wit,plus:plus,tglS:tglS,tglP:tglP,done:done,bd:bd,opr:opr,jmlU:jmlU,petaPad:petaPad,luas:luasR,jns:jns,beda:beda,cocok:cocok,TANPA:TANPA,gps:function(){return gpsBanding()},segar:function(){if(!data||!H)return;if(hal==='dashboard')GPAModul.kartuCuaca();else if(/cuaca|kesehatan|pekerjaan/.test(hal))halGambar[hal]();gambarTunda()}};
 GPALaporan.pasang(MODUL);GPAModul.pasang(MODUL);
 buka(location.hash.slice(1)||'dashboard');
-if(kode){var c=ls(KC);if(c&&c.data&&c.data.rkh){data=c.data;$('app').hidden=false;gambar()}else gerbang('Memuat data…');ambil();ambilOp()}else gerbang();
+if(kode){var c=ls(KC);if(c&&c.data&&c.data.rkh){data=satukan(c.data);$('app').hidden=false;gambar()}else gerbang('Memuat data…');ambil();ambilOp()}else gerbang();
 setTimeout(function(){hitungSetuju();setInterval(hitungSetuju,5000)},3000);
 })();
