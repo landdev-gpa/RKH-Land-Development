@@ -19,9 +19,10 @@ window.GPAUnduh = (() => {
       ws.getCell('A2').value = (o.info || []).filter(x => x[1]).map(x => x[0] + ': ' + x[1]).join('   |   '); ws.getCell('A2').font = { name: 'Arial', size: 10, color: { argb: 'FF4D6356' } };
       ws.getRow(1).height = 24;
       const h = ws.getRow(H); t.kolom.forEach((k, j) => { const c = h.getCell(j + 1); c.value = k; c.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: HIJAU } }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; }); h.height = 32;
-      t.baris.forEach((b, r) => { const w = ws.getRow(H + 1 + r); b.forEach((v, j) => { const c = w.getCell(j + 1); c.value = nilai(v); c.font = { name: 'Arial', size: 10 }; c.border = { bottom: garis, right: garis, left: garis }; c.alignment = { vertical: 'top', horizontal: typeof v === 'number' ? 'right' : 'left', wrapText: String(nilai(v)).length > 45 }; if (typeof v === 'number') c.numFmt = Number.isInteger(v) ? '#,##0' : '#,##0.00'; if (r % 2) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F8F2' } }; }); });
+      t.baris.forEach((b, r) => { const w = ws.getRow(H + 1 + r); b.forEach((v, j) => { const c = w.getCell(j + 1); c.value = nilai(v); c.font = { name: 'Arial', size: 10 }; c.border = { bottom: garis, right: garis, left: garis }; c.alignment = { vertical: 'top', horizontal: typeof v === 'number' ? 'right' : 'left', wrapText: true }; if (typeof v === 'number') c.numFmt = Number.isInteger(v) ? '#,##0' : '#,##0.00'; if (r % 2) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F8F2' } }; }); });
       if (!t.baris.length) ws.getCell(H + 1, 1).value = 'Tidak ada data untuk pilihan ini';
       t.kolom.forEach((k, j) => { let m = Math.max(k.length * .8, 9); t.baris.slice(0, 400).forEach(b => { m = Math.max(m, String(nilai(b[j])).length); }); ws.getColumn(j + 1).width = Math.min(48, m + 3); });
+      t.baris.forEach((b,i)=>{const lines=Math.max(1,...b.map((v,j)=>String(nilai(v)).split(/\r?\n/).reduce((n,s)=>n+Math.max(1,Math.ceil(s.length/Math.max(6,ws.getColumn(j+1).width-3))),0)));ws.getRow(H+1+i).height=Math.min(405,lines*16+5)});
       ws.autoFilter = { from: { row: H, column: 1 }, to: { row: H + Math.max(1, t.baris.length), column: n } };
     });
     return wb;

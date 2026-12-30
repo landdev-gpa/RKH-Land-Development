@@ -135,6 +135,7 @@ function paketB(){
  });
  const sum=(A,k)=>{const v=A.filter(r=>has(r[k]));return v.length?nf(v.reduce((n,r)=>n+num(r[k]),0),2)+(v.length<A.length?' (sebagian)':''):'—'};
  const R=B.map(b=>b.r),info=[['Tanggal',tglP(tgl())],['Shift',shift?NSH[shift]:'Semua'],['Filter',[$('fr').value,$('qr').value,$('fd').selectedOptions[0].textContent].filter(Boolean).join(' · ')],['Jumlah',new Set(B.map(b=>b.x)).size+' RKH, '+B.length+' kegiatan, '+R.filter(done).length+' sudah realisasi'],['Total HK',sum(R,'rhk')+' aktual / '+sum(R,'hk')+' rencana']];
+ if(rkh.galat)info.push(['Sumber','Data tersimpan. Pembaruan gagal, periksa kelengkapan.']);
  const rekap={kolom:['Opr Code','Pekerjaan','Target (ha)','Hasil (ha)','Capaian'],baris:Array.from(groups.values(),A=>{let p=A.reduce((n,r)=>n+num(r.luas),0),a=A.reduce((n,r)=>n+num(r.rluas),0);
  return [A[0].opr_code||'—',A[0].keg,sum(A,'luas'),sum(A,'rluas'),A.every(r=>has(r.luas)&&has(r.rluas))&&p>0&&!B.some(b=>A.includes(b.r)&&num(b.r.luas)>0&&Math.abs(num(b.r.luas)-num(luasR(b.x,b.r).b))<.005)?nf(a/p*100,2)+'%':'—']})};
  const t={nama:'RKH dan Realisasi',kolom,baris};
@@ -146,9 +147,9 @@ function formatBAction(){
  const msg=D.createElement('p');msg.id='wordFormatBStatus';msg.className='mut';msg.setAttribute('role','status');$('tr').insertAdjacentElement('beforebegin',msg);
  for(const [id,title,type] of [['waFormatB','WhatsApp','wa'],['wordFormatB','Word Format B','docx']]){
  const btn=D.createElement('button');btn.id=id;btn.type='button';btn.className='kc';btn.textContent=title;anchor.insertAdjacentElement('afterend',btn);
- btn.onclick=async()=>{btn.disabled=true;msg.textContent='Menyiapkan laporan…';try{await GPAUnduh.formatB(paketB(),type);msg.textContent=type==='wa'?'':'Word Format B siap diunduh.'}catch(e){msg.textContent=e.message}finally{btn.disabled=false}};
+ btn.onclick=async()=>{btn.dataset.making='1';btn.disabled=true;msg.textContent='Menyiapkan laporan…';try{await GPAUnduh.formatB(paketB(),type);msg.textContent=type==='wa'?'':'Word Format B siap diunduh.'}catch(e){msg.textContent=e.message}finally{delete btn.dataset.making;btn.disabled=false;syncReportButtons()}};
  }}
- $('wordFormatB').hidden=$('waFormatB').hidden=!rkhBRows().length;
+ $('wordFormatB').hidden=$('waFormatB').hidden=!rkhBRows().length;syncReportButtons();
 }
 function unduhTabel(w){if(w==='tr')return GPAUnduh.buka(paketB());var o=TB[w];if(!o||!o.baris.length)return;GPAUnduh.buka({judul:o.judul,berkas:o.judul.replace(/\W+/g,'_')+'_'+tgl(),info:[['Tanggal',tglP(tgl())],['Shift',shift?NSH[shift]:'Semua']],tabel:[{nama:o.judul.slice(0,31),kolom:o.kolom.map(function(k){return k[0]}),baris:o.baris.map(function(r){return r.map(function(c){var v=c&&typeof c==='object'?c.v:c;return v===undefined||v===null?'':v})})}]})}
 
@@ -158,7 +159,14 @@ function gambar(){if(!data)return;H=hitung();var o=H;
  [['','sAll',o.semua.length],['1','s1',o.shf['1']],['2','s2',o.shf['2']],['3','s3',o.shf['3']],['non','sN',o.shf.non]].forEach(function(a){var b=$(a[1]);b.setAttribute('aria-pressed',String(shift===a[0]));b.querySelector('i').textContent=a[2]});
  var hd=halGambar[hal];if(hd)hd();gambarTunda();status()}
 function gambarOp(){if(!data||!H)return;var g=halGambar[hal];if(hal==='dashboard'){kpiOp();tabelOp();lokasi()}else if(hal==='asisten'&&g)g();gambarTunda();status()}
-function status(){var e=$('st'),b=rkh.galat;e.textContent=rkh.jalan&&!rkh.jam?'Memuat data terbaru…':b?b+(rkh.jam?' Menampilkan data pukul '+rkh.jam+'.':' Menampilkan data tersimpan.'):'Data RKH pukul '+rkh.jam+' WIT';e.className=b?'bad':'';$('dot').className='dot '+(b?'no':rkh.jam?'ok':'')}
+function syncReportButtons(){
+ const wait=!rkh.jam&&rkh.jalan;
+ for(const b of [$('wordFormatB'),$('waFormatB'),D.querySelector('[data-unduh="tr"]')])if(b&&!b.dataset.making)b.disabled=wait;
+ const m=$('wordFormatBStatus');
+ if(m&&wait)m.textContent='Menunggu data RKH terbaru sebelum ekspor…';
+ else if(m&&m.textContent.startsWith('Menunggu data RKH'))m.textContent=rkh.galat?'Data tersimpan digunakan. Periksa kelengkapan laporan.':'';
+}
+function status(){syncReportButtons();var e=$('st'),b=rkh.galat;e.textContent=rkh.jalan&&!rkh.jam?'Memuat data terbaru…':b?b+(rkh.jam?' Menampilkan data pukul '+rkh.jam+'.':' Menampilkan data tersimpan.'):'Data RKH pukul '+rkh.jam+' WIT';e.className=b?'bad':'';$('dot').className='dot '+(b?'no':rkh.jam?'ok':'')}
 
 function dashboard(){var o=H,j=o.job;
  var pk=$('pj');pk.innerHTML=o.KJ.map(function(z){return'<option value="'+E(z.c)+'"'+(j&&z.c===j.c?' selected':'')+'>'+E(z.n)+'</option>'}).join('')||'<option>Belum ada pekerjaan</option>';pk.disabled=o.KJ.length<2;
