@@ -1,1124 +1,129 @@
 <!DOCTYPE html>
-<html lang="id" data-t="emerald-gold">
+<html lang="id" data-t="emas">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GPA Land — Land Development Monitoring System v2.0</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#071913">
+<title>GPA Land</title>
+<link rel="icon" href="ikon/gpa-192.png">
+<link rel="stylesheet" href="ld-tema.css?v=2">
 <style>
-:root{
-  --bg:#071913;
-  --bg-fx:
-    radial-gradient(ellipse 60% 50% at 80% 10%,rgba(229,193,88,.11),transparent 60%),
-    radial-gradient(ellipse 55% 45% at 12% 85%,rgba(19,56,42,.55),transparent 62%),
-    linear-gradient(180deg,#06140f 0%,#0a2219 52%,#071913 100%);
-  --sb:rgba(7,24,18,.94);
-  --sf:rgba(13,40,30,.82);
-  --sf2:rgba(19,56,42,.72);
-  --bd:rgba(212,175,55,.18);
-  --bd2:rgba(229,193,88,.42);
-  --bd-em:rgba(111,163,122,.22);
-  --tx:#f2f6f3;
-  --mt:#9ab6a8;
-  --gold:#E5C158;
-  --gold2:#D4AF37;
-  --gold-dk:#0D281E;
-  --em:#0D281E;
-  --em2:#13382A;
-  --sage:#6FA37A;
-  --sage2:#4E7F5B;
-  --soil:#9A6B42;
-  --soil2:#B88656;
-  --ok-bg:rgba(111,163,122,.20);
-  --ok-tx:#a7d9b0;
-  --wn-bg:rgba(229,193,88,.18);
-  --wn-tx:#f2d679;
-  --er-bg:rgba(224,108,101,.18);
-  --er-tx:#f7a6a1;
-  --info-bg:rgba(104,173,196,.18);
-  --info-tx:#a5dce8;
-  --sh:0 12px 32px rgba(0,0,0,.38);
-  --r:16px;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;min-height:100%;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
-body{background:var(--bg);background-image:var(--bg-fx);background-attachment:fixed;overflow-x:hidden}
-button,input,select{font:inherit;color:inherit}
-a{color:inherit}
-
-/* Layout */
-.app{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
-.sb{
-  position:sticky;top:0;height:100vh;overflow-y:auto;
-  background:var(--sb);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border-right:1px solid var(--bd);
-  padding:16px 12px 24px;display:flex;flex-direction:column;gap:3px;z-index:40;
-}
-.sb::-webkit-scrollbar{width:5px}
-.sb::-webkit-scrollbar-thumb{background:rgba(212,175,55,.24);border-radius:9px}
-.sb-brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px;border-bottom:1px solid var(--bd);margin-bottom:8px}
-.sb-logo{
-  width:38px;height:38px;border-radius:11px;flex-shrink:0;
-  background:linear-gradient(135deg,var(--em2),var(--em));
-  border:1px solid var(--bd2);display:grid;place-items:center;
-  box-shadow:0 0 18px rgba(229,193,88,.18);
-}
-.sb-brand b{display:block;font-size:15px;letter-spacing:.25px;color:#fff}
-.sb-brand span{display:block;font-size:10.5px;color:var(--gold)}
-.sb-sec{font-size:10px;font-weight:700;letter-spacing:.12em;color:rgba(229,193,88,.72);padding:12px 10px 4px;text-transform:uppercase}
-.nav-btn{
-  width:100%;display:flex;align-items:center;gap:10px;
-  padding:8.5px 12px;border-radius:11px;border:1px solid transparent;
-  background:transparent;color:#d2e4da;font-size:12.8px;font-weight:500;
-  cursor:pointer;text-align:left;text-decoration:none;transition:.16s ease;
-}
-.nav-btn svg{width:15.5px;height:15.5px;flex-shrink:0;opacity:.85;stroke:var(--sage)}
-.nav-btn:hover{background:rgba(229,193,88,.08);border-color:rgba(229,193,88,.18);color:#fff}
-.nav-btn:hover svg{stroke:var(--gold);opacity:1}
-.nav-btn.on{
-  background:linear-gradient(135deg,var(--gold),var(--gold2));
-  color:var(--gold-dk);font-weight:800;border-color:rgba(255,235,168,.65);
-  box-shadow:0 6px 20px rgba(212,175,55,.28);
-}
-.nav-btn.on svg{opacity:1;stroke:var(--gold-dk)}
-.nav-link-list{display:flex;flex-direction:column;gap:3px;padding:4px 2px 0}
-.ql-item{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:6.5px 10px;border-radius:9px;text-decoration:none;
-  font-size:11.3px;color:var(--mt);border:1px solid transparent;transition:.15s;
-}
-.ql-item:hover{background:rgba(229,193,88,.08);border-color:rgba(229,193,88,.22);color:#fff}
-.ql-item .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0;opacity:.8}
-.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:35;backdrop-filter:blur(2px)}
-
-/* Main area */
-.main{display:flex;flex-direction:column;min-width:0}
-
-/* Top Header */
-.top{
-  position:sticky;top:0;z-index:30;
-  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  padding:12px 20px;
-  background:rgba(7,25,19,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--bd);
-}
-.top-l{display:flex;align-items:center;gap:12px;min-width:0}
-.hamb{
-  display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);
-  background:var(--sf2);align-items:center;justify-content:center;cursor:pointer;
-}
-.brand-ic{
-  width:42px;height:42px;border-radius:12px;flex-shrink:0;
-  background:linear-gradient(135deg,var(--em2),var(--em));
-  border:1px solid var(--bd2);display:grid;place-items:center;
-  box-shadow:0 0 22px rgba(229,193,88,.20);
-}
-.top-title{min-width:0}
-.top-title h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:#fff}
-.top-title h1 em{font-style:normal;color:var(--gold)}
-.top-title .sub{font-size:11.5px;color:#d6e6dd;font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top-title .co{font-size:10.5px;color:var(--mt)}
-.top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.icon-btn,.act-btn{
-  display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;
-  border-radius:10px;border:1px solid var(--bd);background:var(--sf2);
-  color:#eef4f0;font-size:12px;font-weight:600;cursor:pointer;transition:.16s;
-  backdrop-filter:blur(10px);
-}
-.icon-btn:hover,.act-btn:hover{border-color:var(--gold);background:rgba(25,71,53,.9);color:#fff}
-.icon-btn{width:38px;padding:0;justify-content:center;position:relative}
-.badge-cnt{
-  position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;
-  border-radius:99px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--gold-dk);
-  font-size:10px;font-weight:800;display:grid;place-items:center;
-  border:2px solid var(--bg);
-}
-.clock-box{
-  display:flex;flex-direction:column;align-items:flex-end;justify-content:center;
-  padding:4px 12px;border-radius:10px;border:1px solid var(--bd);
-  background:rgba(13,40,30,.84);min-width:130px;line-height:1.15;
-}
-.clock-box .dt{font-size:10px;color:var(--mt)}
-.clock-box .tm{font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.03em;font-variant-numeric:tabular-nums}
-.status-dot{width:8px;height:8px;border-radius:50%;background:#6c7d75;display:inline-block}
-.status-dot.live{background:var(--gold);box-shadow:0 0 8px var(--gold)}
-
-/* Content container */
-.content{padding:16px 20px 30px;display:flex;flex-direction:column;gap:14px;max-width:1700px;width:100%;margin:0 auto}
-.view.hd{display:none!important}
-
-/* Glass Card */
-.card{
-  background:linear-gradient(160deg,rgba(19,56,42,.80),rgba(13,40,30,.88));
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border:1px solid var(--bd);border-radius:var(--r);
-  box-shadow:var(--sh);padding:15px 16px;min-width:0;
-}
-.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.card-h h2{margin:0;font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
-.card-h h2 small{font-size:11px;font-weight:500;color:var(--mt)}
-.pill-tag{
-  font-size:10.5px;padding:3px 9px;border-radius:99px;
-  background:rgba(229,193,88,.12);border:1px solid var(--bd2);
-  color:var(--gold);font-weight:700;
-}
-
-/* Approval & Shift Bar */
-.bar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:11px 14px;border-radius:14px;
-  background:var(--sf);backdrop-filter:blur(14px);border:1px solid var(--bd);
-}
-.bar-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.appr-txt{font-size:13px;font-weight:600;color:#eaf2ed;display:flex;align-items:center;gap:8px}
-.appr-txt .num{
-  display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;
-  border-radius:99px;background:rgba(229,193,88,.16);border:1px solid rgba(229,193,88,.45);
-  color:var(--gold);font-size:11.5px;font-weight:800;
-}
-.btn-approve{
-  height:32px;padding:0 14px;border-radius:9px;border:1px solid rgba(229,193,88,.5);
-  background:linear-gradient(135deg,var(--em2),#1a4d3a);color:var(--gold);
-  font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
-  transition:.15s;box-shadow:0 4px 12px rgba(0,0,0,.28);
-}
-.btn-approve:hover{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--gold-dk)}
-.shifts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.sh-pill{
-  padding:6px 12px;border-radius:99px;border:1px solid var(--bd-em);
-  background:rgba(13,40,30,.75);color:#cfe0d6;font-size:11.5px;font-weight:600;
-  cursor:pointer;transition:.15s;white-space:nowrap;
-}
-.sh-pill:hover{border-color:var(--bd2);color:#fff}
-.sh-pill.on{
-  background:linear-gradient(135deg,var(--gold),var(--gold2));
-  color:var(--gold-dk);border-color:rgba(255,235,168,.72);font-weight:800;
-  box-shadow:0 4px 14px rgba(212,175,55,.28);
-}
-
-/* KPI Row */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.kpi{
-  display:flex;align-items:center;gap:12px;padding:14px 14px;
-  border-radius:var(--r);
-  background:linear-gradient(155deg,rgba(19,56,42,.82),rgba(13,40,30,.9));
-  backdrop-filter:blur(14px);
-  border:1px solid var(--bd);box-shadow:var(--sh);min-width:0;position:relative;overflow:hidden;
-}
-.kpi::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(135deg,rgba(229,193,88,.07),transparent 58%);
-}
-.kpi-ic{
-  width:44px;height:44px;border-radius:12px;flex-shrink:0;
-  display:grid;place-items:center;
-  background:rgba(229,193,88,.12);border:1px solid rgba(229,193,88,.34);
-  color:var(--gold);
-}
-.kpi-ic svg{width:22px;height:22px}
-.kpi-b{min-width:0}
-.kpi-l{font-size:11.5px;color:var(--mt);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi-v{font-size:21px;font-weight:800;color:#fff;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
-.kpi-s{font-size:10.5px;color:var(--sage);margin-top:2px;font-weight:600}
-
-/* Middle 3-col Row: Map 55% | Aktivitas 25% | Cuaca 20% */
-.mid-grid{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,25fr) minmax(0,20fr);gap:14px}
-
-/* Progress Bars (Aktivitas Pekerjaan) */
-.act-list{display:flex;flex-direction:column;gap:12px}
-.act-item .act-top{display:flex;justify-content:space-between;align-items:center;font-size:12.2px;margin-bottom:5px;gap:6px}
-.act-item .act-top b{color:#eef5f0;font-weight:600}
-.act-item .act-top span{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--bd-em)}
-.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--gold));width:0%;transition:width .35s ease}
-.fill.sage{background:linear-gradient(90deg,var(--sage2),var(--sage))}
-.fill.soil{background:linear-gradient(90deg,#7a5130,var(--soil2))}
-.fill.mix{background:linear-gradient(90deg,var(--sage),var(--gold))}
-.fill.em{background:linear-gradient(90deg,#1f5e45,#6FA37A)}
-
-/* CSS Polygon Paddock Map (Main Visual Panel) */
-.map-wrap{
-  position:relative;height:278px;border-radius:12px;overflow:hidden;
-  border:1px solid var(--bd);
-  background:
-    linear-gradient(rgba(229,193,88,.06) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(229,193,88,.06) 1px,transparent 1px),
-    radial-gradient(circle at 48% 45%,#153b2c,#091f17 78%);
-  background-size:28px 28px,28px 28px,100% 100%;
-}
-.map-stage{position:absolute;inset:0;transform-origin:center center;transition:transform .25s ease}
-.poly{
-  position:absolute;border:1.5px solid rgba(255,255,255,.22);
-  display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:.03em;
-  color:rgba(255,255,255,.92);text-shadow:0 1px 5px rgba(0,0,0,.65);transition:.2s;
-}
-.poly:hover{filter:brightness(1.22);z-index:2}
-.poly.sage{background:rgba(111,163,122,.34);border-color:rgba(155,204,165,.58);clip-path:polygon(6% 0,96% 8%,100% 88%,0 100%)}
-.poly.soil{background:rgba(154,107,66,.38);border-color:rgba(210,164,118,.62);clip-path:polygon(0 12%,90% 0,100% 85%,12% 100%)}
-.poly.gold{background:rgba(212,175,55,.28);border-color:rgba(229,193,88,.62);clip-path:polygon(10% 6%,100% 0,88% 96%,0 88%)}
-.map-wrap.no-grid{background-image:radial-gradient(circle at 48% 45%,#153b2c,#091f17 78%)}
-.map-ctrls{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:5px;z-index:5}
-.m-btn{
-  width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);
-  background:rgba(13,40,30,.90);color:#f3f6f4;font-size:14px;font-weight:700;
-  display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);transition:.15s;
-}
-.m-btn:hover{border-color:var(--gold);color:var(--gold)}
-.map-legend{
-  position:absolute;bottom:10px;left:10px;display:flex;gap:10px;flex-wrap:wrap;z-index:5;
-  padding:5px 10px;border-radius:8px;background:rgba(7,25,19,.86);border:1px solid var(--bd);font-size:10.5px;color:#dce8e1;
-}
-.map-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.map-empty{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;
-  padding:9px 15px;border-radius:10px;background:rgba(7,25,19,.88);
-  border:1px dashed rgba(229,193,88,.48);color:#e4eee8;font-size:11.5px;text-align:center;
-  max-width:82%;pointer-events:none;
-}
-.map-pin{
-  position:absolute;transform:translate(-50%,-100%);z-index:6;
-  padding:3px 8px;border-radius:7px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--gold-dk);
-  font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45);
-  border:1px solid rgba(255,245,205,.85);
-}
-
-/* Weather Card */
-.wx-box{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;min-height:238px;padding:18px 12px;border-radius:12px;
-  background:linear-gradient(180deg,rgba(19,56,42,.55),rgba(7,25,19,.55));
-  border:1px dashed var(--bd2);gap:10px;
-}
-.wx-ic{
-  width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(229,193,88,.12);border:1px solid rgba(229,193,88,.35);color:var(--gold);
-}
-.wx-status{font-size:12.5px;font-weight:700;color:#f0f6f2;line-height:1.35}
-.wx-code{font-size:11px;color:var(--mt)}
-.wx-meta{
-  font-size:10px;color:var(--gold);padding:4px 9px;border-radius:99px;
-  background:rgba(229,193,88,.08);border:1px solid var(--bd);
-}
-
-/* Lower-Middle 2-col Row */
-.low-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
-.btn-add-rkh{
-  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;
-  background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--gold-dk);
-  text-decoration:none;font-size:12px;font-weight:800;border:1px solid rgba(255,235,168,.7);
-  box-shadow:0 4px 14px rgba(212,175,55,.26);transition:.15s;
-}
-.btn-add-rkh:hover{filter:brightness(1.06)}
-.rkh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-/* Dark Emerald Cards with Warm Brown Land Top Strip */
-.asg-card{
-  position:relative;overflow:hidden;
-  background:linear-gradient(160deg,var(--em2),var(--em));
-  color:var(--tx);border-radius:12px;padding:13px 13px 12px;
-  box-shadow:0 8px 20px rgba(0,0,0,.28);
-  border:1px solid var(--bd-em);
-  border-top:3px solid var(--soil2);
-}
-.asg-card .a-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.asg-card .a-name{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:#fff}
-.asg-card .av{
-  width:28px;height:28px;border-radius:50%;
-  background:linear-gradient(135deg,var(--soil2),var(--soil));
-  border:1px solid rgba(229,193,88,.45);
-  color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0;
-}
-.asg-card .a-loc{font-size:11px;color:var(--mt);margin-bottom:8px}
-.asg-card .a-nums{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:5px}
-.asg-card .tr{height:7px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;border:1px solid rgba(111,163,122,.16)}
-.asg-card .fl{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sage),var(--gold))}
-.st-chip{font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.st-chip.done{background:var(--ok-bg);color:var(--ok-tx);border:1px solid rgba(111,163,122,.35)}
-.st-chip.run{background:var(--wn-bg);color:var(--wn-tx);border:1px solid rgba(229,193,88,.35)}
-
-/* Rekap + Ring */
-.rekap-body{display:grid;grid-template-columns:1fr 164px;gap:14px;align-items:center}
-.rekap-rows{display:flex;flex-direction:column;gap:8px}
-.r-row{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:8px 11px;border-radius:10px;background:rgba(7,25,19,.52);border:1px solid var(--bd-em);
-  font-size:12.5px;
-}
-.r-row span{color:var(--mt)}
-.r-row b{color:#fff;font-variant-numeric:tabular-nums}
-.r-row b.hl{color:var(--gold)}
-.ring-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.ring-svg{width:146px;height:146px;transform:rotate(-90deg)}
-.ring-wrap{position:relative;width:146px;height:146px;display:grid;place-items:center}
-.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.ring-label b{font-size:26px;font-weight:800;color:var(--gold);line-height:1}
-.ring-label span{font-size:10.5px;color:var(--mt);margin-top:3px;font-weight:600}
-
-/* Table */
-.tbl-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.inp,.sel{
-  height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--bd);
-  background:rgba(7,25,19,.78);color:#eef4f0;font-size:12px;outline:none;
-}
-.inp::placeholder{color:rgba(154,182,168,.65)}
-.inp:focus,.sel:focus{border-color:var(--gold)}
-.inp{min-width:220px}
-.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--bd)}
-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:860px}
-thead th{
-  text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;
-  color:var(--gold);background:rgba(7,25,19,.86);border-bottom:1px solid var(--bd);white-space:nowrap;
-}
-tbody td{padding:10px 12px;border-bottom:1px solid rgba(111,163,122,.12);color:#e9f2ec;vertical-align:middle}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:rgba(229,193,88,.05)}
-.prog-cell{display:flex;align-items:center;gap:8px;min-width:120px}
-.prog-cell .track{flex:1;height:6px}
-.prog-cell span{font-size:11.5px;font-weight:700;color:var(--gold);width:36px;text-align:right;font-variant-numeric:tabular-nums}
-.bg{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;white-space:nowrap}
-.bg.ok{background:var(--ok-bg);color:var(--ok-tx)}
-.bg.wn{background:var(--wn-bg);color:var(--wn-tx)}
-.bg.er{background:var(--er-bg);color:var(--er-tx)}
-.empty-msg{
-  padding:24px 14px;text-align:center;color:var(--mt);font-size:12.5px;
-  border:1px dashed rgba(212,175,55,.28);border-radius:12px;background:rgba(7,25,19,.42);
-}
-
-/* Drawer Panels (Notifications & Approvals) */
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;backdrop-filter:blur(4px);align-items:flex-start;justify-content:flex-end;padding:16px}
-.modal-bg.op{display:flex}
-.panel{
-  width:min(420px,100%);max-height:calc(100vh - 32px);overflow-y:auto;
-  background:var(--em);border:1px solid var(--bd2);border-radius:16px;
-  box-shadow:0 24px 60px rgba(0,0,0,.58);padding:16px;display:flex;flex-direction:column;gap:12px;
-}
-.panel-h{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);padding-bottom:10px}
-.panel-h h3{margin:0;font-size:15px;color:#fff}
-.panel-x{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-size:16px}
-.p-item{padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--bd);font-size:12.5px}
-
-/* Links Grid */
-.links-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.link-card{
-  display:block;text-decoration:none;padding:12px 14px;border-radius:12px;
-  background:rgba(7,25,19,.52);border:1px solid var(--bd);transition:.16s;
-}
-.link-card:hover{border-color:var(--gold);background:rgba(229,193,88,.08)}
-.link-card b{color:var(--gold);font-size:13px;display:block}
-.link-card span{color:var(--mt);font-size:10.5px;word-break:break-all;display:block;margin-top:4px}
-
-/* Footer note */
-.foot{font-size:11px;color:rgba(154,182,168,.68);text-align:center;padding-top:4px}
-
-/* Responsive */
-@media(max-width:1280px){
-  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .mid-grid{grid-template-columns:1.5fr 1fr}
-  .mid-grid .wx-card{grid-column:span 2}
-}
-@media(max-width:980px){
-  .app{grid-template-columns:1fr}
-  .sb{position:fixed;left:-272px;top:0;width:262px;transition:left .22s ease}
-  .sb.op{left:0}
-  .sb-overlay.op{display:block}
-  .hamb{display:inline-flex}
-  .low-grid,.mid-grid{grid-template-columns:1fr}
-  .mid-grid .wx-card{grid-column:auto}
-}
-@media(max-width:640px){
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rekap-body{grid-template-columns:1fr}
-  .top{padding:10px 12px}
-  .content{padding:12px}
-  .clock-box{display:none}
-  .inp{min-width:100%;flex:1}
-}
-@media print{
-  .sb,.top-r,.bar,.map-ctrls,.tbl-tools,.hamb{display:none!important}
-  .app{grid-template-columns:1fr}
-  body{background:#fff;color:#000}
-  .card,.kpi{box-shadow:none;border:1px solid #ccc;background:#fff;color:#000}
-  .card-h h2,.kpi-v,.r-row b,tbody td{color:#000}
-}
+:root{color-scheme:dark;--bg:#071913;--sb:#06150f;--pan:#0f2d22;--pan2:#153a2c;--pop:#123427;--bd:rgba(212,175,55,.2);--bd2:rgba(229,193,88,.5);--ink:#f2f6f3;--mut:#a9c2b5;--trk:rgba(255,255,255,.11);--real:#6FA37A;--plan:#B88656;--ac:#E5C158;--act:#E5C158;--on:#0D281E;--ok:#a7d9b0;--warn:#f2d679;--bad:#ffaaa3;--info:#a5dce8;--k1:#17382a;--k2:#152f3f;--k3:#3b2f12;--k4:#2b2a40;--k5:#42212a;--nh:#17382a;--nk:#3b2f12;--nm:#43201d;--kep:#06150f;--grid:rgba(255,255,255,.1)}
+html[data-t=terang]{color-scheme:light;--bg:#eef2ea;--sb:#0D281E;--pan:#fff;--pan2:#f1f4ec;--pop:#fff;--bd:#d3dbcd;--bd2:#a37c14;--ink:#12291e;--mut:#4d6055;--trk:#dfe6da;--real:#3f7d4e;--plan:#a06a35;--ac:#7a5a06;--act:#13382A;--on:#fff;--ok:#1d6333;--warn:#7a4f00;--bad:#a8231a;--info:#1c5278;--k1:#e4f6e2;--k2:#e0effb;--k3:#fcf4d3;--k4:#ebe5fb;--k5:#fbe4e8;--nh:#dff3e5;--nk:#fdf0d2;--nm:#fde6e3;--kep:#13382A;--grid:#dfe6da}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p,dl,dd{margin:0}h1{font-size:20px;font-weight:700;line-height:1.2}h2{font-size:16px;font-weight:700;line-height:1.25}small{font-size:13px}
+button,input,select,a.b{font:inherit;color:var(--ink);background:var(--pan2);border:1px solid var(--bd);border-radius:10px;min-height:44px;padding:6px 14px}
+button,a.b{cursor:pointer;font-weight:600}a.b{display:inline-flex;align-items:center;text-decoration:none}button:disabled{opacity:.6;cursor:default}
+select{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(-45deg,transparent 50%,var(--mut) 50%);background-size:6px 6px;background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-repeat:no-repeat}option,optgroup{background:var(--pop);color:var(--ink)}
+input::placeholder{color:var(--mut);opacity:1}button:hover,a.b:hover{border-color:var(--ac)}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pri,a.b.pri{background:var(--act);color:var(--on);border-color:transparent}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mut{color:var(--mut)}.bad{color:var(--bad)!important}a{color:var(--ac)}
+#gate{min-height:100vh;display:grid;place-items:center;padding:16px}#gate>div{width:100%;max-width:410px;background:var(--pan);border:1px solid var(--bd);border-radius:16px;overflow:hidden}#gate .ft{height:150px}#gate .t{padding:20px 22px 22px}#gate label{display:block;margin:14px 0 5px;color:var(--mut)}#gate input,#gate button{width:100%}#gate button{margin:12px 0 10px}#gm{color:var(--warn);min-height:22px}
+#app{display:grid;grid-template-columns:236px minmax(0,1fr)}
+.sisi{position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(229,193,88,.3) transparent;background:var(--sb);color:#dbe8e0;padding:14px 10px 24px;border-right:1px solid var(--bd);z-index:40}
+.mk{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}.mk span{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#13382A;border:1px solid rgba(229,193,88,.5);color:#E5C158}.mk b{display:block;color:#fff;font-size:17px;line-height:1.15}.mk small{color:#a9c2b5}
+.sisi h3{margin:14px 10px 4px;font-size:13px;font-weight:600;color:#d3b765}.sisi a,.sisi nav button{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:9px;background:none;color:#dbe8e0;font-weight:500;font-size:14.5px;text-align:left;text-decoration:none}.sisi svg{color:#8fb79a}.sisi a:hover,.sisi nav button:hover{background:rgba(229,193,88,.1);color:#fff}.sisi [aria-current]{background:#E5C158!important;color:#0D281E!important;font-weight:700}.sisi [aria-current] svg{color:#0D281E}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:35}
+.atas{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--bd)}.atas .j{flex:1}.atas .j small{color:var(--mut);display:block}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:7px}.dot.ok{background:#69c07c}.dot.no{background:#ec7468}
+.ik{width:44px;padding:0;display:grid;place-items:center;position:relative;flex:none}.ik i{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;border-radius:11px;background:#E5C158;color:#0D281E;font:700 12px/21px sans-serif;padding:0 5px}#hb{display:none}#jam{font-weight:700;color:var(--ac);white-space:nowrap}
+.isi{padding:16px 20px 32px;max-width:1720px;margin:0 auto}.isi>*+*{margin-top:14px}
+.p,.atasb{position:relative;background:var(--pan);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.hd{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}.hd h2{margin-right:auto}.hd small{color:var(--mut)}
+.atasb{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 14px}
+#stj{display:flex;align-items:center;gap:10px;color:var(--mut);margin-right:auto}#stN{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--trk);color:var(--ink)}#stj.ada{color:var(--ink);font-weight:600}#stj.ada #stN{background:var(--act);color:var(--on)}
+#fil{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}.tg{display:flex;align-items:center;border:1px solid var(--bd);border-radius:10px;background:var(--pan2);position:relative}.tg button{border:0;background:none;min-height:42px}.tg #mn,.tg #pl{width:42px;padding:0;font-size:22px}.tg #tgB{padding:0 4px;white-space:nowrap}.tg input{position:absolute;left:44px;bottom:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0}
+.sg{display:flex;gap:4px;padding:3px;border:1px solid var(--bd);border-radius:11px;background:var(--pan2)}.sg button{border:0;background:none;min-height:38px;padding:4px 12px;color:var(--mut);white-space:nowrap;flex:none}.sg button small{font-weight:400}.sg button i{font-style:normal;font-weight:700;margin-left:5px}.sg [aria-pressed=true]{background:var(--act);color:var(--on)}
+.kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.kpi .p{padding:14px 16px}.kpi small{display:block;color:var(--mut)}.kpi b{display:block;font-size:26px;line-height:1.2;letter-spacing:-.01em;margin:3px 0 2px;white-space:nowrap}.kpi .p:nth-child(2) b,.kpi .p:nth-child(3) b{color:var(--ac)}
+.pj{display:flex;align-items:center;gap:10px}.pj label{color:var(--mut)}.pj select{flex:0 1 340px;font-weight:600}
+.bar{display:block;height:8px;border-radius:5px;background:var(--trk);overflow:hidden}.bar i{display:block;height:100%;border-radius:5px;background:var(--real)}.bar.no i{background:#d9695f}#kPb .bar{margin:4px 0 3px}
+.tga{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,25fr) minmax(0,20fr);gap:14px}.dua{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:14px;align-items:start}
+#dn{display:flex;flex-wrap:wrap;gap:6px}.pt{position:relative;overflow:hidden;flex:1 1 128px;min-height:92px;padding:9px 11px;text-align:left;border-radius:8px;border:1px solid var(--c);background:var(--pan2);font-weight:400;line-height:1.3;isolation:isolate;--c:#B88656}.pt i{position:absolute;z-index:-1;left:0;right:0;bottom:0;background:var(--c);opacity:.32}.pt.tu{--c:#D4AF37}.pt.ok{--c:#6FA37A}.pt.no{--c:#e06c65}.pt.of{--c:#8a9a91}.pt b,.pt span,.pt em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt span{font-size:13.5px}.pt em{font-size:13.5px;color:var(--mut);margin-top:6px}html:not([data-t=terang]) .pt em{color:#d3e0d8}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ak{display:block;width:100%;text-align:left;font-weight:400;padding:9px 11px;border-color:transparent;background:none}.ak[aria-pressed=true]{background:var(--pan2);border-color:var(--bd2)}.ak span.a1{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}.ak em{font-style:normal;font-weight:700;color:var(--ac)}.ak .a2{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:5px}.ak .a2 i{font-style:normal}#akt{margin:0 -8px;max-height:400px;overflow-y:auto;scrollbar-width:thin}
+#asg,#ca{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}#asg .kos,.blm{grid-column:1/-1}.blm{color:var(--mut)}.blm b{color:var(--warn)}
+.asg{background:var(--pan2);border:1px solid var(--bd);border-radius:12px;padding:13px;display:flex;flex-direction:column}#ca .asg{background:var(--pan)}.asg header{display:flex;align-items:center;gap:9px}.asg header>div{flex:1}.asg header b{display:block;line-height:1.25}.asg small{color:var(--mut)}.av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#9A6B42;color:#fff;font-weight:700;font-size:13px;flex:none}.asg .lk{margin:9px 0;color:var(--mut);font-size:14px}.jb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin-bottom:9px;font-size:14px}.jb .bar{flex:1 0 100%;height:6px;margin-top:3px}.asg footer{margin-top:auto;padding-top:9px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;color:var(--mut);font-size:14px}.asg footer b{color:var(--ink)}
+.rg{position:relative;width:150px;margin:2px auto 12px}.rg svg{display:block;width:100%;transform:rotate(-90deg)}.rg div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rg b{font-size:28px;line-height:1.1;color:var(--ac)}.rg small{color:var(--mut)}#arc{transition:stroke-dashoffset .5s}
+#rk>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--bd)}#rk dt{color:var(--mut)}#rk dd{font-weight:600;text-align:right}#rk .no{color:var(--bad)}
+.s{display:inline-block;font-weight:600;font-size:13px;line-height:1.3;padding:3px 9px;border-radius:12px;background:var(--trk);color:var(--mut);white-space:nowrap}.s.ok{background:var(--nh);color:var(--ok)}.s.tu{background:var(--nk);color:var(--warn)}.s.no{background:var(--nm);color:var(--bad)}.s.sb{background:var(--k2);color:var(--info)}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:10px}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);background:var(--pan2);padding:9px 12px;white-space:nowrap}td{padding:10px 12px;border-top:1px solid var(--bd);vertical-align:middle}td small{display:block;color:var(--mut)}.r{text-align:right}td .bar{width:110px}@media(min-width:701px){#tr td,#tr th{padding-left:8px;padding-right:8px}#tr td small,#tr td:nth-child(4),#tr td.r,td.ut{white-space:nowrap}}
+.tb{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.tb input{flex:1 1 230px}.kc{min-height:38px;padding:4px 12px;display:inline-flex;align-items:center;gap:7px;font-size:14px}.kc svg{width:17px;height:17px}.lagi{width:100%;margin-top:10px}
+.kos{color:var(--mut);padding:18px 4px}.wrn{background:var(--nk);color:var(--ink);border-radius:10px;padding:10px 14px;margin-bottom:12px}.wrn button{min-height:36px;margin:4px 6px 4px 8px}
+.ktt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kt{text-align:left}.kt b{display:block;font-size:20px}.kt small{color:var(--mut);display:block}.kt[aria-pressed=true]{border-color:var(--ac);background:var(--pan2)}
+.ln>div{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}.ln b{flex:1;font-weight:500}#ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;align-items:start}#ms h2+p{margin:4px 0 10px}
+dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;border:1px solid var(--bd2);border-radius:16px;background:var(--pop);color:var(--ink);padding:18px}dialog::backdrop{background:rgba(0,0,0,.65)}dialog .hd{flex-wrap:nowrap}.at{display:block;width:100%;text-align:left;margin-top:8px;font-weight:400;border-left:4px solid var(--info);opacity:1!important}.at.no{border-left-color:#e06c65}.at.tu{border-left-color:#D4AF37}.at b,.at small{display:block}.at small{color:var(--mut)}.sj{border:1px solid var(--bd);border-radius:12px;padding:13px;margin-top:10px;background:var(--pan2)}.sj small{display:block;color:var(--mut)}.sj p{margin-top:6px}.sj .aw{color:var(--warn)}.sj .du{display:flex;gap:8px;margin-top:11px}.sj .du button{flex:1}.sj .du button:not(.pri){background:var(--pop)}
+#fOp{display:block;width:100%;height:calc(100dvh - 66px);border:0;background:#fff}body.opr .isi{padding:0;max-width:none}body.opr .isi>*+*{margin:0}body.opr .atasb{display:none}
+.n{font-weight:700;font-size:26px;line-height:1.2}#h-sehat,#h-laporan,#h-cuaca,#v-pekerjaan{font-size:15px}#h-cuaca>*+*,#h-sehat>*+*,#h-laporan>*+*,#v-pekerjaan>*+*{margin-top:14px}.kp{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.kp small,.kp .l{color:var(--mut)}.seg{display:inline-flex;gap:4px;margin:0!important}[aria-pressed=true]{border-color:var(--ac)}.seg [aria-pressed=true]{background:var(--act);color:var(--on)}#h-laporan .lp-k div{background-image:none}
+.kaki{color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:1280px){.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.tga{grid-template-columns:3fr 2fr}.tga #pw{grid-column:1/-1}.dua{grid-template-columns:1fr}.rkb{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center}}
+@media(max-width:980px){#app{grid-template-columns:minmax(0,1fr)}#hb{display:grid}.sisi{position:fixed;left:-270px;width:258px;transition:left .2s;visibility:hidden}.sisi.op{left:0;visibility:visible}.sisi nav button,.sisi a{min-height:44px}.tga{grid-template-columns:1fr}}
+@media(max-width:700px){.isi{padding:12px}.isi>*+*{margin-top:12px}.atas{padding:8px 12px;gap:8px}#jam,.bs{display:none!important}h1{font-size:18px}.kpi{grid-template-columns:1fr 1fr;gap:10px}.kpi .p{padding:12px 13px}.kpi b{font-size:23px}.kpi .p:nth-child(3){grid-column:1/-1}.p{padding:14px}.pj{flex-wrap:wrap}.pj select{flex:1 1 100%}.atasb{padding:10px 12px}#fil,.tg,#stj{width:100%}#stj{min-height:44px}#stB{margin-left:auto}.tg #tgB{flex:1}#shf{width:100%;overflow-x:auto;scrollbar-width:none}.sg button small{display:none}.pt{flex-basis:calc(50% - 6px)}.ktt,.kp{grid-template-columns:1fr 1fr}.sg{max-width:100%}
+.tw{overflow:visible;border:0}.tw thead{display:none}.tw table,.tw tbody{display:block}.tw tr{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;padding:12px 0;border-top:1px solid var(--bd)}.tw tr:first-child{border:0;padding-top:0}.tw td{display:block;border:0;padding:0;text-align:left;overflow-wrap:anywhere}.tw td:before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}.tw td.ut{grid-column:1/-1;font-size:16px}.tw td.ut:before{display:none}.rkb{grid-template-columns:120px 1fr;gap:14px}.rg{width:120px}.rg b{font-size:23px}}
+body.tv .sisi,body.tv .atasb,body.tv #hb,body.tv .bs,body.tv .kc,body.tv .tb{display:none}body.tv #app{grid-template-columns:minmax(0,1fr)}body.tv{font-size:18px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="sb-overlay" id="sbOv"></div>
-<div class="app">
+<div id="gate" hidden><div><div class="ft"></div><form class="t" id="gf"><h1>GPA Land</h1><p class="mut">Monitoring Land Development, PT Global Papua Abadi</p><label for="gk">Kode masuk RKH</label><input id="gk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-1234"><button class="pri" id="gb">Masuk</button><p id="gm" role="status"></p><p class="mut">Belum punya kode? Daftar di <a href="./">halaman RKH</a>.</p></form></div></div>
 
-  <!-- SIDEBAR KIRI -->
-  <aside class="sb" id="sb">
-    <div class="sb-brand">
-      <div class="sb-logo">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#E5C158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 16V9h6l2 3h6v4"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="2.2"/><path d="M10 9V5h3"/>
-        </svg>
-      </div>
-      <div>
-        <b>GPA Land</b>
-        <span>PT Global Papua Abadi</span>
-      </div>
-    </div>
+<div id="app" hidden>
+<div id="ov" hidden></div>
+<aside class="sisi" id="sb">
+<div class="mk"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.500" cy="16" r="4"/><circle cx="18.500" cy="17.500" r="2.500"/><path d="M4 12V9h3l1-5h6l1.500 6H20v5M11.500 16.500H16"/></svg></span><div><b>GPA Land</b><small>Land Development</small></div></div>
+<nav aria-label="Menu">
+<button type="button" data-v="dashboard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Dashboard</button>
+<h3>Pantau</h3>
+<button type="button" data-v="asisten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.800 3.500 5.500"/></svg>Asisten &amp; Staf</button><button type="button" data-v="rkh"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg>RKH &amp; Realisasi</button><button type="button" data-v="paddock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Paddock</button><button type="button" data-v="pekerjaan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg>Pekerjaan</button><button type="button" data-v="unit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.500" cy="16" r="4"/><circle cx="18.500" cy="17.500" r="2.500"/><path d="M4 12V9h3l1-5h6l1.500 6H20v5M11.500 16.500H16"/></svg>Unit &amp; Implement</button><button type="button" data-v="jdops"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-4.500-6.500-7.600-6.500-11a6.500 6.500 0 0 1 13 0c0 3.400-2.500 6.500-6.500 11z"/><circle cx="12" cy="10" r="2.500"/></svg>Unit JD Ops</button><button type="button" data-v="kesehatan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6.500a4 4 0 0 0-5.300 5L4 16.700 7.300 20l5.200-5.200a4 4 0 0 0 5-5.300L15 12l-3-3z"/></svg>Kesehatan Unit</button><button type="button" data-v="cuaca"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.500 4.500 0 0 1 .5-9 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 18.500 18z"/></svg>Cuaca</button>
+<h3>Laporan</h3>
+<button type="button" data-v="unduh"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh &amp; Cetak</button>
+<h3>Data</h3>
+<button type="button" data-v="oprcode"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Daftar Opr Code</button><button type="button" data-v="aset"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.500" cy="16" r="4"/><circle cx="18.500" cy="17.500" r="2.500"/><path d="M4 12V9h3l1-5h6l1.500 6H20v5M11.500 16.500H16"/></svg>Daftar Unit</button><button type="button" data-v="master"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 4 16 4 16 0V5M4 12v7c0 4 16 4 16 0v-7"/></svg>Master Data &amp; BKM</button>
+<h3>Link lapangan</h3>
+<a href="./" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Isi RKH</a><button type="button" data-v="operator"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.800 3.500 5.500"/></svg>Operator Monitoring</button><a href="mandor.html" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.800 3.500 5.500"/></svg>Mandor</a><a href="p2h.html" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>Form P2H</a><a href="timesheet.html" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/></svg>Timesheet</a><a href="panduan.html" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>Panduan Unit</a><a href="tamu.html" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.800 3.500 5.500"/></svg>Tamu</a><a href="rekan.html" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 4 16 4 16 0V5M4 12v7c0 4 16 4 16 0v-7"/></svg>Sambungan Data</a><a href="dashboard-integrated.html" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Dashboard Produksi</a>
+</nav>
+</aside>
+<div>
+<header class="atas"><button type="button" class="ik" id="hb" aria-label="Menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="j"><h1 id="jd"></h1><small><i class="dot" id="dot"></i><span id="st" role="status"></span></small></div><span id="jam"></span><button type="button" class="bs" id="tv">Mode TV</button><button type="button" class="ik" id="rl" aria-label="Muat ulang data"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></button><button type="button" class="ik" id="bl" aria-label="Pemberitahuan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></svg><i id="nb" hidden></i></button></header>
+<main class="isi">
+<section class="atasb"><div id="stj"><b id="stN">–</b><span id="stT">Memeriksa persetujuan…</span><button type="button" class="pri" id="stB" hidden>Approve</button></div>
+<div id="fil"><div class="tg"><button type="button" id="mn" aria-label="Hari sebelumnya">&#8249;</button><button type="button" id="tgB" aria-label="Pilih tanggal"><span id="tg"></span></button><input type="date" id="td" tabindex="-1" aria-label="Tanggal"><button type="button" id="pl" aria-label="Hari berikutnya">&#8250;</button><button type="button" id="hi" hidden>Hari ini</button></div>
+<div class="sg" id="shf" role="group" aria-label="Shift"><button type="button" id="sAll" data-s="">Semua<i></i></button><button type="button" id="s1" data-s="1">Shift 1 <small>07–15</small><i></i></button><button type="button" id="s2" data-s="2">Shift 2 <small>15–23</small><i></i></button><button type="button" id="s3" data-s="3">Shift 3 <small>23–07</small><i></i></button><button type="button" id="sN" data-s="non">Non Shift<i></i></button></div></div></section>
 
-    <button class="nav-btn on" data-v="dashboard">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      Dashboard
-    </button>
-
-    <div class="sb-sec">Pantau</div>
-    <button class="nav-btn" data-v="ringkasan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 4 8-8"/></svg>Ringkasan</button>
-    <button class="nav-btn" data-v="asisten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Asisten &amp; Staff</button>
-    <button class="nav-btn" data-v="paddock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Paddock</button>
-    <button class="nav-btn" data-v="pekerjaan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Pekerjaan</button>
-    <button class="nav-btn" data-v="unit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Unit &amp; Implement</button>
-    <button class="nav-btn" data-v="jdops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Unit JD Ops</button>
-    <button class="nav-btn" data-v="rkh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>RKH &amp; Realisasi</button>
-    <button class="nav-btn" data-v="cuaca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>Cuaca</button>
-    <button class="nav-btn" data-v="kesehatan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Kesehatan Unit</button>
-
-    <div class="sb-sec">Laporan</div>
-    <button class="nav-btn" data-v="unduh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Unduh &amp; Cetak</button>
-    <button class="nav-btn" data-v="laporan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Lap. Harian / Mingguan</button>
-
-    <div class="sb-sec">Lapangan</div>
-    <a class="nav-btn" href="https://landdev-gpa.github.io/RKH-Land-Development/operator-monitoring.html" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-      Operator Monitoring
-    </a>
-
-    <div class="sb-sec">Data</div>
-    <button class="nav-btn" data-v="isi-rkh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Isi RKH</button>
-    <button class="nav-btn" data-v="oprcode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Daftar Opr Code</button>
-    <button class="nav-btn" data-v="daftar-unit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Daftar Unit</button>
-    <button class="nav-btn" data-v="ameliorant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Ameliorant</button>
-    <button class="nav-btn" data-v="master"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>Master Data</button>
-    <button class="nav-btn" data-v="bkm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>BKM</button>
-
-    <div class="sb-sec">9 Link Operasional Resmi</div>
-    <div class="nav-link-list" id="sbLinks"></div>
-  </aside>
-
-  <!-- MAIN -->
-  <div class="main">
-    <!-- HEADER ATAS -->
-    <header class="top">
-      <div class="top-l">
-        <button class="hamb" id="btnHamb" aria-label="Menu">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
-        <div class="brand-ic">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#E5C158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 16V9h7l2 3h7v4"/><circle cx="6.5" cy="17" r="3"/><circle cx="17.5" cy="17" r="2.2"/><path d="M9 9V5h4v4"/><line x1="15" y1="7" x2="15" y2="12"/>
-          </svg>
-        </div>
-        <div class="top-title">
-          <h1>GPA <em>Land</em></h1>
-          <div class="sub">Land Development Monitoring System v2.0</div>
-          <div class="co">PT Global Papua Abadi</div>
-        </div>
-      </div>
-
-      <div class="top-r">
-        <button class="icon-btn" id="btnNotif" title="Pemberitahuan">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span class="badge-cnt" id="notifBadge">0</span>
-        </button>
-        <button class="act-btn" id="btnTV" title="Mode TV (Fullscreen)">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
-          Mode TV
-        </button>
-        <button class="act-btn" id="btnReload" title="Muat Ulang Data">
-          <span class="status-dot" id="liveDot"></span>
-          Muat Ulang Data
-        </button>
-        <button class="act-btn" id="btnExport" title="Export / Cetak">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export
-        </button>
-        <div class="clock-box">
-          <span class="dt" id="witDate">-</span>
-          <span class="tm" id="witTime">--:--:-- WIT</span>
-        </div>
-      </div>
-    </header>
-
-    <div class="content">
-      <!-- BAR PERSETUJUAN & FILTER 4 SHIFT -->
-      <section class="bar">
-        <div class="bar-l">
-          <div class="appr-txt">
-            <span class="num" id="apprNum">0</span>
-            <span id="apprTxt">0 menunggu persetujuan</span>
-          </div>
-          <button class="btn-approve" id="btnApprove">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Approve
-          </button>
-        </div>
-        <div class="shifts" id="shiftBar">
-          <button class="sh-pill on" data-s="all">Semua Shift</button>
-          <button class="sh-pill" data-s="Shift 1">Shift 1 (07–15)</button>
-          <button class="sh-pill" data-s="Shift 2">Shift 2 (15–23)</button>
-          <button class="sh-pill" data-s="Shift 3">Shift 3 (23–07)</button>
-          <button class="sh-pill" data-s="Non Shift">Non Shift</button>
-        </div>
-      </section>
-
-      <!-- MAIN DASHBOARD VIEW -->
-      <div class="view" id="v-dashboard">
-        <!-- 5 KARTU KPI -->
-        <section class="kpis">
-          <div class="kpi">
-            <div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></div>
-            <div class="kpi-b">
-              <div class="kpi-l">Target RKH</div>
-              <div class="kpi-v" id="kTarget">0.0 Ha</div>
-              <div class="kpi-s">Rencana Kerja Harian</div>
-            </div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
-            <div class="kpi-b">
-              <div class="kpi-l">Realisasi</div>
-              <div class="kpi-v" id="kReal">0.0 Ha</div>
-              <div class="kpi-s">Total Hasil Lapangan</div>
-            </div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12l6-6"/></svg></div>
-            <div class="kpi-b">
-              <div class="kpi-l">Progress</div>
-              <div class="kpi-v" id="kProg">0%</div>
-              <div class="kpi-s">Pencapaian Target</div>
-            </div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="9" rx="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>
-            <div class="kpi-b">
-              <div class="kpi-l">Unit Aktif</div>
-              <div class="kpi-v" id="kUnit">0 Unit</div>
-              <div class="kpi-s" id="kUnitSub">0% Operasional</div>
-            </div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
-            <div class="kpi-b">
-              <div class="kpi-l">Operator Hadir</div>
-              <div class="kpi-v" id="kOp">0 Org</div>
-              <div class="kpi-s" id="kOpSub">0% Kehadiran</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- BARIS TENGAH 3 KOLOM: PETA (~55%) | AKTIVITAS (~25%) | CUACA (~20%) -->
-        <section class="mid-grid">
-          <!-- Kiri (~55%): Peta Blok Paddock -->
-          <div class="card">
-            <div class="card-h">
-              <h2>Peta Blok Paddock – Land Preparation</h2>
-              <span class="pill-tag" id="mapPinCnt">0 Pin</span>
-            </div>
-            <div class="map-wrap" id="mapWrap">
-              <div class="map-stage" id="mapStage">
-                <div class="poly sage" style="left:5%;top:11%;width:29%;height:35%">BLK-A1</div>
-                <div class="poly soil" style="left:36%;top:7%;width:26%;height:32%">BLK-A2</div>
-                <div class="poly gold" style="left:64%;top:13%;width:29%;height:35%">BLK-B1</div>
-                <div class="poly soil" style="left:9%;top:50%;width:27%;height:37%">BLK-B2</div>
-                <div class="poly sage" style="left:39%;top:44%;width:24%;height:39%">BLK-C1</div>
-                <div class="poly gold" style="left:66%;top:52%;width:27%;height:33%">BLK-C2</div>
-                <div id="mapPins"></div>
-              </div>
-              <div class="map-empty" id="mapEmpty">Belum ada data koordinat / blok aktif. Pin akan muncul otomatis saat data masuk.</div>
-              <div class="map-ctrls">
-                <button class="m-btn" id="mZoomIn" title="Perbesar">+</button>
-                <button class="m-btn" id="mZoomOut" title="Perkecil">−</button>
-                <button class="m-btn" id="mLocate" title="Reset Posisi">◎</button>
-                <button class="m-btn" id="mLayer" title="Toggle Grid Layer">⧉</button>
-              </div>
-              <div class="map-legend">
-                <span><i style="background:#6FA37A"></i>Ripping / Clear</span>
-                <span><i style="background:#B88656"></i>Bed Forming</span>
-                <span><i style="background:#E5C158"></i>Leveling</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tengah (~25%): Aktivitas Pekerjaan (Ha) -->
-          <div class="card">
-            <div class="card-h">
-              <h2>Aktivitas Pekerjaan (Ha)</h2>
-              <span class="pill-tag" id="actTotal">0.0 Ha</span>
-            </div>
-            <div class="act-list" id="actBars"></div>
-          </div>
-
-          <!-- Kanan (~20%): Cuaca Sermayam -->
-          <div class="card wx-card">
-            <div class="card-h">
-              <h2>Cuaca Sermayam</h2>
-              <span class="pill-tag">BMKG</span>
-            </div>
-            <div class="wx-box">
-              <div class="wx-ic">
-                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-              </div>
-              <div class="wx-status">Menunggu koneksi BMKG · 93.01.06.2006</div>
-              <div class="wx-code">Sermayam, Merauke</div>
-              <div class="wx-meta">Tanpa data contoh · Live sync</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- BARIS BAWAH-TENGAH 2 KOLOM -->
-        <section class="low-grid">
-          <!-- Kiri: RKH Asisten per Orang -->
-          <div class="card">
-            <div class="card-h">
-              <h2>RKH Asisten per Orang <small>(Rencana Kerja Harian)</small></h2>
-              <a class="btn-add-rkh" href="https://landdev-gpa.github.io/RKH-Land-Development/" target="_blank" rel="noopener">+ Tambah RKH</a>
-            </div>
-            <div id="asgWrap">
-              <div class="empty-msg">Menunggu input RKH Asisten dari sistem resmi. Kartu progres per orang akan muncul otomatis saat data tersedia.</div>
-            </div>
-          </div>
-
-          <!-- Kanan: Rekap Operasional Hari Ini -->
-          <div class="card">
-            <div class="card-h">
-              <h2>Rekap Operasional Hari Ini</h2>
-              <span class="pill-tag" id="rekapShiftTag">Semua Shift</span>
-            </div>
-            <div class="rekap-body">
-              <div class="rekap-rows">
-                <div class="r-row"><span>Rencana (RKH)</span><b id="rkPlan">0.0 Ha</b></div>
-                <div class="r-row"><span>Realisasi</span><b class="hl" id="rkReal">0.0 Ha</b></div>
-                <div class="r-row"><span>Sisa</span><b id="rkRem">0.0 Ha</b></div>
-                <div class="r-row"><span>Unit Operasi</span><b id="rkUnit">0 Unit</b></div>
-                <div class="r-row"><span>HK (Orang)</span><b id="rkHk">0 Org</b></div>
-              </div>
-              <div class="ring-box">
-                <div class="ring-wrap">
-                  <svg class="ring-svg" viewBox="0 0 120 120">
-                    <defs>
-                      <linearGradient id="goldEmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#6FA37A"/>
-                        <stop offset="55%" stop-color="#E5C158"/>
-                        <stop offset="100%" stop-color="#D4AF37"/>
-                      </linearGradient>
-                    </defs>
-                    <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(111,163,122,.22)" stroke-width="10" stroke-dasharray="10 6"/>
-                    <circle cx="60" cy="60" r="41" fill="none" stroke="rgba(229,193,88,.18)" stroke-width="2" stroke-dasharray="3 5"/>
-                    <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="url(#goldEmGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset .45s ease"/>
-                  </svg>
-                  <div class="ring-label">
-                    <b id="ringPct">0%</b>
-                    <span>Progress</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- RINGKASAN SEMUA RKH — LOKASI KERJA STAFF -->
-        <section class="card">
-          <div class="card-h">
-            <h2>Ringkasan Semua RKH — Lokasi Kerja Staff</h2>
-            <span class="pill-tag" id="staffSumCnt">0 Staff</span>
-          </div>
-          <div id="staffLocWrap">
-            <div class="empty-msg">Belum ada ringkasan lokasi kerja staff masuk. Panel ini akan menampilkan blok &amp; progres per asisten/mandor secara otomatis saat data API tersedia.</div>
-          </div>
-        </section>
-
-        <!-- TABEL PENUH BAWAH -->
-        <section class="card">
-          <div class="card-h">
-            <h2>Aktivitas Operator vs Unit vs Pekerjaan</h2>
-            <div class="tbl-tools">
-              <input class="inp" id="qSearch" type="search" placeholder="Cari operator / unit / blok...">
-              <select class="sel" id="qJob">
-                <option value="">Semua Pekerjaan</option>
-                <option value="Ripping">Ripping</option>
-                <option value="Bed Forming">Bed Forming</option>
-                <option value="Land Clearing">Land Clearing</option>
-                <option value="Leveling">Leveling</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-            </div>
-          </div>
-          <div class="tbl-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Unit</th>
-                  <th>Operator</th>
-                  <th>Pekerjaan</th>
-                  <th>Blok / Paddock</th>
-                  <th>Shift</th>
-                  <th>Target (Ha)</th>
-                  <th>Realisasi (Ha)</th>
-                  <th>Progress</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="tblBody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 9 LINK OPERASIONAL RESMI -->
-        <section class="card">
-          <div class="card-h">
-            <h2>Akses Cepat — 9 Link Operasional Resmi</h2>
-            <span class="pill-tag">GPA Land Dev</span>
-          </div>
-          <div class="links-grid" id="officialLinks"></div>
-        </section>
-      </div>
-
-      <!-- SECONDARY MODULE VIEW -->
-      <div class="view hd" id="v-module">
-        <div class="card">
-          <div class="card-h">
-            <h2 id="modTitle">Modul</h2>
-            <span class="pill-tag">Terhubung ke Data Live</span>
-          </div>
-          <p style="margin:0 0 12px;font-size:12.5px;color:var(--mt)" id="modDesc">Menampilkan ringkasan data sesuai filter shift aktif.</p>
-          <div id="modContent"></div>
-        </div>
-      </div>
-
-      <div class="foot">GPA Land — Land Development Monitoring System v2.0 · PT Global Papua Abadi</div>
-    </div>
-  </div>
+<div id="v-dashboard" class="isi" style="padding:0;max-width:none">
+<div class="pj"><label for="pj">Luas untuk pekerjaan</label><select id="pj"></select></div>
+<section class="kpi"><div class="p"><small>Target RKH</small><b id="kT">–</b><small id="kTs"></small></div><div class="p"><small>Realisasi</small><b id="kR">–</b><small id="kRs"></small></div><div class="p"><small>Progres</small><b id="kP">–</b><div id="kPb"></div><small id="kPs"></small></div><div class="p"><small>Unit bekerja</small><b id="kU">–</b><small id="kUs"></small></div><div class="p"><small>Operator hadir</small><b id="kO">–</b><small id="kOs"></small></div></section>
+<div class="tga"><section class="p"><div class="hd"><h2>Denah petak paddock</h2><div class="sg"><button type="button" id="dn-hari" data-dn="hari">Tanggal ini</button><button type="button" id="dn-semua" data-dn="semua">Belum selesai</button></div></div><div id="dn"></div><button type="button" class="lagi" id="dnL" data-v="paddock" hidden></button><p class="lg"><span><i style="background:#B88656"></i>Baru direncanakan</span><span><i style="background:#D4AF37"></i>Berjalan</span><span><i style="background:#6FA37A"></i>Selesai</span><span><i style="background:#e06c65"></i>Melebihi luas baku</span></p></section>
+<section class="p"><div class="hd"><h2>Aktivitas pekerjaan</h2><small id="aktN"></small></div><div id="akt"></div></section>
+<section class="p" id="pw"></section></div>
+<div class="dua"><section class="p"><div class="hd"><h2>RKH per asisten</h2><small id="asgN"></small><a class="b pri kc" href="./" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah RKH</a></div><div id="asg"></div></section>
+<section class="p"><div class="hd"><h2>Rekap operasional</h2></div><div class="rkb"><div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--trk)" stroke-width="11"/><circle id="arc" cx="60" cy="60" r="48" fill="none" stroke="var(--ac)" stroke-width="11" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><div><b id="arcP">–</b><small>kegiatan</small></div></div><dl id="rk"></dl></div></section></div>
+<section class="p"><div class="hd"><h2>Lokasi kerja</h2><div class="sg" role="group" aria-label="Kelompokkan"><button type="button" id="lk-staf" data-lk="staf">Per staf</button><button type="button" id="lk-mandor" data-lk="mandor">Per mandor</button><button type="button" id="lk-paddock" data-lk="paddock">Per paddock</button></div><button type="button" class="kc" data-unduh="lokT" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh</button></div><div id="lokT"></div></section>
+<section class="p"><div class="hd"><h2>Operator, unit, dan pekerjaan</h2><button type="button" class="kc" data-unduh="opT" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh</button></div><div class="wrn" id="opG" hidden></div><div class="tb"><input id="oq" type="search" placeholder="Cari operator, unit, atau paddock" aria-label="Cari operator, unit, atau paddock"><select id="of" aria-label="Pekerjaan"></select><select id="os" aria-label="Status"><option value="">Semua status</option><option value="tu">P2H atau timesheet belum</option><option value="no">Unit ditahan</option><option value="sb">Menunggu persetujuan</option><option value="ok">Disetujui atau manual</option></select></div><div id="opT"></div></section>
 </div>
 
-<!-- PANEL NOTIFIKASI -->
-<div class="modal-bg" id="notifModal">
-  <div class="panel">
-    <div class="panel-h">
-      <h3>Pemberitahuan (<span id="notifPanelCnt">0</span>)</h3>
-      <button class="panel-x" data-close="notifModal">×</button>
-    </div>
-    <div id="notifList"><div class="empty-msg">Belum ada pemberitahuan baru.</div></div>
-  </div>
-</div>
+<div id="v-asisten" hidden><div class="tb"><input id="qa" type="search" placeholder="Cari asisten, paddock, atau pekerjaan" aria-label="Cari asisten, paddock, atau pekerjaan"><select id="fa" aria-label="Status"><option value="">Semua status</option><option value="of">Belum ada RKH</option><option value="tu">Belum lengkap realisasi</option><option value="ok">Sudah realisasi</option></select></div><div id="ca"></div></div>
+<div id="v-rkh" class="p" hidden><div class="hd"><h2>RKH dan realisasi</h2><button type="button" class="kc" data-unduh="tr" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh</button></div><div class="tb"><input id="qr" type="search" placeholder="Cari paddock, pekerjaan, atau unit" aria-label="Cari paddock, pekerjaan, atau unit"><select id="fr" aria-label="Asisten"></select><select id="fd" aria-label="Realisasi"><option value="">RKH dan realisasi</option><option value="belum">Belum realisasi</option><option value="sudah">Sudah realisasi</option></select></div><div id="tr"></div></div>
+<div id="v-paddock" class="p" hidden><div class="hd"><h2>Progres paddock</h2><button type="button" class="kc" data-unduh="tp" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh</button></div><div class="tb"><input id="qp" type="search" placeholder="Cari paddock, blok LC, atau pekerjaan" aria-label="Cari paddock, blok LC, atau pekerjaan"><select id="fp" aria-label="Status"><option value="">Semua status</option><option value="sb">Baru direncanakan</option><option value="tu">Berjalan</option><option value="ok">Selesai</option><option value="no">Melebihi luas baku</option><option value="of">Luas baku belum ada</option></select></div><div id="tp"></div></div>
+<div id="v-pekerjaan" hidden><div class="tb"><input id="qk" type="search" placeholder="Cari pekerjaan atau Opr Code" aria-label="Cari pekerjaan atau Opr Code"><select id="fk" aria-label="Jenis"><option value="">Semua jenis</option><option value="Mekanis">Mekanis</option><option value="Manual">Manual</option><option value="Angkutan">Angkutan</option><option value="Support">Support</option><option value="Belum dipetakan">Belum dipetakan</option></select></div><div id="ld-galeri"></div><section class="p" id="ld-rinci" hidden></section><section class="p"><div class="hd"><h2 id="jkj"></h2><button type="button" class="kc" data-unduh="tk" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh</button></div><div id="tk"></div></section></div>
+<div id="v-unit" hidden><div class="ktt" id="ku"></div><section class="p" style="margin-top:14px"><div class="hd"><h2>Unit dan implement menurut RKH</h2><button type="button" class="kc" data-unduh="tu" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh</button></div><div class="tb"><input id="qu" type="search" placeholder="Cari kode unit, implement, atau asisten" aria-label="Cari kode unit, implement, atau asisten"><select id="fu" aria-label="Status"><option value="">Semua status</option><option value="ok">Bekerja</option><option value="no">Breakdown</option><option value="sb">Standby</option><option value="of">Tidak ada di RKH</option></select></div><div id="tu"></div></section></div>
+<div id="v-jdops" class="p" hidden><div class="hd"><h2>Farm tractor dan rekaman JD Ops</h2><button type="button" class="kc" data-unduh="tj" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh</button></div><div class="wrn" id="jdG" hidden>Data JD Operations Center belum ditarik ke spreadsheet. Daftar unit di bawah berasal dari Master Aset.</div><div class="tb"><input id="qj" type="search" placeholder="Cari unit, merek, atau paddock" aria-label="Cari unit, merek, atau paddock"></div><div id="tj"></div></div>
+<div id="h-cuaca" hidden></div><div id="h-sehat" hidden></div><div id="h-laporan" hidden></div>
+<div id="v-oprcode" class="p" hidden><div class="hd"><h2>Opr Code resmi</h2><button type="button" class="kc" data-unduh="to" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh</button></div><div class="tb"><input id="qo" type="search" placeholder="Cari kode, grup, atau pekerjaan" aria-label="Cari kode, grup, atau pekerjaan"></div><div id="to"></div></div>
+<div id="v-aset" class="p" hidden><div class="hd"><h2>Master aset</h2><button type="button" class="kc" data-unduh="ta" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4 19.500h16"/></svg>Unduh</button></div><div class="tb"><input id="qs" type="search" placeholder="Cari kode, jenis, atau merek" aria-label="Cari kode, jenis, atau merek"></div><div id="ta"></div></div>
+<div id="v-master" hidden><div id="ms"></div></div>
+<div id="v-operator" hidden></div>
+</main></div></div>
 
-<!-- PANEL APPROVAL -->
-<div class="modal-bg" id="apprModal">
-  <div class="panel">
-    <div class="panel-h">
-      <h3>Daftar Persetujuan (<span id="apprPanelCnt">0</span>)</h3>
-      <button class="panel-x" data-close="apprModal">×</button>
-    </div>
-    <div id="apprList"><div class="empty-msg">Tidak ada item menunggu persetujuan.</div></div>
-  </div>
-</div>
+<dialog id="ntf" aria-labelledby="ntJ"><div class="hd"><h2 id="ntJ">Perlu perhatian</h2><button type="button" data-tutup>Tutup</button></div><div id="nl"></div><div class="hd" style="margin:18px 0 0;border-top:1px solid var(--bd);padding-top:14px;flex-wrap:wrap"><div style="margin-right:auto"><b id="nm"></b><br><small id="jb"></small></div><button type="button" id="tm"><span id="tmT"></span></button><button type="button" id="kl">Keluar</button></div><p id="klK" class="bad" role="status"></p></dialog>
+<dialog id="sjD" aria-labelledby="sjJ"><div class="hd"><h2 id="sjJ">Menunggu persetujuan</h2><button type="button" data-tutup>Tutup</button></div><p id="sjK" role="status"></p><div id="sjI"></div></dialog>
 
 <script src="operator-config.js?v=2"></script>
-<script>
-const SHOW_WORKSHOP_MODULES = false;
-const L = [
-  ["1. RKH & Realisasi","https://landdev-gpa.github.io/RKH-Land-Development/"],
-  ["2. Dashboard Lama","https://landdev-gpa.github.io/RKH-Land-Development/dashboard-integrated.html"],
-  ["3. Operator Monitoring","https://landdev-gpa.github.io/RKH-Land-Development/operator-monitoring.html"],
-  ["4. Mandor","https://landdev-gpa.github.io/RKH-Land-Development/mandor.html"],
-  ["5. Form P2H","https://landdev-gpa.github.io/RKH-Land-Development/p2h.html"],
-  ["6. Timesheet","https://landdev-gpa.github.io/RKH-Land-Development/timesheet.html"],
-  ["7. Panduan Unit","https://landdev-gpa.github.io/RKH-Land-Development/panduan.html"],
-  ["8. Tamu","https://landdev-gpa.github.io/RKH-Land-Development/tamu.html"],
-  ["9. Sambungan Data","https://landdev-gpa.github.io/RKH-Land-Development/rekan.html"]
-];
-
-let DATA = [];
-let PENDING_APPROVALS = [];
-let NOTIFICATIONS = [];
-let currentShift = "all";
-let currentView = "dashboard";
-let mapZoom = 1;
-
-const $ = id => document.getElementById(id);
-const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
-const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const ini = s => String(s||"-").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase() || "-";
-
-function jobBucket(p){
-  const t = String(p||"").toLowerCase();
-  if(t.includes("ripp")) return "Ripping";
-  if(t.includes("bed")) return "Bed Forming";
-  if(t.includes("clear")) return "Land Clearing";
-  if(t.includes("level")) return "Leveling";
-  return "Lainnya";
-}
-
-function normRow(row, idx){
-  const shift = String(row.shift || row.s || "Shift 1").trim();
-  const blok = String(row.blok || row.b || "-").trim();
-  const p = String(row.pekerjaan || row.opr || row.p || "-").trim();
-  const unit = String(row.unit || row.u || "-").trim();
-  const operator = String(row.operator || row.o || "-").trim();
-  const mandor = String(row.mandor || row.m || "-").trim();
-  const asisten = String(row.asisten || row.a || "-").trim();
-  const target = num(row.target ?? row.rkh ?? row.r);
-  const realisasi = num(row.realisasi ?? row.mv ?? row.hasil);
-  const st = String(row.status || row.st || "Sesuai").trim();
-  const sl = st.toLowerCase();
-  const c = row.c || (sl.includes("breakdown") || sl.includes("verif") ? "er" : (sl.includes("selisih") || sl.includes("berjalan") || sl.includes("catat") ? "wn" : "ok"));
-  return { id: row.id || ("ASG-"+(idx+1)), shift, blok, p, cat: jobBucket(p), unit, operator, mandor, asisten, target, realisasi, st, c };
-}
-
-function filteredData(){
-  const q = ($("qSearch").value || "").trim().toLowerCase();
-  const jf = $("qJob").value || "";
-  return DATA.filter(d => {
-    if(currentShift !== "all" && d.shift !== currentShift) return false;
-    if(jf && d.cat !== jf) return false;
-    if(q){
-      const hay = (d.unit + " " + d.operator + " " + d.blok + " " + d.p + " " + d.asisten).toLowerCase();
-      if(!hay.includes(q)) return false;
-    }
-    return true;
-  });
-}
-
-function shiftRows(){
-  return currentShift === "all" ? DATA : DATA.filter(d => d.shift === currentShift);
-}
-
-function setStatus(isLive){
-  $("liveDot").classList.toggle("live", !!isLive);
-}
-
-function updateClock(){
-  const now = new Date();
-  try{
-    $("witDate").textContent = now.toLocaleDateString("id-ID",{timeZone:"Asia/Jayapura",weekday:"short",day:"2-digit",month:"short",year:"numeric"});
-    $("witTime").textContent = now.toLocaleTimeString("id-ID",{timeZone:"Asia/Jayapura",hour:"2-digit",minute:"2-digit",second:"2-digit"}) + " WIT";
-  }catch(e){
-    $("witTime").textContent = "WIT";
-  }
-}
-
-function renderLinks(){
-  $("sbLinks").innerHTML = L.map(([t,u]) => `<a class="ql-item" href="${u}" target="_blank" rel="noopener"><span>${esc(t)}</span><span class="dot"></span></a>`).join("");
-  $("officialLinks").innerHTML = L.map(([t,u]) => `<a class="link-card" href="${u}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${esc(u)}</span></a>`).join("");
-}
-
-function renderDashboard(){
-  const rows = shiftRows();
-  const tSum = rows.reduce((a,d) => a + d.target, 0);
-  const rSum = rows.reduce((a,d) => a + d.realisasi, 0);
-  const rem = Math.max(0, tSum - rSum);
-  const pct = tSum > 0 ? Math.min(999, Math.round(rSum / tSum * 100)) : 0;
-  const units = new Set(rows.map(d => d.unit).filter(v => v && v !== "-")).size;
-  const ops = new Set(rows.map(d => d.operator).filter(v => v && v !== "-")).size;
-
-  $("kTarget").textContent = tSum.toFixed(1) + " Ha";
-  $("kReal").textContent = rSum.toFixed(1) + " Ha";
-  $("kProg").textContent = pct + "%";
-  $("kUnit").textContent = units + " Unit";
-  $("kUnitSub").textContent = (units > 0 ? "100" : "0") + "% Operasional";
-  $("kOp").textContent = ops + " Org";
-  $("kOpSub").textContent = (ops > 0 ? "100" : "0") + "% Kehadiran";
-
-  // Approvals & Notifs
-  const apCnt = PENDING_APPROVALS.length;
-  const ntCnt = NOTIFICATIONS.length;
-  $("apprNum").textContent = apCnt;
-  $("apprTxt").textContent = apCnt + " menunggu persetujuan";
-  $("apprPanelCnt").textContent = apCnt;
-  $("notifBadge").textContent = ntCnt;
-  $("notifPanelCnt").textContent = ntCnt;
-
-  $("apprList").innerHTML = apCnt ? PENDING_APPROVALS.map(a => `<div class="p-item"><b>${esc(a.title || a.unit || "Item")}</b><div style="color:var(--mt);font-size:11.5px;margin-top:3px">${esc(a.desc || a.status || "")}</div></div>`).join("") : `<div class="empty-msg">Tidak ada item menunggu persetujuan.</div>`;
-  $("notifList").innerHTML = ntCnt ? NOTIFICATIONS.map(n => `<div class="p-item"><b>${esc(n.title || "Info")}</b><div style="color:var(--mt);font-size:11.5px;margin-top:3px">${esc(n.message || n.desc || "")}</div></div>`).join("") : `<div class="empty-msg">Belum ada pemberitahuan baru.</div>`;
-
-  // Aktivitas Pekerjaan (Ha)
-  const cats = [
-    ["Ripping",""],
-    ["Bed Forming","soil"],
-    ["Land Clearing","sage"],
-    ["Leveling","mix"],
-    ["Lainnya","em"]
-  ];
-  const sums = { Ripping:0, "Bed Forming":0, "Land Clearing":0, Leveling:0, Lainnya:0 };
-  rows.forEach(d => { sums[d.cat] = (sums[d.cat] || 0) + d.realisasi; });
-  const maxC = Math.max(0.01, ...Object.values(sums));
-  $("actTotal").textContent = rSum.toFixed(1) + " Ha";
-  $("actBars").innerHTML = cats.map(([label, cls]) => {
-    const val = sums[label] || 0;
-    const w = rSum > 0 ? Math.min(100, Math.round(val / maxC * 100)) : 0;
-    return `<div class="act-item"><div class="act-top"><b>${label}</b><span>${val.toFixed(1)} Ha</span></div><div class="track"><div class="fill ${cls}" style="width:${w}%"></div></div></div>`;
-  }).join("");
-
-  // Map Pins
-  const pins = rows.slice(0, 12);
-  $("mapEmpty").style.display = pins.length ? "none" : "block";
-  $("mapPinCnt").textContent = pins.length + " Pin";
-  $("mapPins").innerHTML = pins.map((d,i) => {
-    const x = 14 + ((i * 23) % 72);
-    const y = 24 + ((i * 29) % 58);
-    return `<div class="map-pin" style="left:${x}%;top:${y}%">${esc(d.blok)} · ${d.realisasi.toFixed(1)} Ha</div>`;
-  }).join("");
-
-  // RKH Asisten per Orang (Dark Emerald + Warm Brown Top Strip)
-  const am = {};
-  rows.forEach(d => {
-    const k = d.asisten && d.asisten !== "-" ? d.asisten : "Tanpa Nama";
-    if(!am[k]) am[k] = { r:0, v:0, b:new Set(), m:new Set() };
-    am[k].r += d.target;
-    am[k].v += d.realisasi;
-    if(d.blok && d.blok !== "-") am[k].b.add(d.blok);
-    if(d.mandor && d.mandor !== "-") am[k].m.add(d.mandor);
-  });
-  const aKeys = Object.keys(am);
-  $("asgWrap").innerHTML = aKeys.length
-    ? `<div class="rkh-grid">${aKeys.map(k => {
-        const v = am[k];
-        const p = v.r > 0 ? Math.round(v.v / v.r * 100) : 0;
-        const done = p >= 100;
-        return `<div class="asg-card">
-          <div class="a-top">
-            <div class="a-name"><div class="av">${esc(ini(k))}</div><span>${esc(k)}</span></div>
-            <span class="st-chip ${done ? "done" : "run"}">${done ? "Selesai" : "Sedang Berjalan"}</span>
-          </div>
-          <div class="a-loc">Blok: ${esc([...v.b].join(", ") || "-")}</div>
-          <div class="a-nums"><span>${v.v.toFixed(1)} / ${v.r.toFixed(1)} Ha</span><span>${p}%</span></div>
-          <div class="tr"><div class="fl" style="width:${Math.min(100,p)}%"></div></div>
-        </div>`;
-      }).join("")}</div>`
-    : `<div class="empty-msg">Menunggu input RKH Asisten dari sistem resmi. Kartu progres per orang akan muncul otomatis saat data tersedia.</div>`;
-
-  // Ringkasan Semua RKH — Lokasi Kerja Staff
-  $("staffSumCnt").textContent = aKeys.length + " Staff";
-  $("staffLocWrap").innerHTML = aKeys.length
-    ? `<div class="tbl-wrap"><table><thead><tr><th>Staff / Asisten</th><th>Mandor</th><th>Blok / Lokasi Kerja</th><th>Target (Ha)</th><th>Realisasi (Ha)</th><th>Progress</th></tr></thead><tbody>${aKeys.map(k => {
-        const v = am[k];
-        const p = v.r > 0 ? Math.round(v.v / v.r * 100) : 0;
-        return `<tr>
-          <td><b>${esc(k)}</b></td>
-          <td>${esc([...v.m].join(", ") || "-")}</td>
-          <td>${esc([...v.b].join(", ") || "-")}</td>
-          <td>${v.r.toFixed(1)}</td>
-          <td><b>${v.v.toFixed(1)}</b></td>
-          <td><div class="prog-cell"><div class="track"><div class="fill mix" style="width:${Math.min(100,p)}%"></div></div><span>${p}%</span></div></td>
-        </tr>`;
-      }).join("")}</tbody></table></div>`
-    : `<div class="empty-msg">Belum ada ringkasan lokasi kerja staff masuk. Panel ini akan menampilkan blok &amp; progres per asisten/mandor secara otomatis saat data API tersedia.</div>`;
-
-  // Rekap Operasional Hari Ini + Ring
-  $("rekapShiftTag").textContent = currentShift === "all" ? "Semua Shift" : currentShift;
-  $("rkPlan").textContent = tSum.toFixed(1) + " Ha";
-  $("rkReal").textContent = rSum.toFixed(1) + " Ha";
-  $("rkRem").textContent = rem.toFixed(1) + " Ha";
-  $("rkUnit").textContent = units + " Unit";
-  $("rkHk").textContent = ops + " Org";
-  const circ = 314.16;
-  const clamped = Math.min(100, Math.max(0, pct));
-  $("ringArc").style.strokeDashoffset = (circ * (1 - clamped / 100)).toFixed(2);
-  $("ringPct").textContent = pct + "%";
-
-  // Table
-  const tRows = filteredData();
-  $("tblBody").innerHTML = tRows.length
-    ? tRows.map(d => {
-        const p = d.target > 0 ? Math.round(d.realisasi / d.target * 100) : 0;
-        return `<tr>
-          <td><b>${esc(d.unit)}</b></td>
-          <td>${esc(d.operator)}</td>
-          <td>${esc(d.p)}</td>
-          <td>${esc(d.blok)}</td>
-          <td>${esc(d.shift)}</td>
-          <td>${d.target.toFixed(1)}</td>
-          <td><b>${d.realisasi.toFixed(1)}</b></td>
-          <td><div class="prog-cell"><div class="track"><div class="fill mix" style="width:${Math.min(100,p)}%"></div></div><span>${p}%</span></div></td>
-          <td><span class="bg ${esc(d.c)}">${esc(d.st)}</span></td>
-        </tr>`;
-      }).join("")
-    : `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--mt)">Belum ada data aktivitas masuk (${DATA.length} baris). Data akan tampil otomatis setelah terhubung ke API.</td></tr>`;
-}
-
-async function loadLiveData(){
-  const btn = $("btnReload");
-  if(btn) btn.disabled = true;
-  try{
-    if(!window.OPERATOR_API){
-      DATA = []; PENDING_APPROVALS = []; NOTIFICATIONS = [];
-      setStatus(false);
-      renderDashboard();
-      return;
-    }
-    const url = window.OPERATOR_API + (window.OPERATOR_API.includes("?") ? "&" : "?") + "action=dashboard_v2";
-    const resp = await fetch(url, { cache: "no-store" });
-    if(!resp.ok) throw new Error("HTTP " + resp.status);
-    const res = await resp.json();
-    const list = Array.isArray(res && res.rows) ? res.rows : (Array.isArray(res && res.data) ? res.data : []);
-    PENDING_APPROVALS = Array.isArray(res && res.approvals) ? res.approvals : [];
-    NOTIFICATIONS = Array.isArray(res && res.notifications) ? res.notifications : [];
-    if(list.length > 0){
-      DATA = list.map(normRow);
-      setStatus(true);
-    } else {
-      DATA = [];
-      setStatus(false);
-    }
-  } catch(err){
-    DATA = []; PENDING_APPROVALS = []; NOTIFICATIONS = [];
-    setStatus(false);
-  } finally {
-    renderDashboard();
-    if(btn) btn.disabled = false;
-  }
-}
-
-/* Events */
-document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[data-s]").forEach(x => x.classList.remove("on"));
-  b.classList.add("on");
-  currentShift = b.dataset.s;
-  renderDashboard();
-});
-
-document.querySelectorAll("button[data-v]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("button[data-v]").forEach(x => x.classList.remove("on"));
-  b.classList.add("on");
-  const v = b.dataset.v;
-  currentView = v;
-  $("v-dashboard").classList.toggle("hd", v !== "dashboard");
-  $("v-module").classList.toggle("hd", v === "dashboard");
-  if(v !== "dashboard"){
-    $("modTitle").textContent = b.textContent.trim();
-    $("modContent").innerHTML = `<div class="empty-msg">Modul <b>${esc(b.textContent.trim())}</b> siap menerima data live (${DATA.length} baris tersedia untuk filter saat ini). Gunakan tombol <b>Dashboard</b> untuk tampilan utama.</div>`;
-  }
-  $("sb").classList.remove("op");
-  $("sbOv").classList.remove("op");
-});
-
-$("qSearch").oninput = renderDashboard;
-$("qJob").onchange = renderDashboard;
-$("btnReload").onclick = loadLiveData;
-$("btnExport").onclick = () => window.print();
-$("btnTV").onclick = () => {
-  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
-  else document.exitFullscreen?.().catch(()=>{});
-};
-$("btnNotif").onclick = () => $("notifModal").classList.add("op");
-$("btnApprove").onclick = () => $("apprModal").classList.add("op");
-document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.remove("op"));
-document.querySelectorAll(".modal-bg").forEach(m => m.onclick = e => { if(e.target === m) m.classList.remove("op"); });
-
-$("btnHamb").onclick = () => { $("sb").classList.toggle("op"); $("sbOv").classList.toggle("op"); };
-$("sbOv").onclick = () => { $("sb").classList.remove("op"); $("sbOv").classList.remove("op"); };
-
-$("mZoomIn").onclick = () => { mapZoom = Math.min(1.8, mapZoom + 0.15); $("mapStage").style.transform = `scale(${mapZoom.toFixed(2)})`; };
-$("mZoomOut").onclick = () => { mapZoom = Math.max(0.8, mapZoom - 0.15); $("mapStage").style.transform = `scale(${mapZoom.toFixed(2)})`; };
-$("mLocate").onclick = () => { mapZoom = 1; $("mapStage").style.transform = "scale(1)"; };
-$("mLayer").onclick = () => $("mapWrap").classList.toggle("no-grid");
-
-renderLinks();
-updateClock();
-setInterval(updateClock, 1000);
-renderDashboard();
-loadLiveData();
-</script>
+<script src="unduhan.js?v=3"></script>
+<script src="laporan.js?v=7"></script>
+<script src="ld-modul.js?v=2"></script>
+<script src="dashboard-v2.js?v=1"></script>
+<script src="app-bar.js?v=2"></script>
 </body>
 </html>
