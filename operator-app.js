@@ -152,7 +152,46 @@ function gantiAkun() {
   const kini = simpan.baca(kunciKode());
   document.querySelector('header').append(el('div', { id: 'gantiAkun', role: 'group', 'aria-label': 'Ganti akun' }, L.map(x => el('button', { type: 'button', 'aria-pressed': String(x.kode === kini), onclick: async e => { if (x.kode === kini) return; const b = e.currentTarget; b.textContent = 'Memuat…'; sesi = null; SIMPANAN.clear(); tungguKini = null; tungguPada = 0; try { await masukKode(x.kode); } catch (g) { simpan.tulis('gpa_akunku', JSON.stringify(AKUNKU().filter(y => y.kode !== x.kode))); pesan(g.message, true); mulai.coba = false; mulai(); } } }, x.jabatan))));
 }
+// Pintu khusus permintaan BBM, memakai pemeriksaan akun dan persetujuan LD yang sama.
+const pintuBBM = HAL_INI === 'monitoring' && location.hash === '#bbm';
+function masukBBM(k, catatan, baru) {
+  const kabar = el('p', { role: 'status', id: 'kabar', class: 'info' + (baru ? '' : ' m'), hidden: !catatan }, catatan || '');
+  const kode = el('input', { id: 'kode', type: 'password', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABCD-1234', value: baru ? k : '' });
+  const lihat = el('button', { type: 'button', 'aria-controls': 'kode', onclick: () => {
+    kode.type = kode.type === 'password' ? 'text' : 'password';
+    lihat.textContent = kode.type === 'password' ? 'Lihat' : 'Tutup';
+  } }, 'Lihat');
+  const gagal = (p, e) => { p.textContent = e.message; p.hidden = false; p.className = 'info m'; };
+  const masuk = tombol('Masuk', async () => {
+    daftar.disabled = true;
+    try { await masukKode(kode.value); } catch (e) { gagal(kabar, e); } finally { daftar.disabled = false; }
+  }, 'utama penuh');
+  const nama = el('input', { id: 'nama', autocomplete: 'name', maxlength: 80 });
+  const peran = pilih('peran', 'Jabatan', [['Asisten', 'Asisten'], ['Kepala', 'Askep'], ['KTU', 'KTU'], ['Manager', 'Manager']], 'Asisten');
+  const jab = peran.querySelector('select'), ringkas = el('summary', {}, 'Asisten · Ubah jabatan');
+  jab.onchange = () => { ringkas.textContent = jab.selectedOptions[0].textContent + ' · Ubah jabatan'; };
+  const galat = el('p', { role: 'alert', hidden: true });
+  const daftar = tombol('Daftar', async () => {
+    masuk.disabled = true;
+    try {
+      const n = nama.value.trim();
+      if (!n) { nama.focus(); throw new Error('Isi nama lengkap dulu.'); }
+      const r = await panggil('daftar', { peran: jab.value, nama: n });
+      if (!r || !r.kode) throw new Error('Kode belum diterima. Hubungi pengelola LD.');
+      simpan.tulis(kunciKode(), r.kode);
+      masukBBM(r.kode, 'Kode Anda ' + r.kode + '. Catat dan jangan dibagikan. Setelah pengelola menyetujui akun, tekan Masuk.', true);
+    } catch (e) { gagal(galat, e); } finally { masuk.disabled = false; }
+  }, 'penuh');
+  const form = (b, ...isiForm) => el('form', { onsubmit: e => { e.preventDefault(); b.click(); } }, ...isiForm, b);
+  tampil(el('div', { class: 'sempit', style: 'max-width:460px;margin:auto' },
+    el('h1', {}, 'Masuk ke Request BBM'), el('p', { class: 'redup' }, 'Gunakan kode staf LD atau kode RKH yang sudah memiliki akses BBM.'),
+    kabar, el('div', { class: 'kartu' }, form(masuk, el('label', { for: 'kode', style: 'margin:0' }, 'Kode masuk'),
+      el('div', { style: 'display:flex;align-items:end;gap:8px;margin-bottom:12px' }, kode, lihat))),
+    el('details', { class: 'kartu' }, el('summary', {}, 'Belum punya kode? Daftar'),
+      form(daftar, el('label', {}, 'Nama lengkap', nama), el('details', { style: 'margin-bottom:12px' }, ringkas, peran), galat))));
+}
 function formMasuk(k, catatan, baik) {
+  if (pintuBBM && HAL_INI === 'monitoring') return masukBBM(k, catatan, baik);
   const kabar = el('p', { id: 'kabar', role: 'status', class: 'info' + (baik ? '' : ' m'), hidden: !catatan }, catatan || ''), kata = (t, ok) => { kabar.textContent = t; kabar.className = 'info' + (ok ? '' : ' m'); kabar.hidden = !t; };
   const masuk = tombol('Masuk', async () => { kata(''); try { await masukKode($('kode').value); } catch (e) { kata(e.message); } }, 'utama penuh');
   const kotak = input('kode', 'Kode masuk', { autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABCD-1234', value: k || '', onkeydown: e => { if (e.key === 'Enter') masuk.click(); } });
@@ -169,7 +208,7 @@ function formMasuk(k, catatan, baik) {
 const sesiTab = { k: () => 'gpa_sesi_' + laman().hp, baca() { try { return JSON.parse(sessionStorage.getItem(this.k()) || 'null'); } catch (e) { return null; } }, tulis(s) { try { s ? sessionStorage.setItem(this.k(), JSON.stringify(s)) : sessionStorage.removeItem(this.k()); } catch (e) {} } };
 function masukkan(s) {
   sesi = s; if (!window.DEMO) sesiTab.tulis(s); setTimeout(cekBBM, 700); $('keluar').hidden = false; $('siapa').textContent = s.nama + ' · ' + jabatanKu(s); gantiAkun(); if (HAL_INI !== 'monitoring') setTimeout(siapkan, 1500);
-  if (location.hash === '#bbm' && PERANBBM.includes(s.peran)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} return bbm(); }
+  if ((location.hash === '#bbm' || (pintuBBM && HAL_INI === 'monitoring')) && PERANBBM.includes(s.peran)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} return bbm(); }
   // Dibuka dari aplikasi LD GPA: langsung ke menunya.
   const tuju = { '#histori': () => histori(), '#monitoring': () => mandoran(), '#setuju': () => s.peran === 'Asisten' ? setuju() : sah(), '#tugas': s.peran === 'Asisten' && (() => tugasStaf()) }[location.hash];
   if (tuju && ['Asisten', 'Kepala', 'KTU', 'Manager', 'Admin'].includes(s.peran)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} return tuju(); }
