@@ -119,7 +119,7 @@ th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mt
 @media(max-width:1080px){.g3{grid-template-columns:1fr 1fr}.g3>:first-child{grid-column:span 2}}
 @media(max-width:860px){.app{grid-template-columns:1fr}.mb{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--sb);color:var(--st);border-bottom:1px solid var(--bd);gap:8px}.sb{display:none}.sb.op{display:flex}.g3,.g2{grid-template-columns:1fr}.g3>:first-child{grid-column:auto}}
 @media print{.sb,.mb,.ctrl,.sh,.appbar,.panel-pop,.ban{display:none!important}.app{grid-template-columns:1fr}body{background:#fff;color:#000}.cd{box-shadow:none;border-color:#ccc}}
-</style>
+.rkh-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rkh-stats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.rkh-stat{background:var(--sf2);border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--tx)}.rkh-stat span{color:var(--pr)}</style>
 </head>
 <body>
 <div class="mb">
@@ -223,7 +223,7 @@ th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mt
   </div>
 
   <div id="v-ringkas">
-    <div class="kg" id="kpi"></div>
+    <div class="kg" id="kpi"></div><div class="cd" id="rkhSumRingkas"></div>
     <div class="g3">
       <div class="cd gauge-wrap">
         <div class="cd-t" style="width:100%;margin-bottom:2px"><span>Kesiapan Lahan</span><span class="bg ok" id="gpct">0%</span></div>
@@ -267,7 +267,7 @@ th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mt
   </div>
 
   <div id="v-manas" class="hd">
-    <div class="cd"><div class="cd-t"><span>RKH Asisten / Staff per Orang (Rencana vs Aktual)</span></div><div class="pg" id="asg"></div></div>
+    <div class="cd" id="rkhSumManas"></div><div class="cd"><div class="cd-t"><span>RKH Asisten / Staff per Orang (Rencana vs Aktual)</span></div><div class="pg" id="asg"></div></div>
     <div class="cd"><div class="cd-t"><span>Pekerjaan Mandor per Orang (Absensi &amp; Hasil)</span></div><div class="pg" id="mdg"></div></div>
   </div>
 
@@ -476,7 +476,7 @@ function mapHTML(x){
   return x.slice(0,4).map(d=>`<div class="blk ${d.c!=='ok'?'warn':''}"><div class="blk-id">${d.b} · ${d.s}</div><div class="pin">${d.u} · ${d.p.split('·').pop().trim()}<small>${d.mv.toFixed(1)} / ${d.r.toFixed(1)} Ha · ${d.p2}</small></div></div>`).join("");
 }
 function emptyRow(cols){return`<tr><td colspan="${cols}" style="text-align:center;color:var(--mt);padding:16px;white-space:normal">${EMPTY_MSG}</td></tr>`}
-function R(){
+let rkhTab="staff";const RKH_EMPTY_MSG="Belum ada data RKH masuk untuk filter ini. Sebaran lokasi kerja staff akan tampil otomatis setelah input lapangan masuk.";function rkhEsc(s){return String(s??"-").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function setRkhTab(t){rkhTab=t;R()}function renderRkhSum(x){const ids=["rkhSumRingkas","rkhSumManas"],staffRows=[],staffSet=new Set(),blokMap={},rkhSet=new Set();x.forEach(d=>{if(d.id)rkhSet.add(d.id);const hasA=d.a&&d.a!=="-",hasM=d.m&&d.m!=="-";if(hasA){staffSet.add(d.a+"|Asisten / Staff");staffRows.push({nama:d.a,peran:"Asisten / Staff",b:d.b,p:d.p,s:d.s,u:d.u,r:d.r,mv:d.mv,st:d.st,c:d.c})}if(hasM){staffSet.add(d.m+"|Mandor");staffRows.push({nama:d.m,peran:"Mandor",b:d.b,p:d.p,s:d.s,u:d.u,r:d.r,mv:d.mv,st:d.st,c:d.c})}if(!hasA&&!hasM&&d.o&&d.o!=="-"){staffSet.add(d.o+"|Operator");staffRows.push({nama:d.o,peran:"Operator",b:d.b,p:d.p,s:d.s,u:d.u,r:d.r,mv:d.mv,st:d.st,c:d.c})}if(d.b&&d.b!=="-"){const k=d.b;if(!blokMap[k])blokMap[k]={b:k,staff:new Set(),jobs:new Set(),shifts:new Set(),r:0,mv:0};if(hasA)blokMap[k].staff.add(d.a+" (Asisten)");if(hasM)blokMap[k].staff.add(d.m+" (Mandor)");if(!hasA&&!hasM&&d.o&&d.o!=="-")blokMap[k].staff.add(d.o+" (Operator)");if(d.p&&d.p!=="-")blokMap[k].jobs.add(d.p);if(d.s)blokMap[k].shifts.add(d.s);blokMap[k].r+=d.r;blokMap[k].mv+=d.mv}});const blokList=Object.values(blokMap),shiftLbl=cs==="all"?"Semua Shift":cs;let bodyHtml="";if(!x.length){bodyHtml=`<div class="empty-msg">${RKH_EMPTY_MSG}</div>`}else if(rkhTab==="staff"){bodyHtml=`<div class="tw"><table><thead><tr><th>Nama Staff / Peran</th><th>Blok / Paddock Lokasi Kerja</th><th>Pekerjaan / Opr Code</th><th>Shift</th><th>Unit / Regu</th><th>Target RKH (Ha)</th><th>Realisasi (Ha)</th><th>Status</th></tr></thead><tbody>${staffRows.map(r=>`<tr><td><b>${rkhEsc(r.nama)}</b><br><span style="color:var(--mt);font-size:10.5px">${rkhEsc(r.peran)}</span></td><td>${rkhEsc(r.b)}</td><td>${rkhEsc(r.p)}</td><td>${rkhEsc(r.s)}</td><td>${rkhEsc(r.u)}</td><td>${r.r.toFixed(1)} Ha</td><td>${r.mv.toFixed(1)} Ha</td><td><span class="bg ${rkhEsc(r.c)}">${rkhEsc(r.st)}</span></td></tr>`).join("")}</tbody></table></div>`}else{bodyHtml=`<div class="tw"><table><thead><tr><th>Blok / Paddock</th><th>Daftar Staff &amp; Mandor yang Bekerja</th><th>Pekerjaan</th><th>Shift</th><th>Total Target / Realisasi (Ha)</th></tr></thead><tbody>${blokList.map(bk=>`<tr><td><b>${rkhEsc(bk.b)}</b></td><td>${rkhEsc([...bk.staff].join(", ")||"-")}</td><td>${rkhEsc([...bk.jobs].join(", ")||"-")}</td><td>${rkhEsc([...bk.shifts].join(", ")||"-")}</td><td>${bk.r.toFixed(1)} / ${bk.mv.toFixed(1)} Ha</td></tr>`).join("")}</tbody></table></div>`}const html=`<div class="cd-t"><span>Ringkasan Semua RKH — Lokasi Kerja Staff</span><div class="rkh-tabs"><span class="bg ok">${rkhEsc(shiftLbl)}</span><button class="pl ${rkhTab==="staff"?"on":""}" type="button" onclick="setRkhTab('staff')">Per Staff / Asisten / Mandor</button><button class="pl ${rkhTab==="blok"?"on":""}" type="button" onclick="setRkhTab('blok')">Per Blok / Paddock</button></div></div><div class="rkh-stats"><span class="rkh-stat"><span>${staffSet.size}</span> Staff Aktif</span><span class="rkh-stat"><span>${blokList.length}</span> Blok Aktif</span><span class="rkh-stat"><span>${rkhSet.size}</span> RKH</span></div>${bodyHtml}`;ids.forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html})}function R(){
   const x=DATA.filter(d=>cs==="all"||d.s===cs);
   const tr=x.reduce((a,b)=>a+b.r,0),tm=x.reduce((a,b)=>a+b.mv,0),to=x.reduce((a,b)=>a+b.ov,0),fl=x.filter(d=>d.c!=="ok").length;
   const pct=tr?Math.round(tm/tr*100):0;
@@ -519,7 +519,7 @@ function R(){
   });
   asg.innerHTML=Object.keys(am).length?Object.entries(am).map(([k,v])=>{const p=v.r?Math.round(v.v/v.r*100):0;return`<div class="pcard"><div class="phead"><div class="av">${ini(k)}</div><div><b>${k}</b><div style="font-size:11px;color:var(--mt)">Blok: ${[...new Set(v.b)].join(", ")}</div></div></div><div class="pm"><span>${v.v.toFixed(1)} / ${v.r.toFixed(1)} Ha</span><span class="bg ${p>=85?'ok':'wn'}">${p}%</span></div><div class="tr"><div class="fl" style="width:${Math.min(100,p)}%"></div></div></div>`}).join(""):`<div class="empty-msg">${EMPTY_MSG}</div>`;
   mdg.innerHTML=Object.keys(mm).length?Object.entries(mm).map(([k,v])=>`<div class="pcard"><div class="phead"><div class="av">${ini(k)}</div><div><b>${k}</b><div style="font-size:11px;color:var(--mt)">${[...new Set(v.t)].join(", ")}</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px"><span>Hasil: <b>${v.v.toFixed(1)} / ${v.r.toFixed(1)} Ha</b></span><span class="bg ok">${v.ab}</span></div></div>`).join(""):`<div class="empty-msg">${EMPTY_MSG}</div>`;
-  renderAlerts();
+  renderRkhSum(x);renderAlerts();
 }
 async function loadLiveData(){
   const btn=document.getElementById("btnReload");
