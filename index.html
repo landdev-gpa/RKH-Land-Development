@@ -104,7 +104,7 @@ input[readonly]{background:none;border-style:dashed}
 <div class="hd">
 <div><label for="tgl">Tanggal</label><input id="tgl" type="date" required></div>
 <div><label for="hari">Hari</label><output id="hari" style="display:block">-</output></div>
-<div><label for="shf">Shift</label><select id="shf"><option value="">Pilih shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option></select></div>
+<div><label for="shf">Shift</label><select id="shf"><option value="">Pilih shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option><option value="Non Shift">Non Shift</option></select></div>
 <input id="msk" type="hidden"><input id="sls" type="hidden">
 <div><label for="lama" id="lamal">Jam kerja (otomatis dari shift)</label><output id="lama" class="ot">Pilih shift dulu</output></div>
 <div><label for="jisiT">RKH dibuat (otomatis)</label><input id="jisi" type="hidden"><output id="jisiT" class="ot">-</output></div>
@@ -115,8 +115,8 @@ input[readonly]{background:none;border-style:dashed}
 <div id="dob" hidden><p id="dot"></p><button type="button" class="pri" id="dok"></button></div>
 <div id="lma" hidden><p id="lmt"></p><button type="button" id="lmk">Kembalikan isian itu</button></div>
 <fieldset id="jk" hidden><legend>Jam kerja sebenarnya</legend>
-<div id="w-rmsk"><label for="rmsk">Jam masuk</label><div class="jn"><input id="rmsk" type="time"><button type="button" data-jn="rmsk">Sekarang</button></div></div>
-<div id="w-rsls"><label for="rsls">Jam selesai</label><div class="jn"><input id="rsls" type="time"><button type="button" data-jn="rsls">Sekarang</button></div></div>
+<div id="w-rmsk"><label for="rmsk">Jam masuk aktual</label><div class="jn"><input id="rmsk" type="time"><button type="button" data-jn="rmsk">Sekarang</button></div></div>
+<div id="w-rsls"><label for="rsls">Jam selesai aktual</label><div class="jn"><input id="rsls" type="time"><button type="button" data-jn="rsls">Sekarang</button></div></div>
 <div><label for="rlama">Lama bekerja</label><output id="rlama" class="ot">-</output></div>
 <p>Terisi otomatis dari shift. Ubah kalau berbeda, atau tekan Sekarang untuk mencatat jam saat ini.</p></fieldset>
 <div id="rows"></div>
@@ -172,7 +172,7 @@ td:nth-of-type(-n+2){font-weight:700;font-variant-numeric:tabular-nums}.re th,.r
 <div><label for="dari">Dari tanggal</label><input id="dari" type="date"></div>
 <div><label for="smp">Sampai tanggal</label><input id="smp" type="date"></div>
 <div><label for="fas">Asisten lapangan</label><select id="fas"><option value="">Semua</option></select></div>
-<div><label for="fsh">Shift</label><select id="fsh"><option value="">Semua</option><option value="1">Shift 1</option><option value="2">Shift 2</option></select></div>
+<div><label for="fsh">Shift</label><select id="fsh"><option value="">Semua</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option><option value="Non Shift">Non Shift</option></select></div>
 <div><label for="cari">Cari</label><input id="cari" type="search" placeholder="No WO, material, paddock"></div>
 <div><label for="fre">Status realisasi</label><select id="fre"><option value="">Semua</option><option value="0">Belum diisi</option><option value="1">Sudah diisi</option><option value="2">Berbeda dari RKH</option></select></div>
 </div>
@@ -198,7 +198,7 @@ td:nth-of-type(-n+2){font-weight:700;font-variant-numeric:tabular-nums}.re th,.r
 <button type="button" class="pri" id="ks">Simpan target</button></div>
 <p id="km" role="status"></p><div class="btns"><button type="button" id="xb">Unduh Excel RKB</button><button type="button" id="xt">Unduh Excel RKT</button></div><div id="rkl"></div></section>
 <section id="js" hidden><h2>Jam kerja shift</h2><p>Hanya pengelola yang melihat bagian ini. Jam di sini terisi otomatis saat asisten memilih shift. RKH yang sudah tersimpan tidak ikut berubah.</p>
-<div class="hd"><div><label for="j1m">Shift 1 masuk</label><input id="j1m" type="time"></div><div><label for="j1s">Shift 1 selesai</label><input id="j1s" type="time"></div><div><label for="j2m">Shift 2 masuk</label><input id="j2m" type="time"></div><div><label for="j2s">Shift 2 selesai</label><input id="j2s" type="time"></div></div>
+<div class="hd"><div><label for="j1m">Shift 1 masuk</label><input id="j1m" type="time"></div><div><label for="j1s">Shift 1 selesai</label><input id="j1s" type="time"></div><div><label for="j2m">Shift 2 masuk</label><input id="j2m" type="time"></div><div><label for="j2s">Shift 2 selesai</label><input id="j2s" type="time"></div><div><label for="j3m">Shift 3 masuk</label><input id="j3m" type="time"></div><div><label for="j3s">Shift 3 selesai (hari berikutnya)</label><input id="j3s" type="time"></div><div><label for="jnm">Non Shift masuk</label><input id="jnm" type="time"></div><div><label for="jns">Non Shift selesai (kosong = sampai selesai)</label><input id="jns" type="time"></div></div>
 <div class="btns" style="margin-top:14px"><button type="button" class="pri" id="jb">Simpan jam shift</button><span id="jp" role="status"></span></div></section>
 </main>
 <div id="kebun" aria-hidden="true"><div id="tebu"></div></div>
@@ -288,11 +288,13 @@ let S={id:null,real:false,tgl:iso(new Date),shf:'',msk:'',sls:'',rmsk:'',rsls:''
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));return true}catch{return null}};
 
 /* jam shift bawaan; pemilik bisa menggantinya di bagian Jam kerja shift */
-let SH={1:['07:00','15:00'],2:['15:00','23:00']},aku=null,kelola=false,NAMA={};
+let SH={1:['07:00','15:00'],2:['15:00','23:00'],3:['23:00','07:00'],'Non Shift':['07:00','']},aku=null,kelola=false,NAMA={};
+const SHK=['1','2','3','Non Shift'],shId=(n,k)=>'j'+(n==='Non Shift'?'n':n)+k,shiftLabel=s=>s==='Non Shift'?s:s?'Shift '+s:'';
 const HF=['tgl','shf','msk','sls','rmsk','rsls','jisi','jreal','asl','ask'],JAM=/^\d\d:\d\d$/;
 const mnt=(a,b)=>{if(!JAM.test(a)||!JAM.test(b))return null;const f=t=>+t.slice(0,2)*60+ +t.slice(3);return(f(b)-f(a)+1440)%1440};
 const lama=(a,b)=>{const n=mnt(a,b);return n===null?'':`${Math.floor(n/60)} jam${n%60?' '+n%60+' menit':''}`};
-const shT=x=>x.shf?`Shift ${x.shf}, ${x.msk} sampai ${x.sls} (${lama(x.msk,x.sls)})`:'Shift belum diisi';
+const waktuPlan=x=>x.msk?(x.sls?`${x.msk} sampai ${x.sls}${lama(x.msk,x.sls)?' ('+lama(x.msk,x.sls)+')':''}`:`${x.msk} sampai selesai`):'Jam belum diisi';
+const shT=x=>x.shf?`${shiftLabel(x.shf)}, ${waktuPlan(x)}`:'Shift belum diisi';
 const kini=()=>{const d=new Date;return iso(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())},wkt=v=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v||'')?`${v.slice(8,10)}/${v.slice(5,7)}/${v.slice(0,4)} ${v.slice(11,16)}`:'';
 const shA=x=>x.rmsk?`${x.rmsk} sampai ${x.rsls} (${lama(x.rmsk,x.rsls)})`:'';
 const say=(id,t,bad)=>{$(id).textContent=t;$(id).className=bad?'bad':''};
@@ -349,7 +351,7 @@ function gambarP(i){const e=$('pi-'+i);if(!e)return;const r=S.rows[i],p=pdk(r.lo
 function isiLuas(i){const r=S.rows[i];if(S.real||has(r,'luas')&&!r.la)return;const p=pdk(r.lok),n=kiniP(i);let v='';if(p?.ha&&kn(r.keg)&&n&&!TANPA.test(r.keg)){const s=sisaP(i,n);v=s?txt(s):''}
  if(!v&&!r.la)return;r.luas=v;r.la=!!v;const e=$('luas-'+i);if(e){e.value=v;if(v)e.removeAttribute('aria-invalid')}tot()}
 function tot(){$('tot').textContent=`Luas plan ${nf(sumk(S.rows,'luas'))} Ha`+(S.real?`, realisasi ${nf(sumk(S.rows,'rluas'))} Ha`:'')+`. Rencana ${nf(S.rows.reduce((a,r)=>a+num(r.hk),0))} HK`+(S.real?`, realisasi ${nf(cmp(S.rows).q)} HK`:'')}
-function drawLama(){const t=lama(S.msk,S.sls);$('lama').textContent=t?`${S.msk} sampai ${S.sls} (${t})`:'Pilih shift dulu';$('rlama').textContent=lama(S.rmsk,S.rsls)||'-';$('jisiT').textContent=wkt(S.jisi)||'Tercatat saat mulai mengisi';$('jrealT').textContent=wkt(S.jreal)||'-'}
+function drawLama(){const t=lama(S.msk,S.sls);$('lama').textContent=S.shf?waktuPlan(S):'Pilih shift dulu';$('rlama').textContent=lama(S.rmsk,S.rsls)||'-';$('jisiT').textContent=wkt(S.jisi)||'Tercatat saat mulai mengisi';$('jrealT').textContent=wkt(S.jreal)||'-'}
 $('jk').onclick=e=>{const k=e.target.dataset.jn;if(!k)return;$(k).value=S[k]=kini().slice(11);$(k).removeAttribute('aria-invalid');drawLama();keep()};
 /* tab Realisasi: pilih RKH yang tersimpan, lalu kolom realisasinya terbuka */
 let lihat=false,akhir=null;
@@ -409,7 +411,7 @@ $('f').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;
   if(i>=0){S.rows.forEach((_,j)=>{isiLuas(j);gambarP(j)});keep();$('pi-'+i)?.scrollIntoView({block:'center'});const r=S.rows[i],s=sisaP(i,kiniP(i)||1);return say('msg',`Asisten lain baru menyimpan ${r.keg.trim()} di ${r.lok.trim()}. ${kiniP(i)?`Sisa areal sekarang ${nf(s)} ha.`:'Luasnya sekarang sudah cukup.'} Periksa luas Anda, lalu simpan lagi.`,true)}}
  {const n=S.rows.findIndex(r=>['bd','rbd','sb','rsb'].some(k=>String(r[k]||'').length>290));if(n>=0)return say('msg',`Daftar breakdown atau standby di Kegiatan ${n+1} terlalu panjang. Kurangi, atau pindahkan sebagian ke kegiatan lain.`,true)}
  const bad=[];for(const k of['tgl','asl','ask'])if(!S[k].trim()||(k==='tgl'&&!D(S.tgl)))bad.push(k);
- if(!S.real){if(!S.shf||!JAM.test(S.msk)||!JAM.test(S.sls))bad.push('shf')}else if(S.rmsk||S.rsls)for(const k of['rmsk','rsls'])if(!JAM.test(S[k]))bad.push(k);
+ if(!S.real){if(!SHK.includes(S.shf)||!JAM.test(S.msk)||(S.shf!=='Non Shift'&&!JAM.test(S.sls))||(S.sls&&(!JAM.test(S.sls)||S.sls===S.msk)))bad.push('shf')}else if(S.shf==='Non Shift'||S.rmsk||S.rsls)for(const k of['rmsk','rsls'])if(!JAM.test(S[k]))bad.push(k);
  const use=S.rows.map((r,i)=>[r,i]).filter(([r])=>A.some(k=>String(r[k]).trim())||S.rows.length===1);
  if(!use.length)use.push([S.rows[0],0]);
  for(const[r,i]of use){for(const k of['lok','keg'])if(!String(r[k]).trim())bad.push(k+'-'+i);if(!/^\d+([.,]\d+)?$/.test(String(r.hk).trim()))bad.push('hk-'+i);
@@ -451,7 +453,7 @@ const simpanQ=()=>ls(KQ,antre),basisDari=id=>data?.rkh.find(x=>x.id===id)?.v||''
 function terima(j){jamS=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});if(j.data){hash=j.hash;data=j.data;ls(KC,{hash,data});terap()}else status()}
 function terap(){const d=data,k=d.induk;aku=d.saya.nama;kelola=!!d.saya.kelola;
  MASTER=k.unit.map(([kode,g,jenis,model,brand,kondisi,des])=>({kode,g,jenis,model,brand,kondisi,des}));ASET=new Map(MASTER.map(a=>[a.kode.toLowerCase(),a]));KERJA=k.kerja;IN=k;muatPaddock(k.pad||k.paddock);
- for(const n of[1,2]){if(d.shift[n])SH[n]=d.shift[n];['m','s'].forEach((h,j)=>{const e=$('j'+n+h);if(document.activeElement!==e)e.value=SH[n][j]})}
+ for(const n of SHK){if(d.shift[n])SH[n]=d.shift[n];['m','s'].forEach((h,j)=>{const e=$(shId(n,h));if(document.activeElement!==e)e.value=SH[n][j]})}
  const m=new Map(d.rkh.map(x=>[x.id,x]));for(const a of antre)if(!a.salah){if(a.doc)m.set(a.id,{...a.doc,id:a.id,v:a.basis,tunda:true});else m.delete(a.id)}
  all=[...m.values()].map(norm);RK=d.rk;NAMA=Object.fromEntries(all.flatMap(x=>[x.oleh,x.ubahOleh]).filter(Boolean).map(n=>[n,n]));
  ready=true;$('save').disabled=busy;document.body.classList.remove('locked');document.body.classList.toggle('asisten',!kelola);$('gate').hidden=true;$('js').hidden=!kelola;$('siapa').textContent=aku;
@@ -490,7 +492,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();kode=$('gk').value.trim();if(!kode
  try{const j=await api('baca');ls(KK,kode);masukOK=true;say('gm','');terima(j);sinkron()}catch(x){say('gm',x?.code?x.message:'Tidak ada koneksi. Periksa sinyal, lalu coba lagi.',true)}$('gb').disabled=false};
 $('gr').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;say('gm','Mendaftarkan...');try{const j=await api('daftar',{nama:$('gn').value});$('gk').value=j.kodeBaru;$('gd').open=false;say('gm',`Kode Anda ${j.kodeBaru}. Catat dan jangan dibagikan. Minta pengelola menyetujui, lalu tekan Masuk.`)}catch(x){say('gm',x?.code?x.message:'Tidak ada koneksi. Coba lagi.',true)}if(b)b.disabled=false};
 $('out').onclick=()=>{if(antre.length)return st(`Belum bisa keluar: ${antre.length} perubahan belum masuk spreadsheet.`,true);for(const k of[KK,KC,DR,'rkh-draf-baru','rkh-lama'])try{localStorage.removeItem(k)}catch{}location.reload()};
-$('jb').onclick=async()=>{const o={};for(const n of[1,2]){o[n]=['m','s'].map(k=>$('j'+n+k).value);if(!o[n].every(v=>JAM.test(v)))return say('jp','Isi keempat jam dulu.',true)}
+$('jb').onclick=async()=>{const o={};for(const n of SHK){o[n]=['m','s'].map(k=>$(shId(n,k)).value);const[a,b]=o[n];if(!JAM.test(a)||(n!=='Non Shift'&&!JAM.test(b))||(b&&(!JAM.test(b)||a===b)))return say('jp','Lengkapi jam shift. Non Shift boleh tanpa jam selesai.',true)}
  $('jb').disabled=true;try{await langsung('shift',{shift:o});say('jp','Jam shift tersimpan untuk semua asisten.')}catch(x){say('jp',why(x),true)}$('jb').disabled=false};
 function mulai(){const c=ls(KC);if(!API||!kode)return gerbang();masukOK=true;if(c?.data){hash=c.hash;data=c.data;terap();st('Memuat data terbaru...')}else{gerbang();say('gm','Memuat data dari spreadsheet...')}sinkron()}
 
@@ -523,7 +525,7 @@ const wo=r=>r.wo?(/^wo/i.test(r.wo)?'':'WO ')+r.wo:'';
 /* pesan WA mengikuti format laporan di grup: judul tebal, lalu satu baris per data */
 const BLW=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],tglW=t=>{const[y,m,d]=t.split('-');return`${hari(t)} ${+d} ${BLW[m-1]} ${y}`},judulW=k=>k.trim().replace(/(^|\s)\S/g,c=>c.toUpperCase());
 const orang=x=>[`Asisten : ${x.asl}`,`Atasan : ${x.ask}`],daftarW=(j,L)=>L.length?[j+' :',...L.map((v,i)=>`${i+1}. ${v}`)]:[];
-const jamW=(x,real)=>real&&x.rmsk?[`Jam kerja : ${x.rmsk} - ${x.rsls}`]:x.shf?[`Shift : ${x.shf} (${x.msk} - ${x.sls})`]:[];
+const jamW=(x,real)=>[...(x.shf?[`${shiftLabel(x.shf)} : ${waktuPlan(x)}`]:[]),...(real&&x.rmsk?[`Jam aktual : ${x.rmsk} - ${x.rsls||'belum diisi'}`]:[])];
 function isiW(r,real,satu){const d=real&&done(r),p=pdk(r.lok),ha=v=>nf(num(v))+' Ha',sb=sblmP(r),a=isiU(r,d?'r':''),U=(a.length?a:isiU(r)).map(x=>[x.u,x.m].filter(Boolean).join(' + ')),
  M=mats(r).filter(m=>d?has(m,'rq'):!m.x&&m.n).map(m=>m.n+(has(m,d?'rq':'q')?' '+mq(m,d?'rq':'q'):'')),hk=d&&has(r,'rhk')?r.rhk:r.hk;
  const sisaW=sb?`Sisa areal : ${ha(Math.max(0,(v=>v<=tolP(sb.ha)?0:v)(Math.round((sb.ha-sb.e-(d&&has(r,'rluas')?num(r.rluas):num(r.luas)))*100)/100)))}`:'';
@@ -575,14 +577,14 @@ $('list').onclick=async e=>{const{a,id}=e.target.dataset;if(!a)return;const x=al
  if(a==='wa')return waOpen(x);
  if(a==='hapus'){if(!e.target.dataset.y){e.target.dataset.y=1;e.target.textContent='Yakin hapus dari spreadsheet?';return}e.target.disabled=true;try{await rm(id);gone=x;if(S.id===id){S.id=null;S.real=false;drawForm();keep()}$('ut').textContent=`RKH ${tglP(x.tgl)} (${x.asl}) dihapus.`;$('ub').hidden=false;$('undo').hidden=false}catch(er){e.target.disabled=false;$('ut').textContent='RKH belum terhapus. '+(er?.code?er.message:'Periksa koneksi internet.');$('ub').hidden=true;$('undo').hidden=false}return}
  bukaForm(x,a)};
-function bukaForm(x,a){const id=x.id;if(!S.id&&S.rows.some(q=>C.some(k=>has(q,k))))ls('rkh-draf-baru',S);lihat=false;const own=a!=='salin';S={id:own?id:null,real:a==='real',basis:x.v||'',tgl:own?x.tgl:[plus(x.tgl,1),iso(new Date)].sort()[1],shf:x.shf,msk:x.msk,sls:x.sls,rmsk:own?x.rmsk||(a==='real'?x.msk:''):'',rsls:own?x.rsls||(a==='real'?x.sls:''):'',jisi:own?x.jisi:'',jreal:own?x.jreal||(a==='real'?kini():''):'',asl:x.asl,ask:x.ask,rows:x.rows.map(r=>Object.fromEntries(A.map(k=>[k,!own&&(R.includes(k)||k==='bd'||k==='sb')?'':NK.includes(k)?txt(r[k]):String(r[k]??'')]).concat([['ul',own?txt(r.ul):''],['al',own?String(r.al||''):''],['us',pas(r)],['ms',mats(r).filter(m=>own||!m.x).map(m=>({...m,q:txt(m.q),rq:own?txt(m.rq):''}))]],own?[['rus',pas(r,'r')]]:[])))};
+function bukaForm(x,a){const id=x.id;if(!S.id&&S.rows.some(q=>C.some(k=>has(q,k))))ls('rkh-draf-baru',S);lihat=false;const own=a!=='salin';S={id:own?id:null,real:a==='real',basis:x.v||'',tgl:own?x.tgl:[plus(x.tgl,1),iso(new Date)].sort()[1],shf:x.shf,msk:x.msk,sls:x.sls,rmsk:own?x.rmsk||(a==='real'&&x.shf!=='Non Shift'?x.msk:''):'',rsls:own?x.rsls||(a==='real'&&x.shf!=='Non Shift'?x.sls:''):'',jisi:own?x.jisi:'',jreal:own?x.jreal||(a==='real'?kini():''):'',asl:x.asl,ask:x.ask,rows:x.rows.map(r=>Object.fromEntries(A.map(k=>[k,!own&&(R.includes(k)||k==='bd'||k==='sb')?'':NK.includes(k)?txt(r[k]):String(r[k]??'')]).concat([['ul',own?txt(r.ul):''],['al',own?String(r.al||''):''],['us',pas(r)],['ms',mats(r).filter(m=>own||!m.x).map(m=>({...m,q:txt(m.q),rq:own?txt(m.rq):''}))]],own?[['rus',pas(r,'r')]]:[])))};
  drawForm();keep();say('msg',a==='salin'?'Isi disalin untuk hari berikutnya. Unit breakdown dan standby dikosongkan, periksa dulu sebelum menyimpan.':'');$('f').scrollIntoView({block:'start'});$(S.real?'rhk-0':'tgl').focus({preventScroll:true})};
 $('ub').onclick=async()=>{if(!gone)return;const{id,v,tunda,...d}=gone;d.diubah=Date.now();try{await put(id,d);gone=null;$('undo').hidden=true}catch(x){$('ut').textContent=why(x)}};
 
 /* ---------- excel ---------- */
 const KOL=[['No',6],['Tanggal',13],['Hari',11],['Shift',9],['Jam Masuk',10],['Jam Selesai',10],['Asisten Lapangan',22],['Asisten Kepala',22],['No WO',14],['Paddock / Lokasi',18],['Pekerjaan',26],['Material',20],['Luas Plan (Ha)',12],['HK Plan',10],['Kode Unit / Alat',22],['Jumlah Unit',10],['Kode Implement',16],['Jenis Angkutan',18],['Unit Breakdown',20],
  ['Luas Realisasi (Ha)',12],['Selisih Luas (Ha)',11],['Capaian Luas',10],['HK Realisasi',11],['Selisih HK',10],['Capaian HK',10],['Realisasi Unit / Alat',22],['Realisasi Jumlah Unit',11],['Realisasi Implement',16],['Realisasi Angkutan',18],['Realisasi Breakdown',20],['Material Terpakai',20],['Keterangan',36],['Jam Masuk Aktual',11],['Jam Selesai Aktual',11],['Waktu Isi RKH',18],['Waktu Mulai Isi Realisasi',18],['Pengerjaan Ke',12],['Luas Aktual Paddock (Ha)',12],['Alasan Ulang',32],['Total Unit Breakdown',12],['Total Implement Breakdown',12],['Realisasi Total Unit Breakdown',12],['Realisasi Total Implement Breakdown',12],['Unit Standby',22],['Total Unit Standby',12],['Total Implement Standby',12],['Realisasi Standby',22],['Realisasi Total Unit Standby',12],['Realisasi Total Implement Standby',12]],HD=KOL.map(k=>k[0]),NP=19;
-const isi=(x,r,i)=>{const k=done(r),h=num(r.hk),z=num(r.rhk),s=v=>String(v??'');return[i,x.tgl,hari(x.tgl),x.shf&&'Shift '+x.shf,x.msk,x.sls,x.asl,x.ask,s(r.wo),s(r.lok),s(r.keg),s(r.mat),nb(r,'luas'),h,baris(r,'',x=>x.u),jm(r),baris(r,'',x=>ANGKUT.test(x.u)?'':x.m),baris(r,'',x=>ANGKUT.test(x.u)?x.m:''),s(r.bd),nb(r,'rluas'),k&&has(r,'rluas')?num(r.rluas)-num(r.luas):'',k&&has(r,'rluas')&&num(r.luas)?num(r.rluas)/num(r.luas):'',k?z:'',k?z-h:'',k&&h?z/h:'',baris(r,'r',x=>x.u),jm(r,'r'),baris(r,'r',x=>ANGKUT.test(x.u)?'':x.m),baris(r,'r',x=>ANGKUT.test(x.u)?x.m:''),s(r.rbd),s(r.rmat),s(r.ket),x.rmsk,x.rsls,wkt(x.jisi),wkt(x.jreal),nb(r,'ul'),pdk(r.lok)?.ha||'',s(r.al),...['b','rb'].flatMap(p=>['u','m'].map(q=>p==='rb'&&!k?'':isiU(r,p).filter(y=>y[q]).length)),...['s','rs'].flatMap(p=>p==='rs'&&!k?['','','']:[s(r[kolB(p)]),...['u','m'].map(q=>isiU(r,p).filter(y=>y[q]).length)])]};
+const isi=(x,r,i)=>{const k=done(r),h=num(r.hk),z=num(r.rhk),s=v=>String(v??'');return[i,x.tgl,hari(x.tgl),shiftLabel(x.shf),x.msk,x.sls,x.asl,x.ask,s(r.wo),s(r.lok),s(r.keg),s(r.mat),nb(r,'luas'),h,baris(r,'',x=>x.u),jm(r),baris(r,'',x=>ANGKUT.test(x.u)?'':x.m),baris(r,'',x=>ANGKUT.test(x.u)?x.m:''),s(r.bd),nb(r,'rluas'),k&&has(r,'rluas')?num(r.rluas)-num(r.luas):'',k&&has(r,'rluas')&&num(r.luas)?num(r.rluas)/num(r.luas):'',k?z:'',k?z-h:'',k&&h?z/h:'',baris(r,'r',x=>x.u),jm(r,'r'),baris(r,'r',x=>ANGKUT.test(x.u)?'':x.m),baris(r,'r',x=>ANGKUT.test(x.u)?x.m:''),s(r.rbd),s(r.rmat),s(r.ket),x.rmsk,x.rsls,wkt(x.jisi),wkt(x.jreal),nb(r,'ul'),pdk(r.lok)?.ha||'',s(r.al),...['b','rb'].flatMap(p=>['u','m'].map(q=>p==='rb'&&!k?'':isiU(r,p).filter(y=>y[q]).length)),...['s','rs'].flatMap(p=>p==='rs'&&!k?['','','']:[s(r[kolB(p)]),...['u','m'].map(q=>isiU(r,p).filter(y=>y[q]).length)])]};
 const urut=P=>[...P].sort((x,y)=>x.tgl.localeCompare(y.tgl)||x.shf.localeCompare(y.shf)||x.asl.localeCompare(y.asl)||(x.dibuat||0)-(y.dibuat||0));
 const fo={name:'Calibri',size:11},ln={style:'thin',color:{argb:'FFB7CDD0'}},bx={top:ln,left:ln,bottom:ln,right:ln},isian=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
 const kepala=(c,w)=>{c.font={...fo,bold:true,color:{argb:'FFFFFFFF'}};c.fill=isian(w);c.alignment={vertical:'middle',horizontal:'center',wrapText:true};c.border=bx};
@@ -594,7 +596,7 @@ function perUnit(wb,o){const B=o.flatMap(x=>x.rows.flatMap(r=>['','r'].flatMap(p
  ws.getCell('A1').value='Pekerjaan per unit LD';ws.getCell('A1').font={...fo,size:16,bold:true,color:{argb:'FF0B5F66'}};ws.getRow(1).height=24;
  ws.getCell('A2').value='Satu baris untuk setiap unit. Saring kolom Data untuk melihat RKH atau Realisasi saja.';ws.getCell('A2').font=fo;
  const h=ws.getRow(4);h.values=KU.map(k=>k[0]);h.height=32;h.eachCell(c=>kepala(c,'FF0B5F66'));
- B.forEach(([x,...v],i)=>{const d=D(x.tgl),w=ws.addRow([i+1,d?new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())):x.tgl,hari(x.tgl),x.shf&&'Shift '+x.shf,x.msk,x.sls,x.asl,x.ask,...v.map(c=>String(c??'')||null)]);
+ B.forEach(([x,...v],i)=>{const d=D(x.tgl),w=ws.addRow([i+1,d?new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())):x.tgl,hari(x.tgl),shiftLabel(x.shf),x.msk,x.sls,x.asl,x.ask,...v.map(c=>String(c??'')||null)]);
   for(let c=1;c<=KU.length;c++){const z=w.getCell(c);z.font=fo;z.border=bx;z.alignment={vertical:'top',wrapText:true,horizontal:c<3?'center':'left'}}w.getCell(2).numFmt='dd/mm/yyyy';
   w.height=15*Math.max(...KU.map((k,c)=>typeof w.getCell(c+1).value==='string'?Math.ceil(w.getCell(c+1).value.length*1.15/k[1]):1))});
  ws.autoFilter=`A4:R${4+B.length}`}
@@ -603,7 +605,7 @@ const KM=[['No',6],['Tanggal',13],['Hari',11],['Shift',9],['Asisten Lapangan',22
 function perMat(wb,o){const B=o.flatMap(x=>x.rows.flatMap(r=>mats(r).map(m=>[x,r,m])));if(!B.length)return;const ws=lembar(wb,'Material');KM.forEach((k,i)=>ws.getColumn(i+1).width=k[1]);
  ws.getCell('A1').value='Material LD: rencana dan realisasi';ws.getCell('A1').font={...fo,size:16,bold:true,color:{argb:'FF0B5F66'}};ws.getRow(1).height=24;
  const h=ws.getRow(4);h.values=KM.map(k=>k[0]);h.height=32;h.eachCell(c=>kepala(c,'FF0B5F66'));
- B.forEach(([x,r,m],i)=>{const d=D(x.tgl),y=i+5,q=num(m.q),z=num(m.rq),ada=done(r)&&has(m,'rq'),w=ws.addRow([i+1,d?new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())):x.tgl,hari(x.tgl),x.shf?'Shift '+x.shf:null,x.asl,r.lok,r.keg,m.n,m.u||null,has(m,'q')?q:null,ada?z:null,{formula:`IF(K${y}="","",K${y}-J${y})`,result:ada?z-q:''},{formula:`IF(OR(K${y}="",J${y}=0),"",K${y}/J${y})`,result:ada&&q?z/q:''},has(m,'q')&&num(r.luas)?q/num(r.luas):null,ada&&num(r.rluas)?z/num(r.rluas):null,m.x?'Di luar RKH':null]);
+ B.forEach(([x,r,m],i)=>{const d=D(x.tgl),y=i+5,q=num(m.q),z=num(m.rq),ada=done(r)&&has(m,'rq'),w=ws.addRow([i+1,d?new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())):x.tgl,hari(x.tgl),shiftLabel(x.shf)||null,x.asl,r.lok,r.keg,m.n,m.u||null,has(m,'q')?q:null,ada?z:null,{formula:`IF(K${y}="","",K${y}-J${y})`,result:ada?z-q:''},{formula:`IF(OR(K${y}="",J${y}=0),"",K${y}/J${y})`,result:ada&&q?z/q:''},has(m,'q')&&num(r.luas)?q/num(r.luas):null,ada&&num(r.rluas)?z/num(r.rluas):null,m.x?'Di luar RKH':null]);
   for(let c=1;c<=KM.length;c++){const g=w.getCell(c);g.font=fo;g.border=bx;g.alignment={vertical:'top',wrapText:true,horizontal:c<3?'center':c>9&&c<16?'right':'left'};if(c>9&&c<16)g.numFmt=c===13?'0%':c===12?'+#,##0.00;-#,##0.00;0':'#,##0.00'}w.getCell(2).numFmt='dd/mm/yyyy'});
  ws.autoFilter=`A4:P${4+B.length}`}
 /* progres setiap paddock dan pekerjaan, dari semua RKH */
