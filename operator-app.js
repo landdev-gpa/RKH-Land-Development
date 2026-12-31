@@ -48,7 +48,7 @@ const aman = p => p.catch(e => pesan(e.message, true));
 const kirimJaringan = async q => {
   if (!window.OPERATOR_API) throw new Error('Sistem ini belum diaktifkan. Hubungi admin Land Development.');
   const c = new AbortController(), t = setTimeout(() => c.abort(), /Panduan$/.test(q.aksi) ? 240000 : 60000);
-  try { return await window.kirimLD(window.OPERATOR_API, q, c.signal); } catch (e) { throw new Error('Koneksi terputus. Data belum terkirim, coba lagi.'); } finally { clearTimeout(t); }
+  try { return await window.kirimLD(window.OPERATOR_API, q, c.signal); } catch (e) { throw new Error('Koneksi terputus. Periksa riwayat sebelum mengirim ulang.'); } finally { clearTimeout(t); }
 };
 /* Supaya sekali ketuk langsung terbuka: jawaban terakhir ditampilkan dulu, lalu yang baru diambil di belakang layar. */
 const BACA = new Set(['tugasSaya', 'manualSaya', 'dataMandor', 'daftarP2H', 'daftarSetuju', 'daftarHasil', 'monitoring', 'histori', 'bandingRKH', 'tugasStaf', 'laporanMandoran', 'rekapSah', 'daftarKomentar', 'daftarSambungan', 'sambunganSaya', 'dataInduk', 'warisan', 'daftarAkses', 'daftarSakit', 'daftarPanduan', 'daftarBBM', 'pilihanBBM']), PASIF = new Set(['cekBBM', 'statusBBM', 'tunggu', 'foto', 'ambilPanduan', 'formP2H', 'masuk', 'keluar', 'laporanSah', 'lihatMasuk', 'ambilSambungan', 'catatWaktu']);
