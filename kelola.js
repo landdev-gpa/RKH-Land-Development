@@ -22,7 +22,7 @@ const contoh = (() => {
     const t = [['TR-A', 'Selang hidrolik bocor, menetes di sambungan', 'Tinggi', 6], ['TR-B', 'Lampu kerja depan mati', 'Rendah', 20], ['IM-HR1', 'Mata bajak patah dua buah', 'Sedang', 30], ['TR-C', 'AC kabin tidak dingin', 'Rendah', 3]].map((x, i) => j(new Date(Date.now() + (9 - x[3]) * 36e5).toISOString().slice(0, 16).replace('T', ' '), 'buatTiket', { kunci: 'contohtiket' + i, unit: x[0], keluhan: x[1], prioritas: x[2], sumber: i ? 'Laporan langsung' : 'Temuan P2H' }));
     j(w, 'majuTiket', { id: t[1].id, versi: 1, ke: 'Dikerjakan', teknisi: 'Teknisi Satu' }); j(w, 'majuTiket', { id: t[2].id, versi: 1, ke: 'Dikerjakan', teknisi: 'Teknisi Dua' }); j(w, 'majuTiket', { id: t[2].id, versi: 2, ke: 'Cek ulang', pekerjaan: 'Ganti dua mata bajak', foto: 'contoh' }); j(w, 'gerakPart', { kunci: 'contohgerak1', part: 'contohpart3', jenis: 'Keluar', jumlah: 2, tiket: t[2].id });
     j(w, 'buatPR', { kunci: 'contohpr01', judul: 'Selang dan grease untuk traktor', jenis: 'Mendesak', barang: [{ nama: 'Selang hidrolik 1/2 inci', jumlah: 6, satuan: 'pcs', harga: 850000, part: 'contohpart0' }, { nama: 'Grease', jumlah: 40, satuan: 'kg', harga: 65000, part: 'contohpart2' }] });
-    j(w, 'buatBAST', { kunci: 'contohbast1', tanggal: h(1), pihak1: 'Nama Penyerah', jabatan1: 'Staf LD', pihak2: 'Nama Penerima', jabatan2: 'Mandor', mengetahui: 'Nama Askep', barang: [{ nama: 'Radio HT', jumlah: 2, satuan: 'unit', ket: 'Kondisi baik' }] }); simpan(); };
+    simpan(); };
   const simpan = () => ls.t('gpa_kelola_contoh', JSON.stringify(T));
   return { siap() { if (!T || !T.Riwayat) isiAwal(); }, ulang: isiAwal,
     panggil: async (a, d) => { if (a === 'unggah') { const id = 'f' + acak(); foto[id] = d.foto; return id; } if (a === 'foto') return foto[d.id] || ''; const r = K.buat(db, saya, kini()).jalan(a, d); simpan(); return JSON.parse(JSON.stringify(r)); },
@@ -30,7 +30,7 @@ const contoh = (() => {
 })();
 
 /* ---------- server ---------- */
-async function kirim(url, q) { const c = new AbortController(), t = setTimeout(() => c.abort(), 60000); let r; try { r = await (await fetch(url, { method: 'POST', body: JSON.stringify(q), signal: c.signal })).json(); } catch (e) { throw new Error('Koneksi terputus. Periksa sinyal, lalu coba lagi.'); } finally { clearTimeout(t); } if (!r || !r.ok) throw Object.assign(new Error(r && r.pesan || 'Server tidak menjawab.'), { habis: r && r.habis }); return r.data; }
+async function kirim(url, q) { const c = new AbortController(), t = setTimeout(() => c.abort(), 60000); let r; try { r = await window.kirimLD(url, q, c.signal); } catch (e) { throw new Error('Koneksi terputus. Periksa sinyal, lalu coba lagi.'); } finally { clearTimeout(t); } if (!r || !r.ok) throw Object.assign(new Error(r && r.pesan || 'Server tidak menjawab.'), { habis: r && r.habis }); return r.data; }
 const kode = () => { let r = ''; try { r = JSON.parse(ls.b('rkh-gpa-kode') || '""'); } catch (e) {} return [ls.b('gpa_kode_kelola'), ls.b('gpa_kode_staf'), r, ls.b('gpa_kode_mandor'), ls.b('gpa_kode_operator')].filter(Boolean); };
 const stash = { b() { try { const s = JSON.parse(sessionStorage.getItem('gpa_sesi_kelola')); return s && kode().includes(s.kode) ? s : null; } catch (e) { return null; } }, t(s) { try { s ? sessionStorage.setItem('gpa_sesi_kelola', JSON.stringify(s)) : sessionStorage.removeItem('gpa_sesi_kelola'); } catch (e) {} } };
 async function panggil(aksi, data) {

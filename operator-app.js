@@ -48,7 +48,7 @@ const aman = p => p.catch(e => pesan(e.message, true));
 const kirimJaringan = async q => {
   if (!window.OPERATOR_API) throw new Error('Sistem ini belum diaktifkan. Hubungi admin Land Development.');
   const c = new AbortController(), t = setTimeout(() => c.abort(), /Panduan$/.test(q.aksi) ? 240000 : 60000);
-  try { return await (await fetch(window.OPERATOR_API, { method: 'POST', body: JSON.stringify(q), signal: c.signal })).json(); } catch (e) { throw new Error('Koneksi terputus. Data belum terkirim, coba lagi.'); } finally { clearTimeout(t); }
+  try { return await window.kirimLD(window.OPERATOR_API, q, c.signal); } catch (e) { throw new Error('Koneksi terputus. Data belum terkirim, coba lagi.'); } finally { clearTimeout(t); }
 };
 /* Supaya sekali ketuk langsung terbuka: jawaban terakhir ditampilkan dulu, lalu yang baru diambil di belakang layar. */
 const BACA = new Set(['tugasSaya', 'manualSaya', 'dataMandor', 'daftarP2H', 'daftarSetuju', 'daftarHasil', 'monitoring', 'histori', 'bandingRKH', 'tugasStaf', 'laporanMandoran', 'rekapSah', 'daftarKomentar', 'daftarSambungan', 'sambunganSaya', 'dataInduk', 'warisan', 'daftarAkses', 'daftarSakit', 'daftarPanduan', 'daftarBBM', 'pilihanBBM']), PASIF = new Set(['cekBBM', 'statusBBM', 'tunggu', 'foto', 'ambilPanduan', 'formP2H', 'masuk', 'keluar', 'laporanSah', 'lihatMasuk', 'ambilSambungan', 'catatWaktu']);
@@ -672,7 +672,7 @@ async function warisan() {
 
 /* ===== Rekan data: meminta data LD atau mengirim data ke LD ===== */
 const MENUR = k => menu([['data', 'Data saya', 'grafik', rekan], ['minta', 'Minta data', 'surat', () => minta('Ambil')], ['kirim', 'Kirim data', 'tugas', () => minta('Kirim')], ['cara', 'Cara pakai', 'buku', caraRekan], ['komentar', 'Komentar', 'riwayat', komentar]], k);
-const linkData = (kunci, d) => window.OPERATOR_API + '?k=' + kunci + '&d=' + d;
+const linkData = (kunci, d) => window.OPERATOR_EXPORT + '?k=' + kunci + '&d=' + d;
 async function rekan() {
   const d = await panggil('sambunganSaya'); MENUR('data');
   const kartu = x => el('div', { class: 'kartu' }, el('div', { class: 'baris', style: 'border:0;padding:0' }, el('div', {}, el('b', {}, x.arah === 'Kirim' ? 'Mengirim: ' + x.judul : 'Mengambil: ' + x.data.length + ' data'), el('div', { class: 'redup' }, 'Diminta ' + saatnya(x.diminta))), cap(x.status, WARNAS[x.status])),

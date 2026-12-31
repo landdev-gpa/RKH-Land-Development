@@ -11,7 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Dashboard LAND DEVELOPMENT GPA</title>
 <meta name="robots" content="noindex">
-<script src="operator-config.js?v=2"></script>
+<script src="transaksi.js?v=1"></script>
+<script src="operator-config.js?v=3"></script>
 <style>
 html{--foto:none;--bg:#131a45;--bg2:radial-gradient(70rem 45rem at 0 105%,rgba(150,58,205,.55),transparent 70%),radial-gradient(60rem 40rem at 62% -12%,rgba(98,150,230,.55),transparent 70%),radial-gradient(50rem 40rem at 105% 70%,rgba(40,80,190,.45),transparent 70%),linear-gradient(120deg,#2a1c73,#17235c 45%,#101a4a);
 --pan:rgba(150,175,255,.13);--pan2:rgba(150,175,255,.1);--pop:#253070;--bd:rgba(190,210,255,.26);--hi:rgba(225,238,255,.75);--ink:#f3f6ff;--mut:#bac5ec;--trk:rgba(190,210,255,.17);--grid:rgba(190,210,255,.18);
@@ -382,7 +383,7 @@ setInterval(function(){if(!data||!lebarL()||D.hidden)return;if(hl==='ringkas'&&!
 function say(t,bad){$('st').textContent=t;$('st').className=bad?'bad':''}
 function gerbang(t){$('app').hidden=true;$('gate').hidden=false;$('gm').textContent=t||'';}
 var jalan=false;
-var LD_API="https://script.google.com/macros/s/AKfycbz42Hfjkq_MmlkR3CbNdzQnfkHZPWzXcrDQKWlInF23gqR_gUcbG6Wd7rW8cp8u9rUipg/exec",ldRetry=0;
+var LD_API="https://vbhkgmnadjylbrntecfy.supabase.co/functions/v1/gpa-transaksi?modul=integrasi",ldRetry=0;
 function ambil(){if(jalan||!kode)return;jalan=true;
  var x=new XMLHttpRequest();x.open('POST',window.OPERATOR_API);x.timeout=60000;
  x.onload=function(){jalan=false;var j=null;try{j=JSON.parse(x.responseText)}catch(e){}if(!j)return gagal('Server tidak menjawab.');if(!j.ok){if(j.habis){data=null;return gerbang('Sesi tamu habis.')}return gagal(j.pesan)}

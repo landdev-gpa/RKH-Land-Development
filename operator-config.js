@@ -1,2 +1,3 @@
-/* Tempel alamat Web app Apps Script Operator Monitoring (berakhiran /exec) di antara tanda kutip. */
-window.OPERATOR_API = 'https://script.google.com/macros/s/AKfycbwLzQKScPaZlzrEKNVV9Cp9uGTn_IZPYIkARzku2JmkyXNF0cXpEETwjv3WSUUXaNk1/exec';
+// Transaksi dan ekspor berdasarkan izin sambungan GPA LD.
+window.OPERATOR_API = 'https://vbhkgmnadjylbrntecfy.supabase.co/functions/v1/gpa-transaksi?modul=op';
+window.OPERATOR_EXPORT = 'https://vbhkgmnadjylbrntecfy.supabase.co/functions/v1/gpa-transaksi/ekspor';

@@ -21,7 +21,7 @@ const tombol = (t, fn, k) => { const b = el('button', { type: 'button', class: k
 const kabar = (t, m) => { const e = $('kabar'); if (e) { e.textContent = t; e.className = m ? 'm' : ''; } };
 
 /* ---------- akun ---------- */
-async function kirim(url, q) { const c = new AbortController(), t = setTimeout(() => c.abort(), 45000); try { return await (await fetch(url, { method: 'POST', body: JSON.stringify(q), signal: c.signal })).json(); } catch (e) { throw Object.assign(new Error('Koneksi terputus. Periksa sinyal, lalu coba lagi.'), { jaringan: true }); } finally { clearTimeout(t); } }
+async function kirim(url, q) { const c = new AbortController(), t = setTimeout(() => c.abort(), 45000); try { return await window.kirimLD(url, q, c.signal); } catch (e) { throw Object.assign(new Error('Koneksi terputus. Periksa sinyal, lalu coba lagi.'), { jaringan: true }); } finally { clearTimeout(t); } }
 /* Satu kode dicoba ke semua pintu, jadi orangnya tidak perlu tahu halaman mana yang harus dibuka. */
 async function periksa(kode) {
   let pesan = '';
