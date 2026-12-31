@@ -212,6 +212,7 @@ return p.slice(0,4).map((q,i)=>daun(X(q[0]),Y(q[0]),q[1]+(a(z+i)-.5)*8,q[2],1.5,
 document.getElementById('tebu').innerHTML=Array.from({length:N},(_,i)=>`<svg viewBox="0 0 74 116" style="left:${((i+.5)/N*100+(a(i)-.5)*1.5).toFixed(1)}%;--s:${(.8+a(i+9)*.28).toFixed(2)};--d:${(2.6+a(i+3)*1.8).toFixed(1)}s;--t:-${(a(i+5)*4).toFixed(1)}s;--m:${(i%7*.07).toFixed(2)}s"><g class="j">${batang(26,48+a(i+1)*10,-5,i)}${batang(48,50+a(i+4)*10,5,i+20)}${batang(37,60+a(i+2)*8,1,i+40)}</g></svg>`).join('')})();
 </script>
 
+<script src="daftar-ld.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
 {
@@ -380,7 +381,7 @@ function gantiHari(){const h=iso(new Date);if(!S.hr||S.hr===h||(!S.id&&S.tgl>=h)
  if(berisi()){ls('rkh-lama',S);}const q=document.activeElement;if(q?.closest?.('#f'))q.blur();fresh();lihat=false;drawForm();keep();say('msg','');gambarLama();if($('q').querySelector('[data-q=hari]').getAttribute('aria-pressed')==='true')$('q').querySelector('[data-q=hari]').click()}
 function gambarLama(){const l=ls('rkh-lama');$('lma').hidden=!l;if(l)$('lmt').textContent=`Hari sudah berganti, jadi formulir dimulai baru. Isian ${tglP(l.tgl)} yang belum disimpan masih ada.`}
 $('lmk').onclick=()=>{const l=ls('rkh-lama');ls('rkh-lama',null);if(l)S={...S,...l,rows:l.rows.map(r=>({...blank(),...r}))};drawForm();keep();gambarLama()};
-const namaKu=()=>{const n=kn(aku);return n&&!kelola?(L.asl||[]).find(o=>kn(o)===n)||'':''};
+const namaKu=()=>{if(data?.saya?.aksesLD?.aktif&&!kelola)return data.saya.aksesLD.nama;const n=kn(aku);return n&&!kelola?(L.asl||[]).find(o=>kn(o)===n)||'':''};
 $('f').addEventListener('input',e=>{const t=e.target;t.removeAttribute('aria-invalid');
  const k=t.dataset.k,i=t.dataset.i;
  if(t.dataset.mk){const q=S.rows[i];q.ms[t.dataset.mm][t.dataset.mk]=t.value;q.rmat='';selarM(q)}else if(t.dataset.h)isianUnit(t);else if(t.dataset.al){const n=t.dataset.al,a=$('al-'+n).value,k=$('ak-'+n).value.trim();S.rows[n].al=a?a+(k?': '+k:''):''}else if(t.dataset.ul){const q=S.rows[t.dataset.ul];q.ul=t.value;isiLuas(+t.dataset.ul);gambarP(+t.dataset.ul)}else if(k){const q=S.rows[i];q[k]=t.value;if(k==='luas')q.la=false;if(k==='lok'||k==='keg'){if(k==='keg')q.ulk='';q.ul=q.ulk||'';q.al='';isiLuas(+i)}if(['lok','keg','luas','wo','rluas'].includes(k))S.rows.forEach((_,j)=>gambarP(j));S.lb=false;tot()}else if(t.id in S)S[t.id]=t.value;
@@ -405,6 +406,9 @@ const fresh=()=>{const h=SH[S.shf]||['',''];S={id:null,real:false,tgl:iso(new Da
 $('reset').onclick=()=>{ls('rkh-draf-baru',null);fresh();S.asl=S.ask=S.shf=S.msk=S.sls='';S.tgl=iso(new Date);drawForm();keep();say('msg','')};
 const potret=()=>S.rows.map((r,i)=>kn(r.lok)&&kn(r.keg)&&!TANPA.test(r.keg)&&pdk(r.lok)?.ha?`${kiniP(i)}|${sisaP(i,kiniP(i)||1)}`:'');
 $('f').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;
+ if(data?.saya?.aksesLD?.wajib && window.DaftarLD?.aktif()){
+   gerbang(DaftarLD.pesan);$('gd').open=true;return;
+ }
  if(API&&!S.real&&navigator.onLine!==false){const a=potret();busy=true;$('save').disabled=true;say('msg','Memeriksa luas terbaru dari asisten lain...');
   try{for(let t=0;jalan&&t<40;t++)await new Promise(r=>setTimeout(r,100));await Promise.race([sinkron(),new Promise(r=>setTimeout(r,10000))])}finally{busy=false;$('save').disabled=!ready}
   if(!ready||!masukOK)return;say('msg','');const b=potret(),i=b.findIndex((v,j)=>v!==a[j]);
@@ -446,7 +450,10 @@ const API=String(window.URL_SPREADSHEET||ls('rkh-gpa-url')||'').trim(),KC='rkh-g
 let kode=ls(KK)||'',data=null,hash='',antre=ls(KQ)||[],rantai=Promise.resolve(),jamS='',masukOK=false,galatT={};
 async function api(aksi,isi={}){const c=new AbortController,t=setTimeout(()=>c.abort(),60000);let j;
  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({aksi,kode,...isi}),signal:c.signal}),x=await r.text();try{j=JSON.parse(x)}catch{throw{code:'url',message:'URL Aplikasi web tidak menjawab dengan benar. Pastikan alamatnya berakhiran /exec dan aksesnya Siapa saja.'}}}finally{clearTimeout(t)}
- if(!j.ok)throw{code:j.kode,message:j.pesan};return j}
+ if(!j.ok){
+   if(j.kode==='daftarLD'){masukOK=false;ready=false;gerbang(j.pesan);$('gk').value='';$('gd').open=true}
+   throw{code:j.kode,message:j.pesan}
+ }return j}
 /* semua permintaan berjalan bergantian supaya jawaban lama tidak menimpa yang baru */
 const giliran=f=>{const p=rantai.then(f);rantai=p.catch(()=>{});return p};
 const simpanQ=()=>ls(KQ,antre),basisDari=id=>data?.rkh.find(x=>x.id===id)?.v||'';
@@ -460,6 +467,9 @@ function terap(){const d=data,k=d.induk;aku=d.saya.nama;kelola=!!d.saya.kelola;
  $('ss').hidden=!d.url;if(d.url)$('ss').href=d.url;
  S.rows.forEach((r,i)=>['','r'].forEach(p=>(r[p+'us']||[]).forEach((x,j)=>{const e=$(`${p}n-${i}-${j}`);if(e)e.innerHTML=infoU(x)})));
  S.rows.forEach((_,i)=>{if(!$('pi-'+i)?.contains(document.activeElement)){isiLuas(i);gambarP(i)}});
+ if(d.saya.aksesLD?.wajib && window.DaftarLD?.aktif()){
+   ready=false;masukOK=false;gerbang(DaftarLD.pesan);$('gd').open=true;return;
+ }
  draw();if(!S.id&&!S.real&&!S.asl&&namaKu()&&document.activeElement?.id!=='asl')$('asl').value=S.asl=namaKu();gambarDob();gambarRK();gambarAntre();status()}
 function status(e){if(!masukOK&&!data)return;const n=antre.filter(a=>!a.salah).length;
  if(e)return st(e.code?e.message:`Tidak ada sinyal${n?`, ${n} perubahan menunggu dikirim`:''}${jamS?`. Data terakhir ${jamS}`:''}`,true);
@@ -476,25 +486,34 @@ async function kirim(a){try{const j=await api(a.doc?'simpan':'hapus',{id:a.id,do
 const segar=()=>api('baca',{hash:''}).then(terima,()=>{});
 async function ubah(id,doc){return giliran(async()=>{const l=antre.find(x=>x.id===id&&!x.salah),a={id,doc,basis:l?l.basis:basisDari(id)};antre=antre.filter(x=>x.id!==id);antre.push(a);const aman=simpanQ();
  try{if(!await kirim(a)){if(!aman&&!ls(KQ)){antre=antre.filter(x=>x!==a);throw{}}terap();status(galatT)}}
- catch(x){antre=antre.filter(y=>y!==a);simpanQ();if(x?.code==='bentrok')await segar();else terap();throw x}})}
+ catch(x){antre=antre.filter(y=>y!==a);if(x?.code==='daftarLD'){if(l)antre.push(l);simpanQ();keep();throw x}simpanQ();if(x?.code==='bentrok')await segar();else terap();throw x}})}
 const put=ubah,rm=id=>ubah(id,null);
 const langsung=(aksi,isi)=>giliran(async()=>terima(await api(aksi,{...isi,hash})));
 let jalan=false;
 async function sinkron(){if(jalan||!masukOK||!API)return;jalan=true;$('sy').disabled=true;
- try{await giliran(async()=>{for(const a of antre.filter(x=>!x.salah)){try{if(!await kirim(a))return}catch(x){if(['kode','belum'].includes(x.code))throw x;a.salah=x.message;simpanQ();await segar();terap()}}
+ try{await giliran(async()=>{for(const a of antre.filter(x=>!x.salah)){try{if(!await kirim(a))return}catch(x){if(['kode','belum','daftarLD'].includes(x.code))throw x;a.salah=x.message;simpanQ();await segar();terap()}}
   terima(await api('baca',{hash}))})}
- catch(x){if(['kode','belum'].includes(x?.code)){masukOK=false;gerbang(x.message)}else{status(x?.code?x:{});if(!data)say('gm',x?.code?x.message:'Tidak ada koneksi. Halaman mencoba lagi sendiri.',true)}}
+ catch(x){if(['kode','belum','daftarLD'].includes(x?.code)){masukOK=false;if(x.code!=='daftarLD')gerbang(x.message)}else{status(x?.code?x:{});if(!data)say('gm',x?.code?x.message:'Tidak ada koneksi. Halaman mencoba lagi sendiri.',true)}}
  jalan=false;$('sy').disabled=false}
 setInterval(()=>{if(!document.hidden){gantiHari();sinkron()}},JEDA);document.addEventListener('visibilitychange',()=>{if(!document.hidden){gantiHari();sinkron()}});addEventListener('online',sinkron);$('sy').onclick=sinkron;
 function gerbang(t){document.body.classList.add('locked');$('gate').hidden=false;$('gp').hidden=!!API;$('gl').hidden=!API;$('gk').value=kode;say('gm',t||'',!!t)}
 $('gu').onsubmit=e=>{e.preventDefault();const u=$('gurl').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u))return say('gm','Alamatnya harus diawali https://script.google.com/ dan berakhiran /exec.',true);ls('rkh-gpa-url',u);location.reload()};
 $('gf').onsubmit=async e=>{e.preventDefault();kode=$('gk').value.trim();if(!kode)return say('gm','Isi kode masuk dulu.',true);$('gb').disabled=true;say('gm','Memeriksa kode...');
- try{const j=await api('baca');ls(KK,kode);masukOK=true;say('gm','');terima(j);sinkron()}catch(x){say('gm',x?.code?x.message:'Tidak ada koneksi. Periksa sinyal, lalu coba lagi.',true)}$('gb').disabled=false};
-$('gr').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;say('gm','Mendaftarkan...');try{const j=await api('daftar',{nama:$('gn').value});$('gk').value=j.kodeBaru;$('gd').open=false;say('gm',`Kode Anda ${j.kodeBaru}. Catat dan jangan dibagikan. Minta pengelola menyetujui, lalu tekan Masuk.`)}catch(x){say('gm',x?.code?x.message:'Tidak ada koneksi. Coba lagi.',true)}if(b)b.disabled=false};
+ try{const j=await api('baca');if(j.data?.saya?.aksesLD?.wajib){gerbang(DaftarLD.pesan);$('gd').open=true;$('gb').disabled=false;return}ls(KK,kode);masukOK=true;say('gm','');terima(j);sinkron()}catch(x){say('gm',x?.code?x.message:'Tidak ada koneksi. Periksa sinyal, lalu coba lagi.',true)}$('gb').disabled=false};
+const isianLD=window.DaftarLD?.pasang({
+ nama:$('gn'),ringkas:$('gd').querySelector('summary'),tombol:$('gr').querySelector('button'),
+ muat:async()=> (await api('namaDaftarLD',{kode:''})).data
+});
+$('gr').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;say('gm','Mendaftarkan...');try{const akun=isianLD?.();
+ if(!isianLD&&Date.now()>=Date.parse('2027-01-01T00:00:00+09:00'))throw {code:'daftar',message:'Muat ulang halaman untuk menampilkan daftar asisten LD.'};
+ const j=akun?await api('daftarUlangLD',{kode:'',...akun}):await api('daftar',{nama:$('gn').value});
+ if(!j.kodeBaru)throw {code:'daftar',message:'Kode belum diterima. Hubungi pengelola LD.'};
+ if(akun){$('gr').reset();$('gk').type='password'}
+ $('gk').value=j.kodeBaru;$('gd').open=false;say('gm',`Kode Anda ${j.kodeBaru}. Catat dan jangan dibagikan. Minta pengelola menyetujui, lalu tekan Masuk.`)}catch(x){say('gm',x?.message?x.message:'Tidak ada koneksi. Coba lagi.',true)}if(b)b.disabled=false};
 $('out').onclick=()=>{if(antre.length)return st(`Belum bisa keluar: ${antre.length} perubahan belum masuk spreadsheet.`,true);for(const k of[KK,KC,DR,'rkh-draf-baru','rkh-lama'])try{localStorage.removeItem(k)}catch{}location.reload()};
 $('jb').onclick=async()=>{const o={};for(const n of SHK){o[n]=['m','s'].map(k=>$(shId(n,k)).value);const[a,b]=o[n];if(!JAM.test(a)||(n!=='Non Shift'&&!JAM.test(b))||(b&&(!JAM.test(b)||a===b)))return say('jp','Lengkapi jam shift. Non Shift boleh tanpa jam selesai.',true)}
  $('jb').disabled=true;try{await langsung('shift',{shift:o});say('jp','Jam shift tersimpan untuk semua asisten.')}catch(x){say('jp',why(x),true)}$('jb').disabled=false};
-function mulai(){const c=ls(KC);if(!API||!kode)return gerbang();masukOK=true;if(c?.data){hash=c.hash;data=c.data;terap();st('Memuat data terbaru...')}else{gerbang();say('gm','Memuat data dari spreadsheet...')}sinkron()}
+function mulai(){if(window.DaftarLD?.tautan()){gerbang();$('gk').value='';return}const c=ls(KC);if(!API||!kode)return gerbang();masukOK=true;if(c?.data){hash=c.hash;data=c.data;terap();st('Memuat data terbaru...')}else{gerbang();say('gm','Memuat data dari spreadsheet...')}sinkron()}
 
 /* ---------- rekap ---------- */
 const pick=()=>{const a=$('dari').value,b=$('smp').value,n=$('fas').value,c=$('cari').value.trim().toLowerCase(),z=$('fre').value,h=$('fsh').value,ok=r=>!z||(z==='0'?!done(r):z==='1'?done(r):done(r)&&beda(r));
@@ -504,7 +523,7 @@ const uniq=a=>{const m=new Map;for(const v of a.map(v=>String(v??'').trim()).fil
 let sig='',L={},KJ=[];
 /* semua yang pernah disimpan menjadi pilihan */
 function lists(){const R=[...all.flatMap(x=>x.rows),...RK.map(x=>({...x,jml:x.unit}))],g=(k,p='r'+k)=>R.flatMap(r=>[r[k],r[p]]),m=k=>uniq(g(k).flatMap(tok)),n=k=>uniq(g(k).filter(v=>num(v)>0).map(txt));
- L={asl:uniq([...IN.asl,...all.map(x=>x.asl)]),ask:uniq([...IN.ask,...all.map(x=>x.ask)]),wo:uniq(g('wo')),lok:uniq([...PL.map(p=>p.n),...g('lok')]),keg:uniq([...g('keg'),...KERJA.map(k=>k[0])]),alat:uniq([...kodeA(a=>a.g==='U'),...m('alat')]),imp:uniq([...kodeA(a=>a.g==='I'),...m('imp')]),bd:uniq([...kodeA(()=>true),...m('bd')]),mn:uniq([...IN.material,...R.flatMap(r=>mats(r).map(m=>m.n))]),sat:uniq([...IN.satuan,...R.flatMap(r=>mats(r).map(m=>m.u))]),luas:n('luas'),hk:n('hk'),jml:n('jml')};
+ L={asl:uniq([...IN.asl,...all.map(x=>x.asl),...(data?.saya?.aksesLD?.aktif?[data.saya.aksesLD.nama]:[])]),ask:uniq([...IN.ask,...all.map(x=>x.ask)]),wo:uniq(g('wo')),lok:uniq([...PL.map(p=>p.n),...g('lok')]),keg:uniq([...g('keg'),...KERJA.map(k=>k[0])]),alat:uniq([...kodeA(a=>a.g==='U'),...m('alat')]),imp:uniq([...kodeA(a=>a.g==='I'),...m('imp')]),bd:uniq([...kodeA(()=>true),...m('bd')]),mn:uniq([...IN.material,...R.flatMap(r=>mats(r).map(m=>m.n))]),sat:uniq([...IN.satuan,...R.flatMap(r=>mats(r).map(m=>m.u))]),luas:n('luas'),hk:n('hk'),jml:n('jml')};
  const s=JSON.stringify([L,KERJA,PL.length]);if(s===sig)return;sig=s;
  KJ=L.keg.map(k=>{const x=KERJA.find(v=>v[0].toLowerCase()===k.toLowerCase()),y=R.filter(r=>String(r.keg).toLowerCase()===k.toLowerCase()&&r.alat).at(-1);return y?[k,y.alat,y.imp||y.ang||'']:x||[k,'','']});
  $('dl').innerHTML=KJ.map((k,i)=>`<div><span>${E(k[0])}<small>${E([k[1],k[2]].filter(Boolean).join(' + '))}</small></span><button type="button" data-n="${i}" aria-label="Pakai ${E(k[0])}">Pakai</button></div>`).join('');

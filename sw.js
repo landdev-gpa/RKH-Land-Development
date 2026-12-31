@@ -1,6 +1,6 @@
 /* Membuat aplikasi LD GPA tetap terbuka tanpa sinyal. Kalau ada sinyal, selalu ambil yang terbaru. */
 const NAMA = 'ld-gpa-6';
-const INTI = ['app.html', 'app.webmanifest', 'p2h.html', 'timesheet.html', 'mandor.html', 'gambar/lahan.webp', 'ikon/gpa-192.png', 'operator-config.js?v=2', 'app.css?v=1', 'app.js?v=3', 'breakdown.js?v=2', 'kelola.html', 'kelola.css?v=2', 'kelola-inti.js?v=2', 'kelola.js?v=2', 'kelola-config.js?v=2', 'app-bar.js?v=2', 'operator-app.js?v=20', 'operator.css?v=13', 'unduhan.js?v=3'];
+const INTI = ['app.html', 'app.webmanifest', 'p2h.html', 'timesheet.html', 'mandor.html', 'gambar/lahan.webp', 'ikon/gpa-192.png', 'operator-config.js?v=2', 'app.css?v=1', 'daftar-ld.js?v=1', 'app.js?v=4', 'breakdown.js?v=2', 'kelola.html', 'kelola.css?v=2', 'kelola-inti.js?v=2', 'kelola.js?v=2', 'kelola-config.js?v=2', 'app-bar.js?v=2', 'operator-app.js?v=20', 'operator-app.js?v=22', 'operator.css?v=13', 'unduhan.js?v=3'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAMA).then(c => c.addAll(INTI.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('ld-gpa-') && n !== NAMA).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
