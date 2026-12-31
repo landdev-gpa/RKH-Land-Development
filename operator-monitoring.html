@@ -22,6 +22,22 @@
 <script>window.HALAMAN = 'monitoring';</script>
 <script src="operator-config.js?v=2"></script>
 <script src="unduhan.js?v=3"></script>
+<script>
+(() => {
+  const nama = new URLSearchParams(location.hash.slice(1)).get('bbm-daftar');
+  if (!nama || !/^[A-Za-z][A-Za-z .'-]{1,79}$/.test(nama)) return;
+  history.replaceState(null, '', location.pathname + location.search + '#bbm');
+  function isiNama() {
+    const input = document.getElementById('nama');
+    const kotak = input?.closest('details');
+    if (!kotak || input.value || input.closest('[hidden]')) return;
+    input.value = nama;
+    kotak.open = true;
+    input.scrollIntoView({block:'center'});
+  }
+  window.addEventListener('DOMContentLoaded', isiNama, {once:true});
+})();
+</script>
 <script src="operator-app.js?v=21"></script>
 <script src="kelola-config.js?v=2"></script>
 <script src="breakdown.js?v=2"></script>

@@ -683,6 +683,22 @@ $('xb').onclick=()=>unduhRK('RKB');$('xt').onclick=()=>unduhRK('RKT');
 mulai();
 }
 </script>
+<script>
+(() => {
+  const nama = new URLSearchParams(location.hash.slice(1)).get('daftar-ld');
+  if (!nama || !/^[A-Za-z][A-Za-z .'-]{1,79}$/.test(nama)) return;
+  history.replaceState(null, '', location.pathname + location.search + '');
+  function isiNama() {
+    const input = document.getElementById('gn');
+    const kotak = input?.closest('details');
+    if (!kotak || input.value || input.closest('[hidden]')) return;
+    input.value = nama;
+    kotak.open = true;
+    input.scrollIntoView({block:'center'});
+  }
+  window.addEventListener('DOMContentLoaded', isiNama, {once:true});
+})();
+</script>
 <script src="app-bar.js?v=2"></script>
 </body>
 </html>
