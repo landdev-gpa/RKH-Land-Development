@@ -1,6 +1,6 @@
 /* Membuat aplikasi LD GPA tetap terbuka tanpa sinyal. Kalau ada sinyal, selalu ambil yang terbaru. */
-const NAMA = 'ld-gpa-10';
-const INTI = ['app.html', 'akses-kode.html', 'akses.js?v=1', 'akses.css?v=2', 'akses-bahasa.js?v=1', 'app.webmanifest', 'p2h.html', 'timesheet.html', 'mandor.html', 'gambar/lahan.webp', 'ikon/gpa-192.png', 'transaksi.js?v=2', 'operator-config.js?v=3', 'app.css?v=1', 'app.js?v=4', 'breakdown.js?v=2', 'kelola.html', 'kelola.css?v=2', 'kelola-inti.js?v=2', 'kelola.js?v=4', 'kelola-config.js?v=3', 'app-bar.js?v=2', 'operator-app.js?v=23', 'operator.css?v=13', 'unduhan.js?v=3'];
+const NAMA = 'ld-gpa-11';
+const INTI = ['app.html', 'akses-kode.html', 'akses.js?v=1', 'akses.css?v=3', 'akses-bahasa.js?v=2', 'ikon/logo-gpa.png', 'app.webmanifest', 'p2h.html', 'timesheet.html', 'mandor.html', 'gambar/lahan.webp', 'ikon/gpa-192.png', 'transaksi.js?v=2', 'operator-config.js?v=3', 'app.css?v=1', 'app.js?v=4', 'breakdown.js?v=2', 'kelola.html', 'kelola.css?v=2', 'kelola-inti.js?v=2', 'kelola.js?v=4', 'kelola-config.js?v=3', 'app-bar.js?v=2', 'operator-app.js?v=23', 'operator.css?v=13', 'unduhan.js?v=3'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAMA).then(c => c.addAll(INTI.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('ld-gpa-') && n !== NAMA).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

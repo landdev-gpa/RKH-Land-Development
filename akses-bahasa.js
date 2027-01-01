@@ -1,10 +1,10 @@
 /* Pilihan bahasa halaman Masuk Aman. Hanya teks tetap di halaman; pesan dari server tetap berbahasa Indonesia. */
 (() => {
   const EN = {
-    '#login h1': 'Welcome Back', '#login .sub': 'Sign in to continue to the Land Development portal',
-    'label[for=employee]': 'Employee ID', 'label[for=password]': 'Password', '#password@placeholder': 'Enter your password',
+    '#login h1': 'Welcome Back', '#login .sub': 'Sign in to continue to Land Development portal',
+    'label[for=employee]': 'Email address / Employee ID', '#employee@placeholder': 'Enter your email or ID', '.ingat span': 'Remember me', '#lupa': 'Forgot password?', '#ajakT': 'Don\'t have an account?', '#ajakB': 'Sign Up', '.brand p': 'Land Development', 'label[for=password]': 'Password', '#password@placeholder': 'Enter your password',
     '#bio strong': 'Biometric Verification', '#bioDesc': 'Face ID or fingerprint', '#digits legend': 'Verification Code',
-    '#signin span': 'Log In Securely', '#device': 'Verify Device', '#again': 'Start over', '#bantu': 'Help',
+    '#signin span': 'Log In', '#device': 'Verify Device', '#again': 'Start over', '#bantu': 'Support / Help',
     '#register h1': 'Create Account', '#register .sub': 'Employee and field personnel registration',
     'label[for=name]': 'Full Name', '#name@placeholder': 'As in employee records', 'label[for=staffId]': 'Employee ID', '#staffId@placeholder': 'Enter employee ID',
     'label[for=contact]': 'Work Email', '#contact@placeholder': 'Registered work email', 'label[for=newPass]': 'Password', '#newPass@placeholder': 'At least 12 characters',
@@ -25,6 +25,10 @@
     }
     for (const a of document.querySelectorAll('.modul a')) a.querySelector('span').textContent = a.dataset[b] || a.dataset.id;
   }
+  /* Ingat saya: hanya email atau ID yang diingat di HP ini. Kata sandi tidak pernah disimpan. */
+  const id = document.getElementById('employee'), ingat = document.getElementById('ingat');
+  try { const v = localStorage.getItem('gpa-ingat'); if (v) { id.value = v; ingat.checked = true } } catch {}
+  document.getElementById('login').addEventListener('submit', () => { try { ingat.checked ? localStorage.setItem('gpa-ingat', id.value.trim()) : localStorage.removeItem('gpa-ingat') } catch {} });
   pilih.value = ambil() === 'en' ? 'en' : 'id';
   pilih.onchange = () => { try { localStorage.setItem('gpa-bahasa', pilih.value) } catch {} terap(pilih.value) };
   if (pilih.value === 'en') terap('en');
