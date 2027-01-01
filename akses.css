@@ -54,3 +54,23 @@ dialog{max-width:min(410px,90vw);border:1px solid #34474d;border-radius:20px;pad
 #sync h2{font-size:19px}
 select{background:var(--card);border:1px solid var(--line);border-radius:12px;color:#fff;width:100%;font:inherit;padding:12px;margin-bottom:14px}
 #synced{font-size:14px;color:#a8e3c3}
+/* Tampilan 2027: foto lahan penuh, kartu kaca di tengah, bilah atas dengan bahasa dan bantuan */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body{background:#0b1519 url('gambar/lahan.webp') center/cover fixed;min-height:100svh}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(#0b151940,#0b1519a6);pointer-events:none}
+.top{position:fixed;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:linear-gradient(#0b1519d9,#0b151900)}
+.tb b{display:block;font-size:15px;letter-spacing:.02em}.tb small{margin:0;font-size:11px;letter-spacing:.16em;color:#dbe7e4}
+.tr{display:flex;align-items:center;gap:12px}.tr select{width:auto;margin:0;padding:8px 10px;min-height:40px;background:#16222899;border-color:#ffffff40;font-size:14px}.tr button{color:#fff;min-height:40px;font-size:14px}
+.page{position:relative;z-index:1;display:block!important;max-width:520px;min-height:0!important;margin:calc(76px + env(safe-area-inset-top)) auto 28px;background:#1a2529b8!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid #ffffff33;border-radius:22px;box-shadow:0 24px 70px #000a;overflow:hidden}
+header{height:auto!important;position:static!important;background:none!important;justify-content:center;padding:26px 22px 16px!important;border-bottom:1px solid #ffffff24;margin:0 26px 20px}
+.brand{flex-direction:column;text-align:center;gap:10px!important}.brand b{font-size:26px!important}.brand p{font-size:12px!important;letter-spacing:.14em;text-transform:uppercase;margin:0}
+.mark{width:64px!important;height:64px!important;border-radius:50%!important;background:linear-gradient(135deg,#19b394,#0c7d74)}.mark svg{width:38px!important;height:38px!important}
+main{width:auto!important;margin:0!important;padding:0 26px calc(22px + env(safe-area-inset-bottom))!important}
+#login h1,#register h1{text-align:center}#login .sub,#register .sub{text-align:center}
+.input,.otp input,.bio,#setup,#total,select{background:#ffffff14;border-color:#ffffff40}
+nav{background:#ffffff12;border-color:#ffffff2e}
+.cta{background:linear-gradient(135deg,#17b890,#0f9d7a)}
+.modul{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}.modul .cta{margin:0!important;min-height:56px;font-size:14px;padding:8px 12px;justify-content:space-between;text-align:left}
+#pilihModul{font-size:19px;margin-top:18px}
+@media(max-width:560px){.page{margin-inline:12px}.tb small{display:none}.modul{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.page{animation:naik .35s ease-out both}@keyframes naik{from{opacity:0;transform:translateY(10px)}}}
