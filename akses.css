@@ -84,13 +84,12 @@ button,a{color:#9ff3d6}.links button{color:#fff}
 footer{border-top-color:#ffffff33}footer a{color:#f0e9e4}
 dialog{background:#3d322c;border-color:#ffffff40}
 /* langkah berikutnya (kunci HP, kode 6 angka) baru tampil setelah email dan kata sandi diterima */
-#login:has(#digits:disabled) :is(.bio,#digits,.banner,#device,#hint){display:none}
-#login:not(:has(#digits:disabled)) :is(.ingat,#ajak){display:none}
+#login:not([data-langkah]) :is(.bio,.banner,#device,#hint,.links){display:none}
+#login[data-langkah] :is(.field,.ingat,#ajak,#device){display:none}
 .modul{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}.modul .cta{margin:0!important;min-height:56px;font-size:14px;padding:8px 12px;justify-content:space-between;text-align:left}
 #pilihModul{font-size:19px;margin-top:18px}
 @media(max-width:560px){.page{margin-inline:12px}main{padding-inline:20px!important}header{margin-inline:20px}.tb small{display:none}.tb b{font-size:15px}.tb img{width:36px;height:36px}.tr select{font-size:14px;max-width:118px}.brand b{font-size:27px!important}.modul{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.page{animation:naik .35s ease-out both}@keyframes naik{from{opacity:0;transform:translateY(10px)}}}
-#login:has(#digits:disabled) .links{display:none}
 #signin svg:first-child{display:none}
 @media(max-width:560px){.brand b{font-size:23px!important;white-space:nowrap}.tr{gap:4px}.tr select{max-width:none;font-size:13px;padding-inline:2px}.tr button{font-size:13px}}
 /* Kelola akun (khusus pengelola) */

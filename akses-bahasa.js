@@ -3,7 +3,7 @@
   const EN = {
     '#login h1': 'Welcome Back', '#login .sub': 'Sign in to continue to Land Development portal',
     'label[for=employee]': 'Email address / Employee ID', '#employee@placeholder': 'Enter your email or ID', '.ingat span': 'Remember me', '#lupa': 'Forgot password?', '#ajakT': 'Don\'t have an account?', '#ajakB': 'Sign Up', '.brand p': 'Land Development', 'label[for=password]': 'Password', '#password@placeholder': 'Enter your password',
-    '#bio strong': 'Biometric Verification', '#bioDesc': 'Face ID or fingerprint', '#digits legend': 'Verification Code',
+    '#bio strong': 'Biometric Verification', '#bioDesc': 'Face ID or fingerprint',
     '#signin span': 'Log In', '#device': 'Verify Device', '#again': 'Start over', '#bantu': 'Support / Help',
     '#register h1': 'Create Account', '#register .sub': 'Employee and field personnel registration',
     'label[for=name]': 'Full Name', '#name@placeholder': 'As in employee records', 'label[for=staffId]': 'Employee ID', '#staffId@placeholder': 'Enter employee ID',
