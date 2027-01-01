@@ -93,3 +93,11 @@ dialog{background:#3d322c;border-color:#ffffff40}
 #login:has(#digits:disabled) .links{display:none}
 #signin svg:first-child{display:none}
 @media(max-width:560px){.brand b{font-size:23px!important;white-space:nowrap}.tr{gap:4px}.tr select{max-width:none;font-size:13px;padding-inline:2px}.tr button{font-size:13px}}
+/* Kelola akun (khusus pengelola) */
+#kelola{margin:22px 0 6px;padding-top:16px;border-top:1px solid rgba(127,127,127,.28)}#kelola h3{font-size:15px;margin:18px 0 8px}
+#kDaftar{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+#kDaftar li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid rgba(127,127,127,.28);border-radius:12px;min-width:0}
+#kDaftar li>div:first-child{display:grid;gap:2px;min-width:0;flex:1 1 180px}#kDaftar b,#kDaftar small{overflow-wrap:anywhere}#kDaftar small{opacity:.75;font-size:12px}
+.kSt{font-size:12px;font-weight:600;opacity:.85}.kSt.menunggu{color:#fcd34d;opacity:1}.kSt.aktif{color:#86efac;opacity:1}.kSt.ditutup,.kSt.nonaktif{color:#fca5a5;opacity:1}
+.kAksi{display:flex;flex-wrap:wrap;gap:6px}.kAksi button{min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.kAksi button.utama{background:#1f8f4e;border-color:#1f8f4e;color:#fff;font-weight:600}#kPesan{min-height:1.2em;font-size:13px}#kPesan.error{color:#fca5a5}
