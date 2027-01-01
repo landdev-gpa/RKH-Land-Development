@@ -405,7 +405,7 @@ const i=e.target.dataset.rm;if(i===undefined)return;S.rows.splice(+i,1);drawRows
 const fresh=()=>{const h=SH[S.shf]||['',''];S={id:null,real:false,tgl:iso(new Date),shf:S.shf||'',msk:h[0],sls:h[1],rmsk:'',rsls:'',jisi:'',jreal:'',asl:S.asl,ask:S.ask,rows:[blank()]}};
 $('reset').onclick=()=>{ls('rkh-draf-baru',null);fresh();S.asl=S.ask=S.shf=S.msk=S.sls='';S.tgl=iso(new Date);drawForm();keep();say('msg','')};
 const potret=()=>S.rows.map((r,i)=>kn(r.lok)&&kn(r.keg)&&!TANPA.test(r.keg)&&pdk(r.lok)?.ha?`${kiniP(i)}|${sisaP(i,kiniP(i)||1)}`:'');
-$('f').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;
+/* 1.500 bisa berarti 1500 atau 1,5: jangan ditebak, minta ditulis ulang */const RAGU=/^[1-9]\d{0,2}\.\d{3}$/,angkaOK=v=>/^\d+([.,]\d+)?$/.test(v=String(v??'').trim())&&!RAGU.test(v),pesanRagu=v=>`Angka ${v} bisa dibaca dua cara. Tulis ${v.replace('.','')} kalau maksudnya ribuan, atau ${v.replace(/\.?0+$/,'').replace('.',',')} kalau desimal.`;$('f').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;
  if(API&&!S.real&&navigator.onLine!==false){const a=potret();busy=true;$('save').disabled=true;say('msg','Memeriksa luas terbaru dari asisten lain...');
   try{for(let t=0;jalan&&t<40;t++)await new Promise(r=>setTimeout(r,100));await Promise.race([sinkron(),new Promise(r=>setTimeout(r,10000))])}finally{busy=false;$('save').disabled=!ready}
   if(!ready||!masukOK)return;say('msg','');const b=potret(),i=b.findIndex((v,j)=>v!==a[j]);
@@ -415,13 +415,13 @@ $('f').onsubmit=async e=>{e.preventDefault();if(busy||!ready)return;
  if(!S.real){if(!SHK.includes(S.shf)||!JAM.test(S.msk)||(S.shf!=='Non Shift'&&!JAM.test(S.sls))||(S.sls&&(!JAM.test(S.sls)||S.sls===S.msk)))bad.push('shf')}else if(S.shf==='Non Shift'||S.rmsk||S.rsls)for(const k of['rmsk','rsls'])if(!JAM.test(S[k]))bad.push(k);
  const use=S.rows.map((r,i)=>[r,i]).filter(([r])=>A.some(k=>String(r[k]).trim())||S.rows.length===1);
  if(!use.length)use.push([S.rows[0],0]);
- for(const[r,i]of use){for(const k of['lok','keg'])if(!String(r[k]).trim())bad.push(k+'-'+i);if(!/^\d+([.,]\d+)?$/.test(String(r.hk).trim()))bad.push('hk-'+i);
-  for(const k of['luas','jml','rluas','rjml'])if(has(r,k)&&!/^\d+([.,]\d+)?$/.test(String(r[k]).trim()))bad.push(k+'-'+i);
-  pasM(r).forEach((m,j)=>{if(!['n','q','rq'].some(k=>has(m,k)))return;const ok=k=>/^\d+([.,]\d+)?$/.test(String(m[k]).trim()),b=k=>bad.push(`m${k}-${i}-${j}`);if(!has(m,'n'))b('n');if(!S.real&&has(m,'q')&&!ok('q'))b('q');if(S.real&&(has(m,'rq')||m.x)&&!ok('rq'))b('rq')});
-  if(S.real&&(done(r)?!/^\d+([.,]\d+)?$/.test(String(r.rhk).trim()):R.some(k=>k!=='ket'&&String(r[k]).trim())))bad.push('rhk-'+i)}
+ for(const[r,i]of use){for(const k of['lok','keg'])if(!String(r[k]).trim())bad.push(k+'-'+i);if(!angkaOK(r.hk))bad.push('hk-'+i);
+  for(const k of['luas','jml','rluas','rjml'])if(has(r,k)&&!angkaOK(r[k]))bad.push(k+'-'+i);
+  pasM(r).forEach((m,j)=>{if(!['n','q','rq'].some(k=>has(m,k)))return;const ok=k=>angkaOK(m[k]),b=k=>bad.push(`m${k}-${i}-${j}`);if(!has(m,'n'))b('n');if(!S.real&&has(m,'q')&&!ok('q'))b('q');if(S.real&&(has(m,'rq')||m.x)&&!ok('rq'))b('rq')});
+  if(S.real&&(done(r)?!angkaOK(r.rhk):R.some(k=>k!=='ket'&&String(r[k]).trim())))bad.push('rhk-'+i)}
  if(S.real&&!bad.length&&!S.rows.some(done))bad.push('rhk-0');
  document.querySelectorAll('#f [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
- if(bad.length){bad.forEach(i=>$(i).setAttribute('aria-invalid','true'));$(bad[0]).focus();return say('msg','Lengkapi kolom yang ditandai merah. Luas, HK, dan jumlah material harus berupa angka.',true)}
+ if(bad.length){bad.forEach(i=>$(i).setAttribute('aria-invalid','true'));const g=bad.map(i=>$(i)).find(e=>RAGU.test(e.value.trim()));(g||$(bad[0])).focus();return say('msg',g?pesanRagu(g.value.trim()):'Lengkapi kolom yang ditandai merah. Luas, HK, dan jumlah material harus berupa angka.',true)}
  if(!S.real){const T=use.filter(([r])=>has(r,'luas')&&!TANPA.test(r.keg)),u=T.find(([,i])=>!kiniP(i));
   if(u){const[r,i]=u,e=$('ul-'+i);e.setAttribute('aria-invalid','true');e.focus();return say('msg',`${r.keg.trim()} di ${r.lok.trim()} sudah selesai. Pilih dulu: ini pengerjaan ke berapa?`,true)}
 }
@@ -666,7 +666,7 @@ $('kj').onchange();
 function gambarRK(){$('rkl').innerHTML=[...RK].sort((a,b)=>String(b.periode).localeCompare(a.periode)).map(x=>`<div><span>${E(x.jenis)} ${E(x.periode)}: ${E(x.keg)} di ${E(x.lok)}, ${nf(num(x.luas))} Ha, ${nf(num(x.hk))} HK, ${nf(num(x.unit))} unit${x.alat||x.imp?` (${E([x.alat,x.imp].filter(Boolean).join(' + '))})`:''}</span><button type="button" class="del" data-k="${E(x.id)}">Hapus</button></div>`).join('')||'<p>Belum ada target RKB atau RKT.</p>'}
 $('ks').onclick=async()=>{const o={jenis:$('kj').value,periode:$('kp').value};for(const k of KF)o[k]=$('k-'+k).value.trim();
  if(!o.periode||!o.lok||!o.keg)return say('km','Isi periode, paddock, dan kegiatan.',true);
- for(const k of['luas','hk','unit'])o[k]=num(o[k]);
+ {const g=['luas','hk','unit'].find(k=>RAGU.test(o[k]));if(g){$('k-'+g).focus();return say('km',pesanRagu(o[g]),true)}} for(const k of['luas','hk','unit'])o[k]=num(o[k]);
  try{await langsung('rk',{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),doc:o});for(const k of KF)$('k-'+k).value='';say('km','Target tersimpan.')}catch(x){say('km',why(x),true)}};
 $('rkl').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(!e.target.dataset.y){e.target.dataset.y=1;e.target.textContent='Yakin hapus?';return}langsung('hapusRk',{id:k}).catch(x=>say('km',why(x),true))};
 async function unduhRK(j){const L=RK.filter(x=>x.jenis===j);if(!L.length)return say('km','Belum ada data '+j+'.',true);
