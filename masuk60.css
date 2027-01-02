@@ -1,0 +1,15 @@
+/* Portal masuk kaca gelap. Foto lahan tetap menjadi latar, isian dan alur masuk tidak berubah. */
+body:not(.pengelola){background:#04100f url('gambar/lahan.webp') center/cover fixed}
+body:not(.pengelola)::before{background:radial-gradient(circle at 18% 22%,#0ea5e947,transparent 38%),radial-gradient(circle at 82% 80%,#10b98142,transparent 42%),linear-gradient(145deg,#020b12f0,#06201df0 55%,#030b0af5)}
+body:not(.pengelola) .top{background:#04100fb8;border-bottom:1px solid #ffffff1f;color:#fff;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding-bottom:10px}
+body:not(.pengelola) .top :is(small,select,button){color:#d5ebe4}body:not(.pengelola) .top option{background:#0b1f1c;color:#fff}body:not(.pengelola) .tb img{background:#fff;border-radius:11px;padding:3px}
+body:not(.pengelola) .page{max-width:480px;border:1px solid #ffffff2b;border-radius:26px;background:#071a1cd1!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);box-shadow:0 30px 80px #000a,inset 0 1px #ffffff24}
+body:not(.pengelola) :is(#login,#register) h1{letter-spacing:-.02em}
+body:not(.pengelola) :is(.sub,.hint,small,label span){color:#b9cfc9}
+body:not(.pengelola) :is(.input,.bio,#setup,#total,main select){background:#ffffff0f;border-color:#ffffff33;border-radius:14px;transition:border-color .2s,box-shadow .2s}
+body:not(.pengelola) .input{color:#a9c6be}body:not(.pengelola) input::placeholder{color:#a4bab4;opacity:1}
+body:not(.pengelola) .input:focus-within{border-color:#4cc9f0;box-shadow:0 0 0 3px #38bdf833}
+body:not(.pengelola) .input.beda{border-color:#fca5a5}.beda60{margin:-8px 0 12px;font-size:13px;color:#fecaca}
+body:not(.pengelola) .cta{background:linear-gradient(90deg,#0b7a5c,#0a6d8f);border-radius:14px;box-shadow:0 10px 26px #0a6d8f59;transition:transform .15s,filter .2s}body:not(.pengelola) .cta:active{transform:scale(.98)}
+body:not(.pengelola) :is(.signupLink button,.terms button,.ingat button){color:#7dd3fc}
+body:not(.pengelola) dialog{background:#0c2220;border-color:#ffffff33}

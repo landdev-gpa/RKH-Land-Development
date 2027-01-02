@@ -158,7 +158,7 @@ function gambar(){if(!data)return;H=hitung();var o=H;
  set('tg',tglP(o.t));$('hi').hidden=geser===0;set('nm',data.saya&&data.saya.nama||'');set('jb',data.saya&&data.saya.kelola?'Pengelola':'Asisten');
  [['','sAll',o.semua.length],['1','s1',o.shf['1']],['2','s2',o.shf['2']],['3','s3',o.shf['3']],['non','sN',o.shf.non]].forEach(function(a){var b=$(a[1]);b.setAttribute('aria-pressed',String(shift===a[0]));b.querySelector('i').textContent=a[2]});
  var hd=halGambar[hal];if(hd)hd();gambarTunda();status()}
-function gambarOp(){if(!data||!H)return;var g=halGambar[hal];if(hal==='dashboard'){kpiOp();tabelOp();lokasi()}else if(hal==='asisten'&&g)g();gambarTunda();status()}
+function gambarOp(){if(!data||!H)return;var g=halGambar[hal];if(hal==='dashboard'){kpiOp();tabelOp();lokasi()}else if((hal==='asisten'||hal==='analitik')&&g)g();gambarTunda();status()}
 function syncReportButtons(){
  const wait=!rkh.jam&&rkh.jalan;
  for(const b of [$('wordFormatB'),$('waFormatB'),D.querySelector('[data-unduh="tr"]')])if(b&&!b.dataset.making)b.disabled=wait;
@@ -185,7 +185,7 @@ function dashboard(){var o=H,j=o.job;
  /* rekap: jumlah kegiatan, bukan jumlah hektar antarpekerjaan */
  var p=pct(o.nd,o.B.length),s=jmlU(o.S);$('arc').style.strokeDashoffset=(301.6*(1-Math.min(100,p)/100)).toFixed(1);$('arc').style.opacity=p?1:0;set('arcP',o.B.length?p+'%':'–');
  $('rk').innerHTML=[['Kegiatan selesai',o.nd+' dari '+o.B.length],['HK realisasi',n1(o.rhk)+' dari '+n1(o.hk)],['Implement bekerja',u[1]],['Breakdown',k[0]+' unit, '+k[1]+' implement',k[0]+k[1]?'no':''],['Standby',s[0]+' unit, '+s[1]+' implement']].map(function(r){return'<div><dt>'+r[0]+'</dt><dd class="'+(r[2]||'')+'">'+r[1]+'</dd></div>'}).join('');
- modul60();lokasi();tabelOp()}
+ GPAAnalitik.beranda();modul60();lokasi();tabelOp()}
 /* Kartu semua modul dengan angka hari ini. Angka hanya dari data yang sudah termuat. */
 function modul60(){if(hal!=='dashboard'||!H||!$('m60L'))return;var sah=op.B&&op.tgl===tgl(),L=barisOp(),T=L.filter(function(x){return x.tugasId}),n=function(f){return T.filter(f).length},hd=unikN(L.filter(function(x){return x.absen==='Hadir'}),'nik').length,lb=window.GPABreakdown?GPABreakdown.daftar().length:0,tn=op.muat?'Memuat data':'Belum terbaca',th=n(function(x){return x.p2h&&!x.p2h.boleh});
  var M=[['rkh','RKH & Realisasi',H.nd+' / '+H.B.length,'kegiatan sudah realisasi',H.B.length?H.nd/H.B.length:0],['p2h','P2H',sah?n(function(x){return x.p2h})+' / '+T.length:'–',sah?(th?th+' unit ditahan':'unit sudah diperiksa'):tn,sah&&T.length?n(function(x){return x.p2h})/T.length:0,th],['timesheet','Timesheet',sah?n(function(x){return x.ts})+' / '+T.length:'–',sah?'timesheet masuk':tn,sah&&T.length?n(function(x){return x.ts})/T.length:0],['mandor','Mandor',sah?nf(hd):'–',sah?'operator hadir':tn,null],['operator','Operator Monitoring',setuju.n===null?'–':nf(setuju.n),'menunggu persetujuan',null,setuju.n],['workshop','Workshop',nf(lb),'laporan breakdown terbuka',null,lb]];
@@ -229,7 +229,7 @@ function tunda(){var o=H,T=[],nm=function(L,f){return L.slice(0,3).map(f).join('
 function gambarTunda(){modul60();var T=tunda();$('nb').hidden=!T.length;set('nb',T.length);$('nl').innerHTML=T.map(function(a){return'<button type="button" class="at '+a[0]+'"'+(a[1]?' data-v="'+a[1]+'"':' disabled')+'><b>'+E(a[2])+'</b><small>'+E(a[3])+'</small></button>'}).join('')||kosong('Tidak ada yang tertunda.')}
 
 /* ===== halaman lain ===== */
-var halGambar={
+var halGambar={analitik:function(){GPAAnalitik.gambar()},
  dashboard:dashboard,
  asisten:function(){var q=$('qa').value,f=$('fa').value;$('ca').innerHTML=H.A.filter(function(a){return(!f||a.s===f)&&cocok(q,a.n+' '+a.lok.join(' ')+' '+a.J.map(function(z){return z.n}).join(' '))}).map(kartuA).join('')||kosong('Tidak ada asisten yang cocok.')},
  paddock:function(){var q=$('qp').value,f=$('fp').value;tabel('tp',{judul:'Progres paddock',kolom:[['Paddock'],['Pekerjaan'],['Luas baku (ha)','r'],['Dikerjakan (ha)','r'],['Direncanakan (ha)','r'],['Progres'],['Terakhir'],['Status']],baris:H.G.filter(function(g){return(!f||g.s===f)&&cocok(q,g.lok+' '+g.lc+' '+g.keg+' '+g.w)}).map(function(g){return[{h:'<b>'+E(g.lok)+'</b>'+(g.lc?'<small>Blok LC '+E(g.lc)+'</small>':''),v:g.lok},g.keg+(g.ke>1?' ke-'+g.ke:''),g.ha||'',g.d,g.r,{h:bar(g.d,g.ha,g.s==='no'?'no':'')+(g.ha?'<small>'+pct(g.d,g.ha)+'%</small>':''),v:g.ha?pct(g.d,g.ha)+'%':''},{h:tglS(g.t)+'<small>'+E(g.w)+'</small>',v:g.t},{h:pil(g.s,g.st),v:g.st}]}),kosong:'Tidak ada paddock yang cocok.'})},
@@ -263,7 +263,7 @@ function gpsBanding(){var G=data.gps,C={},P=petaPad(),bl=H.t.slice(0,7);if(!G)re
  return Object.keys(C).map(function(c){var o=C[c],d=o.r-o.g;o.s=!o.pk?['of','Belum dipadankan']:!o.ad?['no','Tidak ada di RKH']:!o.r?['tu','Belum realisasi']:Math.abs(d)<=Math.max(.5,o.g*.05)?['ok','Cocok']:['tu',(d>0?'RKH lebih ':'RKH kurang ')+n1(Math.abs(d))+' ha'];return o}).sort(function(a,b){return b.g-a.g})}
 
 /* ===== menu ===== */
-var JUDUL={dashboard:'Dashboard',asisten:'Asisten & Staf',paddock:'Paddock',pekerjaan:'Pekerjaan',unit:'Unit & Implement',jdops:'Unit JD Ops',rkh:'RKH & Realisasi',cuaca:'Cuaca',kesehatan:'Kesehatan Unit',unduh:'Unduh & Cetak',operator:'Operator Monitoring',oprcode:'Daftar Opr Code',aset:'Daftar Unit',master:'Master Data',otomatis:'RKH Otomatis & Ekspor',ameliorant:'Ameliorant',bkm:'BKM & Rekap HK',isirkh:'Isi RKH',p2h:'Form P2H',timesheet:'Timesheet',mandor:'Mandor',workshop:'Workshop'};
+var JUDUL={dashboard:'Dashboard',asisten:'Asisten & Staf',paddock:'Paddock',pekerjaan:'Pekerjaan',unit:'Unit & Implement',jdops:'Unit JD Ops',rkh:'RKH & Realisasi',cuaca:'Cuaca',kesehatan:'Kesehatan Unit',analitik:'Analitik & Laporan',unduh:'Unduh & Cetak',operator:'Operator Monitoring',oprcode:'Daftar Opr Code',aset:'Daftar Unit',master:'Master Data',otomatis:'RKH Otomatis & Ekspor',ameliorant:'Ameliorant',bkm:'BKM & Rekap HK',isirkh:'Isi RKH',p2h:'Form P2H',timesheet:'Timesheet',mandor:'Mandor',workshop:'Workshop'};
 /* Modul lapangan dibuka di dalam dashboard; alamat aslinya tetap bisa dibuka sendiri. */
 var LAPANG={isirkh:'./index.html',p2h:'p2h.html',timesheet:'timesheet.html',mandor:'mandor.html',workshop:'kelola.html#workshop'};
 function bingkaiModul(v){var h=$('v-'+v);if(h.firstElementChild)return;var f=D.createElement('iframe');f.className='data-frame';f.name='v60';f.title=JUDUL[v];f.src=LAPANG[v];h.append(f)}
@@ -342,8 +342,8 @@ setInterval(function(){if(!D.hidden&&data){ambil();if(!op.muat&&geser<=0)ambilOp
 D.addEventListener('visibilitychange',function(){if(!D.hidden&&data){ambil();hitungSetuju()}});
 var tr;addEventListener('resize',function(){clearTimeout(tr);tr=setTimeout(function(){if(data&&hal==='dashboard')denah()},200)});
 
-var MODUL={data:function(){return data},E:E,num:num,nf:nf,has:has,kn:kn,iso:iso,wit:wit,plus:plus,tglS:tglS,tglP:tglP,done:done,bd:bd,opr:opr,jmlU:jmlU,petaPad:petaPad,luas:luasR,jns:jns,beda:beda,cocok:cocok,TANPA:TANPA,gps:function(){return gpsBanding()},segar:function(){if(!data||!H)return;if(hal==='dashboard')GPAModul.kartuCuaca();else if(/cuaca|kesehatan|pekerjaan/.test(hal))halGambar[hal]();gambarTunda()}};
-GPALaporan.pasang(MODUL);GPAModul.pasang(MODUL);
+var MODUL={H:function(){return H},op:function(){return op},tgl:tgl,kena:kenaShift,sapa:sapa,ini:ini,pil:pil,bar:bar,tabel:tabel,posisi:posisi,kerjaOp:kerjaOp,hasilOp:hasilOp,data:function(){return data},E:E,num:num,nf:nf,has:has,kn:kn,iso:iso,wit:wit,plus:plus,tglS:tglS,tglP:tglP,done:done,bd:bd,opr:opr,jmlU:jmlU,petaPad:petaPad,luas:luasR,jns:jns,beda:beda,cocok:cocok,TANPA:TANPA,gps:function(){return gpsBanding()},segar:function(){if(!data||!H)return;if(hal==='dashboard')GPAModul.kartuCuaca();else if(/cuaca|kesehatan|pekerjaan/.test(hal))halGambar[hal]();gambarTunda()}};
+GPAAnalitik.pasang(MODUL);GPALaporan.pasang(MODUL);GPAModul.pasang(MODUL);
 buka(location.hash.slice(1)||'dashboard');
 if(kode){var c=ls(KC);if(c&&c.data&&c.data.rkh){data=satukan(c.data);$('app').hidden=false;gambar()}else gerbang('Memuat data…');ambil();ambilOp()}else gerbang();
 setTimeout(function(){hitungSetuju();setInterval(hitungSetuju,5000)},3000);

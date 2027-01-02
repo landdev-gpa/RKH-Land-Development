@@ -9,3 +9,8 @@ html[data-t=krem]{--bg:#f5efe3;--sb:#49351c;--pan:#fffdf8;--pan2:#f3ebdc;--pop:#
 html[data-t=kontras]{--bg:#fff;--sb:#000;--pan:#fff;--pan2:#f6f6f6;--pop:#fff;--bd:#777;--bd2:#000;--ink:#000;--mut:#303030;--trk:#dedede;--real:#005928;--plan:#805000;--ac:#004d2c;--act:#004d2c;--on:#fff;--kep:#000;--grid:#c1c1c1}
 /* Nama warna halaman operator, workshop, dan RKH mengikuti tema yang sama. */
 html[data-t]{--kartu:var(--pan);--redup:var(--mut);--garis:var(--bd);--tua:var(--sb);--hijau:var(--act);--diatas:var(--on2,var(--on));--muda:var(--pan2);--kuning:var(--warn);--kuningbg:var(--nk);--merah:var(--bad);--merahbg:var(--nm);--line:var(--bd);--soft:var(--pan2);--top:var(--sb);--red:var(--bad)}
+
+/* Warna grafik; urutannya sama di terang dan gelap. */
+:root{--d1:#62b37c;--d2:#E5C158;--d3:#5aa9d6;--d4:#d98a5b;--d5:#a79fe0}
+html:is([data-t=terang],[data-t=biru],[data-t=krem],[data-t=kontras]){--d1:#2f7d4e;--d2:#b58105;--d3:#2a74b5;--d4:#b6552e;--d5:#6b5fb5}
+html[data-t=biru]{--d1:#2563eb;--d2:#0e8fc4;--d3:#6d6fd6;--d4:#b6552e;--d5:#2f7d4e}
